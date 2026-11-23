@@ -2,10 +2,9 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(Rigidbody2D))]
-public class movement: MonoBehaviour
+public class Movimiento: Characters
 {
     [Header("Movimiento")]
-    [SerializeField]private float velocidad = 6f;
 
     [Header("Referencias opcionales")]
     [SerializeField] private SpriteRenderer spriteRenderer;
@@ -37,7 +36,7 @@ public class movement: MonoBehaviour
             return;
         }
 
-        rb.linearVelocity = direccion * velocidad;
+        rb.linearVelocity = direccion * _speed;
     }
 
 

@@ -1,6 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.Animations;
+
 
 public class movement_player : MonoBehaviour
 {
@@ -8,9 +8,7 @@ public class movement_player : MonoBehaviour
     private Rigidbody2D rb;
     private Vector2 moveInput;
     private InputAction moveAction;
-    private bool IsMoving;
-    private float MoveX;
-    private float Movey;
+
 
 
     private void Start()
