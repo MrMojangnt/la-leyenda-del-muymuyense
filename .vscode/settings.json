@@ -67,5 +67,5 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "la-leyenda-del-muymuyense.slnx"
+    "dotnet.defaultSolution": "Projecto Taiyaki.slnx"
 }
