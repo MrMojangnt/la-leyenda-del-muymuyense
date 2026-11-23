@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(Rigidbody2D))]
-public class Movimiento: Characters
+public class Movimiento: mainCharacter
 {
     [Header("Movimiento")]
 
