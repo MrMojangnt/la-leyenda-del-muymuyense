@@ -1,21 +1,49 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+[RequireComponent(typeof(Rigidbody2D))]
 public class movement: MonoBehaviour
 {
-    public float velocidad = 6f;
+    [Header("Movimiento")]
+    [SerializeField]private float velocidad = 6f;
 
+    [Header("Referencias opcionales")]
+    [SerializeField] private SpriteRenderer spriteRenderer;
     private Rigidbody2D rb;
-    private SpriteRenderer spriteRenderer;
     private Vector2 direccion;
 
-    void Start()
+    private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
-        spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+        if(spriteRenderer == null)
+        {
+            spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+        }
     }
 
-    void Update()
+    private void Update()
+    {
+        LeerEntrada();
+        ActualizarVolteo();
+    }
+
+    private void FixedUpdate()
+    {
+        if(rb == null) return;
+
+        if(Time.timeScale <= 0f)
+        {
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
+
+        rb.linearVelocity = direccion * velocidad;
+    }
+
+
+
+
+    private void LeerEntrada()
     {
         var teclado = Keyboard.current;
         if (teclado == null)
@@ -32,19 +60,19 @@ public class movement: MonoBehaviour
         if(teclado.upArrowKey.isPressed || teclado.wKey.isPressed) movY += 1f;
 
         direccion = new Vector2(movX, movY).normalized;
-
-        if(spriteRenderer != null)
-        {
-            if(movX < 0f) spriteRenderer.flipX = true;
-            else if (movX > 0f) spriteRenderer .flipX = false;
-        }
     }
 
-    void FixedUpdate()
+    private void ActualizarVolteo()
     {
-        if(rb != null)
+        if(spriteRenderer == null) return;
+
+        if (direccion.x < -0.1f)
         {
-            rb.linearVelocity = direccion * velocidad;
+            spriteRenderer.flipX = true;
+        }
+        else if (direccion.x > 0.01f)
+        {
+            spriteRenderer.flipX = false;
         }
     }
 }
