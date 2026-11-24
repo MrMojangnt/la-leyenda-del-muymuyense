@@ -632,7 +632,6 @@ GameObject:
   - component: {fileID: 1529418287}
   - component: {fileID: 1529418289}
   - component: {fileID: 1529418290}
-  - component: {fileID: 1529418291}
   m_Layer: 0
   m_Name: Character
   m_TagString: Untagged
@@ -732,31 +731,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 10057e981d746470b9b7f04bcd8388e9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Movimiento
-  velocidad: 6
-  spriteRenderer: {fileID: 0}
---- !u!114 &1529418291
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1529418286}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1d5ec53a36e9aca4db377cefc2a70128, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::mainCharacter
-  _HP: 100
+  _currentHP: 0
   _maxHP: 0
-  _strenght: 20
-  _speed: 12
-  _resistance: 15
-  _defense: 35
-  _precision: 20
-  _criticalPoint: 5
+  _strenght: 0
+  _speed: 0
+  _resistance: 0
+  _defense: 0
+  _precision: 0
+  _criticalPoint: 0
   _XP: 0
   _Race: 0
   _HealthState: 0
+  spriteRenderer: {fileID: 0}
 --- !u!1 &1536992743
 GameObject:
   m_ObjectHideFlags: 0
@@ -922,7 +908,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 81ff1d50edf18d9b48360cf2c5988d5b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Enemies
-  _HP: 250
+  _currentHP: 250
   _maxHP: 250
   _strenght: 50
   _speed: 10
