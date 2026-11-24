@@ -1,5 +1,3 @@
-using JetBrains.Annotations;
-using Unity.VisualScripting;
 using UnityEngine;
 
 public enum NivelViento
@@ -42,6 +40,8 @@ public class Medioambiente : MonoBehaviour
     //controlador de nivel de terreno o regulador sobretodo para montan~as
     public float nivelAltura = 0f;
 
+    public float factorRefugio = 1f;
+
     //el porcentaje d eviento extra cada q se aumenta nivel de altura
     public float multiplicadorPorAltura = 0.25f;
 
@@ -67,7 +67,7 @@ public class Medioambiente : MonoBehaviour
     //seccion para una potencial brujula de direccion de viento en un futuro
 
     public Vector2 DireccionNormalizada => direccionViento.sqrMagnitude > 0.001f ? direccionViento.normalized : Vector2.left;
-    public float FuerzaConAltura => fuerzaActual * (1f + Mathf.Max(0f, nivelAltura) * multiplicadorPorAltura);
+    public float FuerzaConAltura => fuerzaActual * (1f + Mathf.Max(0f, nivelAltura) * multiplicadorPorAltura) * factorRefugio;
     //---------------
 
 
@@ -169,6 +169,11 @@ public class Medioambiente : MonoBehaviour
         nivelAltura = Mathf.Max(0f, nuevaAltura);
     }
 
+    public void EstablecerRefugio(float factor)
+    {
+        factorRefugio = Mathf.Clamp01(factor);
+    }
+
     public void EstablecerPausa(bool pausado)
     {
         juegoPausado = pausado;
@@ -176,3 +181,4 @@ public class Medioambiente : MonoBehaviour
 
     }
 
+ 
