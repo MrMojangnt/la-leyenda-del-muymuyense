@@ -73,12 +73,14 @@ public class Characters : MonoBehaviour
 
     public void RecibirDano(Characters attacker)
     {
-        float dano_float = attacker._strenght - (_defense * .05f);
-        int damage = Convert.ToInt32(dano_float);
-
         //el pendejo no se puede atacar a si mismo
         if(attacker == null || attacker == this) return;
 
+
+        float dano_float = attacker._strenght - (_defense * .05f);
+        int damage = Convert.ToInt32(dano_float);
+
+        
         //validaciones
         if (damage < 1) damage = 5;
 

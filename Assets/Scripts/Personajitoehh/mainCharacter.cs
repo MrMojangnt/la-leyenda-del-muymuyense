@@ -11,6 +11,11 @@ public class mainCharacter : Characters
     private int _perception; //detecta rastros ocultos, trampas, si un npc es realmente un monstruo
 
 
+    void Start()
+    {
+        UpdateText();
+    }
+
     void Update()
     {
         UpdateText();
