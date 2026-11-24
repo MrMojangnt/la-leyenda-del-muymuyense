@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UIElements;
 
 public enum EstadoMascota
 {
@@ -17,6 +18,11 @@ public class CompaneroMascota : MonoBehaviour
     public SpriteRenderer sprite;
 
     //el estado actual
+    public EstadoMascota estadoActual = EstadoMascota.Siguiendo;
+    public bool estaEnRefugio = false;
+
+
+    //config de mov
     public float velocidadNormal = 3.5f;
     public float velocidadRapida = 5.5f;
     public float distanciaMinima = 1.8f;
@@ -39,12 +45,56 @@ public class CompaneroMascota : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+        // en caso q olvidemos arrastrar componentes en unity este los busca automaticamente
+        if (rb == null) rb = GetComponent<Rigidbody2D>();
+        if (sprite == null) sprite = GetComponent<SpriteRenderer>();
+        if (medioambiente == null) medioambiente = FindFirstObjectByType<Medioambiente>();
+
+        if (jugador == null)
+        {
+            GameObject objJugador = GameObject.FindGameObjectWithTag("Player");
+            if (objJugador != null) jugador = objJugador.transform;
+        }
     }
 
     // Update is called once per frame
     void Update()
     {
+        //necesario para respetar la pausa global
+        if (medioambiente != null && medioambiente.juegoPausado) return;
+        if (jugador == null) return;
+
+        //Lee tecla pra llamar a la mascota
+        if (Input.GetKeyDown(teclaLamar))
+        {
+            acudiendoaLlamado = true;
+            estadoActual = EstadoMascota.Siguiendo;
+        }
+
+        ActualizarEstado();
+
+        //calcular donde y q tan rapido moverse
+        CalcularMovimiento();
+
+        //Voltear el sprite horiz. hacia donde camina
+        if (sprite != null && Mathf.Abs(direccionMovimiento.x) > 0.1f)
+        {
+            sprite.flipX = direccionMovimiento.x < 0f;
+        }
+
+
+    }
+
+    private void ActualizarEstado()
+    {
         
     }
+
+
+    private void CalcularMovimiento()
+    {
+        
+    }
+
+
 }
