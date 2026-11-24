@@ -68,13 +68,13 @@ IPointerDownHandler, IPointerUpHandler
         }
         escalaObjetivo = escalaOriginal * factor;
     }
-
+ 
     private void OnDisable()
     {
         punteroDentro = false;
         presionado = false;
         
         escalaObjetivo = escalaOriginal;
-        transform.localScale =  escalaOriginal;
-    }
+        transform.localScale =  escalaOriginal; 
+    }    
 }
