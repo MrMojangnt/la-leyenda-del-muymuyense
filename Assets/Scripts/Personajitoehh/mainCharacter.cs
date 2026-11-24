@@ -11,6 +11,11 @@ public class mainCharacter : Characters
     private int _perception; //detecta rastros ocultos, trampas, si un npc es realmente un monstruo
 
 
+    void Update()
+    {
+        UpdateText();
+    }
+
     public bool SpendMoney(float price) //Gastar Dinero
     {
         //codigo de cuando tradea

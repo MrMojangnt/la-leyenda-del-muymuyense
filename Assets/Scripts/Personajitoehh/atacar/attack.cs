@@ -21,7 +21,7 @@ public class attack : MonoBehaviour
         {
             if (Focus == _player) return; //evita que el pendejo del jugador se golpee solo
 
-            Focus.RecibirDano();
+            Focus.RecibirDano(_player);
         }
     }
 
