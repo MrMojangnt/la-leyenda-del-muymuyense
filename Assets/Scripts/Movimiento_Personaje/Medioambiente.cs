@@ -1,4 +1,14 @@
+using JetBrains.Annotations;
+using Unity.VisualScripting;
 using UnityEngine;
+
+public enum NivelViento
+{
+    Calma,
+    Brisa,
+    RafagaFuerte,
+    Tormenta
+}
 
 public class Medioambiente : MonoBehaviour
 {
@@ -8,67 +18,161 @@ public class Medioambiente : MonoBehaviour
     //control de pausa
     public bool juegoPausado = false;
 
-    public bool vientoActivo = false;
+
+    //estado actual de viento
+    public NivelViento NivelActual = NivelViento.Calma;
+    public Vector2 direccionViento = new Vector2(-1f, 0f);
     public float fuerzaActual = 0f;
+    private float fuerzaObjetivo = 0f;
 
-    // valores negativos empujan a la izquierda y positivos a la derecha(Intensidad de rafagas)
-    public float fuerzaMinima = -40f;
-    public float fuerzaMaxima = -18f;
 
-    //tiempos aleatorios
+    //fuerza por categoria (nivelviento)
+    public float fuerzaMinBrisa = 20f;
+    public float fuerzaMaxBrisa = 45f;
+
+    public float fuerzaMinRafaga = 55f;
+    public float fuerzaMaxrafaga= 95f;
+
+    public float fuerzaMinTormenta = 110f;
+    public float fuerzaMaxTormenta = 160f;
+
+    //evaluador de que tan rapido sube o baja fuerza al cambiar estado
+    public float suavizado = 3f;
+
+    //controlador de nivel de terreno o regulador sobretodo para montan~as
+    public float nivelAltura = 0f;
+
+    //el porcentaje d eviento extra cada q se aumenta nivel de altura
+    public float multiplicadorPorAltura = 0.25f;
+
+    //Tiempos de duracion, aleatorios y en segundos
 
     public float tiempoMinespera = 2f;
     public float tiempoMaxEspera = 6f;
-    public float duracionMinRafaga = 1.5f;
-    public float duracionMaxRafaga = 4f;
+    public float duracionMinRafaga = 2f;
+    public float duracionMaxRafaga = 4.5f;
 
+    //mini vibracion en camara para mayor efecto cuando el viento es fuerte
+    public Transform camaraTransform;
+
+    //fuerza min para q cam vibre
+    public float umbralVibracion = 90f;
+
+    //que tanto mueve la camara
+    public float intensidadVibracion = 0.04f;
 
     private float temporizador;
+    private Vector3 ultimoOffsetCamara = Vector3.zero;
+
+    //seccion para una potencial brujula de direccion de viento en un futuro
+
+    public Vector2 DireccionNormalizada => direccionViento.sqrMagnitude > 0.001f ? direccionViento.normalized : Vector2.left;
+    public float FuerzaConAltura => fuerzaActual * (1f + Mathf.Max(0f, nivelAltura) * multiplicadorPorAltura);
+    //---------------
 
 
     void Start()
     {
-        vientoActivo = false;
+        NivelActual = NivelViento.Calma;
         fuerzaActual = 0f;
-        temporizador= Random.Range(tiempoMinespera, tiempoMaxEspera);
+        fuerzaObjetivo = 0f;
+        temporizador = Random.Range(tiempoMinespera, tiempoMaxEspera);
     }
 
     // Update is called once per frame
     void Update()
     {
         //si el juego esta pausado no avanzamos los temporizadores del viento
+        if (juegoPausado) return;
+
         temporizador -= Time.deltaTime;
 
         if (temporizador <= 0f)
         {
-            vientoActivo = !vientoActivo;
-
-            if (vientoActivo)
+            if (NivelActual == NivelViento.Calma)
             {
-                fuerzaActual = Random.Range(fuerzaMinima, fuerzaMaxima);
-                temporizador = Random.Range(duracionMinRafaga, duracionMaxRafaga);
+            ElegirNuevoNiveldeViento();
+            temporizador = Random.Range(duracionMinRafaga, duracionMaxRafaga);
             }
+        
             else
             {
-                fuerzaActual = 0f;
+                NivelActual = NivelViento.Calma;
+                fuerzaObjetivo = 0f;
                 temporizador = Random.Range(tiempoMinespera, tiempoMaxEspera);
             }
         }
+
+        //transi. suave entre los estados del vientp
+        fuerzaActual = Mathf.Lerp(fuerzaActual, fuerzaObjetivo, Time.deltaTime * suavizado);
 
     }
 
     void FixedUpdate()
     {
         //si el juego esta en pausa el viento no aplica ninguna fuerza
-        if (juegoPausado || !vientoActivo || jugadorRb == null) return;
+        if (juegoPausado || jugadorRb == null || FuerzaConAltura <= 0.1f) return;
+
+        jugadorRb.AddForce(DireccionNormalizada * FuerzaConAltura, ForceMode2D.Force);
+   
+    }
+
+    void LateUpdate()
+    {
+        if (camaraTransform == null) return;
+
+        //corrige la vibracion o quita del frame anterior para no desviar la camara
+        camaraTransform.position -= ultimoOffsetCamara;
+        ultimoOffsetCamara = Vector3.zero;
+
+        if (juegoPausado) return;
+
+        float fuerzaTotal = FuerzaConAltura;
+
+        if (fuerzaTotal >= umbralVibracion)
         {
-            jugadorRb.AddForce(new Vector2(fuerzaActual, 0f), ForceMode2D.Force);
+            //escala de la vibracion de la cam seg q tanto supere el umbral
+            float factor = Mathf.Clamp01((fuerzaTotal - umbralVibracion) / 60f);
+            Vector2 sacudida = Random.insideUnitCircle * (intensidadVibracion * Mathf.Max(0.35f, factor));
+            ultimoOffsetCamara = new Vector3(sacudida.x, sacudida.y, 0f);
+            camaraTransform.position += ultimoOffsetCamara;
         }
     }
-    //metodo util para llamar desde tu menu o script de pausa
+
+    private void ElegirNuevoNiveldeViento()
+    {
+        //en zonas mas altas hay mas posibilidades de rafagas fuertes o tormentas
+        float dado = Random.value + (nivelAltura * 0.12f);
+
+        if (dado < 0.50f)
+        {
+            NivelActual = NivelViento.Brisa;
+            fuerzaObjetivo = Random.Range(fuerzaMinBrisa, fuerzaMaxBrisa);
+        }
+
+        else if (dado < 0.85f)
+        {
+            NivelActual = NivelViento.RafagaFuerte;
+            fuerzaObjetivo = Random.Range(fuerzaMinRafaga, fuerzaMaxrafaga);
+        }
+
+        else
+        {
+            NivelActual = NivelViento.Tormenta;
+            fuerzaObjetivo = Random.Range(fuerzaMinTormenta, fuerzaMaxTormenta);
+        }
+    }
+    
+    //para llamar desde zonas de montanas o colinas
+    public void EstablecerAltura(float nuevaAltura)
+    {
+        nivelAltura = Mathf.Max(0f, nuevaAltura);
+    }
+
     public void EstablecerPausa(bool pausado)
     {
         juegoPausado = pausado;
     }
-}
+
+    }
 
