@@ -1,12 +1,14 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
-
+using UnityEngine.InputSystem;
 public class MenuPrincipal : MonoBehaviour
 {
+    [SerializeField] private TransicionEscena transicion;
+
     public void Jugar()
     {
-        SceneManager.LoadScene("para_Testar");
+        transicion.CargarEscena("para_Testar");
     }
 
         [SerializeField] private GameObject panelPrincipal;
@@ -16,6 +18,21 @@ public class MenuPrincipal : MonoBehaviour
         private void Start()
     {
         VolverAlMenu();
+    }
+
+    private void Update()
+    {
+        if(Keyboard.current ==null)
+        return;
+
+        if (Keyboard.current.escapeKey.wasPressedThisFrame)
+        {
+            if(panelOpciones.activeSelf || panelCreditos.activeSelf)
+            {
+                PlayerPrefs.Save();
+                VolverAlMenu();
+            }
+        }
     }
 
     public void AbrirOpciones()
