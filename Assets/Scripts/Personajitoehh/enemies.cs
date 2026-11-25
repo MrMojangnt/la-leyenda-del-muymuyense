@@ -9,5 +9,18 @@ public class Enemies : Characters
 
     private Vector2 UbicacionOrco;
 
+    public override void Morir(string Tag)
+    {
+        GameObject personajeMuerto;
+        
+        personajeMuerto = GameObject.FindGameObjectWithTag(Tag);
+
+        if (personajeMuerto == null) return;
+
+        Destroy(personajeMuerto);
+    }
+
+    
+
     
 }
