@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.UIElements;
 
 public enum EstadoMascota
 {
@@ -85,16 +84,141 @@ public class CompaneroMascota : MonoBehaviour
 
     }
 
+    void FixedUpdate()
+    {
+        // todo lo que son fisicas de rigidbody2d va en fixedupdatepara q no dependa de los fps
+        if (rb == null) return;
+
+        if (medioambiente != null && medioambiente.juegoPausado)
+        {
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
+        //suaviza el cambio de velocidad para q no frene o arranque de golpe
+        Vector2 velocidadBase =  direccionMovimiento * velocidadObjetivo;
+        Vector2 empujeViento = Vector2.zero;
+
+        if (medioambiente != null && ! estaEnRefugio && medioambiente.FuerzaConAltura > 0.1f)
+        {
+            empujeViento = medioambiente.DireccionNormalizada * (medioambiente.FuerzaConAltura * sensibilidadViento);
+        } 
+
+        Vector2 velocidadFinal = velocidadBase + empujeViento;
+        rb.linearVelocity = Vector2.Lerp(rb.linearVelocity, velocidadFinal, Time.fixedDeltaTime * suavizado);
+    }
+
     private void ActualizarEstado()
     {
-        
+        float distanciaJugador = Vector2.Distance(transform.position, jugador.position);
+
+        //si el jugador jugador le llamo corre hacia el hasta llegar
+        if (acudiendoaLlamado)
+        {
+            estadoActual = EstadoMascota.Siguiendo;
+            if (distanciaJugador <= distanciaMinima)
+                acudiendoaLlamado = false;
+            return;
+        }
+
+        // si hay tormenta busca refugio
+        bool hayTormenta = medioambiente != null && medioambiente.NivelActual == NivelViento.Tormenta;
+        if (hayTormenta)
+        {
+            if (estaEnRefugio)
+            {
+                estadoActual = EstadoMascota.Descansando;
+                
+            }
+
+            else
+            {
+                estadoActual = EstadoMascota.BuscandoRefugio;
+                if (refugioCercano == null)
+                    refugioCercano = BuscarRefugioMasCercano();
+            }
+            return;
+        }
+        // clima normal
+        refugioCercano = null;
+        if (distanciaJugador <= distanciaMinima)
+            estadoActual = EstadoMascota.Descansando;
+        else
+            estadoActual = EstadoMascota.Siguiendo;
+
     }
 
 
     private void CalcularMovimiento()
     {
-        
+        if (estadoActual == EstadoMascota.Descansando)
+        {
+            direccionMovimiento = Vector2.zero;
+            velocidadObjetivo = 0f;
+            return;
+        }
+
+        if (estadoActual == EstadoMascota.Siguiendo)
+        {
+            float distancia = Vector2.Distance(transform.position, jugador.position);
+
+            //Restar posiciones da el vector hacia el objetivo
+            direccionMovimiento = ((Vector2)jugador.position - (Vector2)transform.position).normalized;
+            velocidadObjetivo = (acudiendoaLlamado || distancia > distanciaCorrer) ? velocidadRapida : velocidadNormal;
+            return;
+        }
+
+        if (estadoActual == EstadoMascota.BuscandoRefugio)
+        {
+            // si encontro refugio va hacia el y si no hay ninguno se pega al jugador
+            Vector2 objetivo = (refugioCercano != null) ? (Vector2)refugioCercano.position : (Vector2)jugador.position;
+            float distancia = Vector2.Distance(transform.position, objetivo);
+            
+            if (distancia > 0.5f)
+            {
+                direccionMovimiento = (objetivo - (Vector2)transform.position).normalized;
+                velocidadObjetivo = velocidadRapida;
+            }
+            else
+            {
+                direccionMovimiento = Vector2.zero;
+                velocidadObjetivo = 0f;
+            }
+        }
+
+    }
+
+    private Transform BuscarRefugioMasCercano()
+    {
+        //este busca todos los objetos en la escena los cualtes consideren zonarefugio
+        ZonaRefugio[] refugio = FindObjectsByType<ZonaRefugio>(FindObjectsSortMode.None);
+        Transform mejorRefugio = null;
+        float menorDistancia = radioBusquedaRefugio;
+
+        foreach (ZonaRefugio r in refugio)
+        {
+            float dist = Vector2.Distance(transform.position, r.transform.position);
+            if (dist < menorDistancia)
+            {
+                menorDistancia = dist;
+                mejorRefugio = r.transform;
+            }
+        }
+        return mejorRefugio;
     }
 
 
+// Detecta cuando la mascota entra o sale de un refugio
+private void OnTriggerEnter2D(Collider2D other)
+    {
+        if (other.GetComponent<ZonaRefugio>() != null)
+            estaEnRefugio = true;
+    }
+
+    private void OnTriggerExit2D(Collider2D other)
+    {
+        if (other.GetComponent<ZonaRefugio>() != null)
+            estaEnRefugio = false;
+    }
 }
+
+
