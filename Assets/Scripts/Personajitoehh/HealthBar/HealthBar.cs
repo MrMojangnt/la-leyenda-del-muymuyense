@@ -6,17 +6,28 @@ using UnityEngine.UI;
 public class HealthBar: MonoBehaviour
 {
     public Image Lifefill;
-    private Characters playerController;
+    private Characters HealthCharacter;
     private float vidaMaxima;
 
     void Start()
     {
-        playerController = GameObject.Find("Character").GetComponent<Characters>();
-        vidaMaxima = playerController.MaxHP;
+        if (HealthCharacter == null)
+        {
+            HealthCharacter = GetComponentInParent<Characters>();
+        }
+
+        if (HealthCharacter == null)
+        {
+            HealthCharacter = GameObject.Find("Character").GetComponent<Characters>();
+        }
+
+        vidaMaxima = HealthCharacter.MaxHP;
+        
+
     } 
 
     void Update()
     {
-        Lifefill.fillAmount = playerController.CurrentHP / vidaMaxima;
+        Lifefill.fillAmount = HealthCharacter.CurrentHP / vidaMaxima;
     }
 }

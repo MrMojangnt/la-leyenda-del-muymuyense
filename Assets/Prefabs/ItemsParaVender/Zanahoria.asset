@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e39222c747134ab2a65e977d9d1e07f, type: 3}
+  m_Name: Zanahoria
+  m_EditorClassIdentifier: Assembly-CSharp::ItemsToSell
+  Nombre: Zanahoria
+  Imagen: {fileID: 1401991307115887000, guid: f852a3a9af3344b93867d8ccc7e4e819, type: 3}
+  precio: 2
+  categoria: 1
+  StatCuracion: 0
+  Duracion: 0
+  StatAtaque: 0

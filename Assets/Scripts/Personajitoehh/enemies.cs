@@ -9,14 +9,5 @@ public class Enemies : Characters
 
     private Vector2 UbicacionOrco;
 
-    void Start()
-    {
-        UpdateText();
-    }
-
-    void Update()
-    {
-        UpdateText();
-    }
     
 }

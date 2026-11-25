@@ -27,9 +27,6 @@ public class Characters : MonoBehaviour
     [SerializeField] protected _race _Race;
     [SerializeField] protected _healthState _HealthState; 
 
-    //lifebar
-    [Header("LifeBar")]
-    public TextMeshProUGUI textHP;
     
     //raza
     protected enum _race
@@ -54,6 +51,8 @@ public class Characters : MonoBehaviour
     //Variable solo lectura
     public int Strenght => _strenght;
     public int Defense => _defense;
+    public int MaxHP => _maxHP;
+    public int CurrentHP => _currentHP;
 
 
     //metodo para morir
@@ -65,10 +64,6 @@ public class Characters : MonoBehaviour
         }
     }
 
-    public void UpdateText()
-    {
-        textHP.text = $"{_currentHP} / {_maxHP}";
-    }
 
 
     public void RecibirDano(Characters attacker)
@@ -87,12 +82,10 @@ public class Characters : MonoBehaviour
         if(damage <= _currentHP)
         {
             _currentHP -= damage;
-            UpdateText();
         }
         else
         {
             _currentHP = 0;
-            UpdateText();
             Morir();
 
         }
