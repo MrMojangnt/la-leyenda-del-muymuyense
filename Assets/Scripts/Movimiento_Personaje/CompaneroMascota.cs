@@ -25,7 +25,9 @@ public class CompaneroMascota : MonoBehaviour
     public float velocidadNormal = 3.5f;
     public float velocidadRapida = 5.5f;
     public float distanciaMinima = 1.8f;
+    public float margenArranque = 0.5f;
     public float distanciaCorrer = 4.5f;
+    public float distanciaTeletransporte = 15f;
     public float suavizado = 6f;
 
     //Interaccion con clima y jugador
@@ -38,6 +40,7 @@ public class CompaneroMascota : MonoBehaviour
     private float velocidadObjetivo = 0f;
     private Transform refugioCercano;
     private bool acudiendoaLlamado = false;
+    private int refugiosActivos = 0;
     
 
 
@@ -111,7 +114,17 @@ public class CompaneroMascota : MonoBehaviour
     {
         float distanciaJugador = Vector2.Distance(transform.position, jugador.position);
 
-        //si el jugador jugador le llamo corre hacia el hasta llegar
+        //rescate por si se quedo atorada muy lejos la teletransporta cerca del jugador
+        if (distanciaJugador > distanciaTeletransporte)
+        {
+            transform.position = (Vector2)jugador.position + Vector2.left * 1.2f;
+            if (rb != null) rb.linearVelocity = Vector2.zero;
+            acudiendoaLlamado = false;
+            estadoActual = EstadoMascota.Siguiendo;
+            return;
+        }
+
+        //si el jugador la llamo corre hacia el hasta alcanzarlo
         if (acudiendoaLlamado)
         {
             estadoActual = EstadoMascota.Siguiendo;
@@ -120,16 +133,14 @@ public class CompaneroMascota : MonoBehaviour
             return;
         }
 
-        // si hay tormenta busca refugio
-        bool hayTormenta = medioambiente != null && medioambiente.NivelActual == NivelViento.Tormenta;
+        //si hay tormenta busca refugio
+        bool hayTormenta =medioambiente != null && medioambiente.NivelActual == NivelViento.Tormenta;
         if (hayTormenta)
         {
             if (estaEnRefugio)
             {
                 estadoActual = EstadoMascota.Descansando;
-                
             }
-
             else
             {
                 estadoActual = EstadoMascota.BuscandoRefugio;
@@ -138,12 +149,22 @@ public class CompaneroMascota : MonoBehaviour
             }
             return;
         }
-        // clima normal
+
+        // clima normal para evitar temblor al frenar
         refugioCercano = null;
-        if (distanciaJugador <= distanciaMinima)
-            estadoActual = EstadoMascota.Descansando;
+        if (estadoActual == EstadoMascota.Descansando)
+        {
+            if (distanciaJugador > distanciaMinima + margenArranque)
+                estadoActual = EstadoMascota.Siguiendo;
+        }
         else
-            estadoActual = EstadoMascota.Siguiendo;
+        {
+            if (distanciaJugador <= distanciaMinima)
+                estadoActual = EstadoMascota.Descansando;
+            else
+                estadoActual = EstadoMascota.Siguiendo;
+        }
+
 
     }
 
@@ -211,14 +232,20 @@ public class CompaneroMascota : MonoBehaviour
 private void OnTriggerEnter2D(Collider2D other)
     {
         if (other.GetComponent<ZonaRefugio>() != null)
+        {
             estaEnRefugio = true;
+            estaEnRefugio = refugiosActivos > 0;
+        }
     }
 
     private void OnTriggerExit2D(Collider2D other)
     {
         if (other.GetComponent<ZonaRefugio>() != null)
-            estaEnRefugio = false;
+        {
+            refugiosActivos++;
+            estaEnRefugio = refugiosActivos > 0;
+        }
+        
     }
 }
-
 
