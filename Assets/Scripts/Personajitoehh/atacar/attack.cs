@@ -6,7 +6,6 @@ public class attack : MonoBehaviour
 {
     [Header("Character")]
     [SerializeField] protected Characters _player;
-    private int _damage;
     
     void Awake(){
         if(_player == null)

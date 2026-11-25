@@ -8,6 +8,7 @@
 /[Mm]emoryCaptures/
 /[Rr]ecordings/
 /Assets/AssetStoreTools*
+ProjectSettings/Packages/com.unity.learn.iet-framework/Settings.json
 .vs/
 .idea/
 .gradle/
