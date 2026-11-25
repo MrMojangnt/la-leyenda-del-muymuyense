@@ -1,0 +1,76 @@
+using UnityEngine;
+using TMPro;
+using Microsoft.Unity.VisualStudio.Editor;
+using System;
+public enum rol
+{
+    Vendedor,
+    CazaRecompensas,
+}
+[System.Serializable]
+public class DatosVendedor
+{
+    [Header("Datos del vendedor")]
+    [Tooltip("Cantidad de productos a vender")]
+    public int CantidadProductos;
+    [Tooltip("Productos a vender")]
+    public ItemsToSell[] Productos;
+
+}
+[System.Serializable]
+public class DatosCazaRecompensas
+{
+    [Header("Datos del caza recompensas")]
+    [Tooltip("Cantidad de personas a cazar")]
+    public int CantidadDePersonas;
+    [Tooltip("Personas a cazar")]
+    public GameObject[] Personas;
+    [Tooltip("Recompensas por cazar personas")]
+    public int[] Recompensas;
+
+}
+public class Interactuador : MonoBehaviour
+{
+    [Header("Sistema de dialogo")]
+    public bool IsDialog;
+    public bool IsInteractuable;
+    
+    public string[] Dialogos;
+    public Sprite ImagenDelNpc;
+    public string NombreDelNpc;
+    public rol rol;
+    //Rol vendedor
+    [MostrarSi("rol", rol.Vendedor)]
+    public DatosVendedor DatosVendedor ;
+    [MostrarSi("rol", rol.CazaRecompensas)]
+    public DatosCazaRecompensas DatosCazaRecompensas;
+
+    /* Revisar luego
+    [Header("Decisiones")]
+    public bool HaveDecisions;
+    [Tooltip("En que posiciones del dialogo existen decisiones, si no hay decisiones dejar en 0")]
+    public int[] DecisionIndex; //En base
+    [Tooltip("Cuantas decisiones existen en cada posicion del dialogo, si no hay decisiones dejar en 0")]
+    public int[] CantidadDesiciones; //En base
+    [Tooltip("Que decisiones existen en cada posicion del dialogo, si no hay decisiones dejar en 0")]*/
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
+    {
+        Transform NPC = transform.parent;
+        if (Dialogos.Length == 0)
+        {
+            Debug.LogWarning("No se han asignado diálogos en el objeto " + NPC.name);
+            IsDialog = false;
+        }
+        NombreDelNpc = NPC.name;
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        
+    }
+
+    
+
+}
