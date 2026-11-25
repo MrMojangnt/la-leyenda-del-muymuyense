@@ -4,26 +4,32 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(Rigidbody2D))]
 public class Movimiento: mainCharacter
 {
-    [Header("Movimiento")]
-
-    [Header("Referencias opcionales")]
-    [SerializeField] private SpriteRenderer spriteRenderer;
+    [Header("Referencias")]
+    [SerializeField] private Animaciones animaciones;
     private Rigidbody2D rb;
     private Vector2 direccion;
 
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
-        if(spriteRenderer == null)
+        if(animaciones == null)
         {
-            spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+            animaciones = GetComponent<Animaciones>();
+        }
+        if (animaciones == null)
+        {
+            animaciones = GetComponentInChildren<Animaciones>();
         }
     }
 
     private void Update()
     {
         LeerEntrada();
-        ActualizarVolteo();
+
+        if (animaciones != null)
+        {
+            animaciones.SetMoveInput(direccion, false);
+        }
     }
 
     private void FixedUpdate()
@@ -38,9 +44,6 @@ public class Movimiento: mainCharacter
 
         rb.linearVelocity = direccion * _speed;
     }
-
-
-
 
     private void LeerEntrada()
     {
@@ -59,19 +62,5 @@ public class Movimiento: mainCharacter
         if(teclado.upArrowKey.isPressed || teclado.wKey.isPressed) movY += 1f;
 
         direccion = new Vector2(movX, movY).normalized;
-    }
-
-    private void ActualizarVolteo()
-    {
-        if(spriteRenderer == null) return;
-
-        if (direccion.x < -0.1f)
-        {
-            spriteRenderer.flipX = true;
-        }
-        else if (direccion.x > 0.01f)
-        {
-            spriteRenderer.flipX = false;
-        }
     }
 }
