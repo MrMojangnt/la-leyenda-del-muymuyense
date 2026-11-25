@@ -4,7 +4,8 @@ public enum EstadoMascota
 {
     Siguiendo, 
     BuscandoRefugio,
-    Descansando
+    Descansando, 
+    Curioseando
 }
 
 public class CompaneroMascota : MonoBehaviour
@@ -35,12 +36,27 @@ public class CompaneroMascota : MonoBehaviour
     public float radioBusquedaRefugio = 14f;
     public KeyCode teclaLamar = KeyCode.F;
 
+    public KeyCode teclaAcariciar = KeyCode.E;
+    public float distanciaAcariciar = 2.2f;
+    public float cooldownAcariciar = 3f;
+
+    // config de curiosear
+    public float radioCuriosidad = 3.5f;
+    public float tiempoParaCuriosear = 4f;
+    public float tiempoCambioPunto = 3f;
+
     //bloque de memoria interna
     private Vector2 direccionMovimiento = Vector2.zero;
     private float velocidadObjetivo = 0f;
     private Transform refugioCercano;
     private bool acudiendoaLlamado = false;
     private int refugiosActivos = 0;
+
+    private Vector2 ultimaPosjugador;
+    private Vector2 puntoCurioso;
+    private float tiempoJugadorQuieto = 0f;
+    private float temporizadorCuriosidad = 0f;
+    private float temporizadorCaricia = 0f;
     
 
 
@@ -57,6 +73,9 @@ public class CompaneroMascota : MonoBehaviour
             GameObject objJugador = GameObject.FindGameObjectWithTag("Player");
             if (objJugador != null) jugador = objJugador.transform;
         }
+
+        if (jugador != null)
+            ultimaPosjugador = jugador.position;
     }
 
     // Update is called once per frame
@@ -72,6 +91,25 @@ public class CompaneroMascota : MonoBehaviour
             acudiendoaLlamado = true;
             estadoActual = EstadoMascota.Siguiendo;
         }
+        //bajar el cooldown de acariciar
+        if (temporizadorCaricia > 0f)
+            temporizadorCaricia -= Time.deltaTime;
+
+        //contar cuanto tiempo lleva quiero el jugador
+        if (Vector2.Distance(jugador.position, ultimaPosjugador)< 0.05f)
+            tiempoJugadorQuieto += Time.deltaTime;
+        else
+            tiempoJugadorQuieto = 0f;
+
+        ultimaPosjugador = jugador.position;
+
+        //leer tecla para acariciar si la mascota esta cerca
+        if (Input.GetKeyDown(teclaAcariciar) && temporizadorCaricia <= 0f)
+        {
+            float dist = Vector2.Distance(transform.position, jugador.position);
+            if (dist <= distanciaAcariciar)
+                Acariciar();
+        } 
 
         ActualizarEstado();
 
@@ -152,19 +190,34 @@ public class CompaneroMascota : MonoBehaviour
 
         // clima normal para evitar temblor al frenar
         refugioCercano = null;
+        bool climaTranquilo = medioambiente == null
+            || medioambiente.NivelActual == NivelViento.Calma
+            || medioambiente.NivelActual == NivelViento.Brisa;
+
+        if (estadoActual == EstadoMascota.Curioseando)
+        {
+            if(tiempoJugadorQuieto < 0.2f || distanciaJugador > distanciaCorrer || !climaTranquilo)
+                estadoActual = EstadoMascota.Siguiendo;
+            return;
+        }
+
         if (estadoActual == EstadoMascota.Descansando)
         {
             if (distanciaJugador > distanciaMinima + margenArranque)
                 estadoActual = EstadoMascota.Siguiendo;
+            else if (tiempoJugadorQuieto >= tiempoParaCuriosear && climaTranquilo)
+            {
+                ElegirPuntoCurioso();
+                estadoActual = EstadoMascota.Curioseando;
+            }
         }
         else
         {
-            if (distanciaJugador <= distanciaMinima)
+            if(distanciaJugador <= distanciaMinima)
                 estadoActual = EstadoMascota.Descansando;
             else
                 estadoActual = EstadoMascota.Siguiendo;
         }
-
 
     }
 
@@ -206,6 +259,44 @@ public class CompaneroMascota : MonoBehaviour
             }
         }
 
+        if (estadoActual == EstadoMascota.Curioseando)
+        {
+            temporizadorCuriosidad -= Time.deltaTime;
+            float distancia = Vector2.Distance(transform.position, puntoCurioso);
+
+            if (distancia > 0.35f)
+            {
+                direccionMovimiento = (puntoCurioso - (Vector2)transform.position).normalized;
+                velocidadObjetivo = velocidadNormal * 0.65f;
+            }
+            else
+            {
+                direccionMovimiento = Vector2.zero;
+                velocidadObjetivo = 0f;
+            }
+
+            if (temporizadorCuriosidad <= 0f)
+                ElegirPuntoCurioso();
+        }
+
+    }
+    private void ElegirPuntoCurioso()
+    {
+        //elige un punto al azar alrededor del juego dentro del radio de curiosidad
+        puntoCurioso = (Vector2)jugador.position + Random.insideUnitCircle * radioCuriosidad;
+        temporizadorCuriosidad = tiempoCambioPunto + Random.Range(-0.5f, 1.5f);
+    }
+
+    private void Acariciar()
+    {
+        temporizadorCaricia = cooldownAcariciar;
+        tiempoJugadorQuieto = 0f;
+
+        //pequeno saltito visual
+        if (rb != null)
+            rb.linearVelocity = new Vector2(0f, 3.5f);
+
+        Debug.Log("Acariciaste a la mascota!");
     }
 
     private Transform BuscarRefugioMasCercano()
@@ -233,7 +324,7 @@ private void OnTriggerEnter2D(Collider2D other)
     {
         if (other.GetComponent<ZonaRefugio>() != null)
         {
-            estaEnRefugio = true;
+            refugiosActivos++;
             estaEnRefugio = refugiosActivos > 0;
         }
     }
@@ -242,7 +333,7 @@ private void OnTriggerEnter2D(Collider2D other)
     {
         if (other.GetComponent<ZonaRefugio>() != null)
         {
-            refugiosActivos++;
+            refugiosActivos = Mathf.Max(0, refugiosActivos -1);
             estaEnRefugio = refugiosActivos > 0;
         }
         
