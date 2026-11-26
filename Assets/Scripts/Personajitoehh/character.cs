@@ -1,17 +1,16 @@
 using TMPro;
 using UnityEngine;
-using UnityEngine.Assemblies;
 using System;
 
 public class Characters : MonoBehaviour
 {
     [Header("Vida")]
+    [Range(0,100)]
     [SerializeField] protected int _currentHP; 
     [SerializeField] protected int _maxHP; 
     [Header("Estadísticas")]
     [SerializeField] public int _strenght; //puntos de fuerza, determina cuanto hace de daño a otra criatura sin tener en cuenta la defensa de la criatura
     [SerializeField] public int _speed; 
-    [SerializeField] protected int _resistance; 
     [SerializeField] protected int _defense; //puntos de defensa que representa el porcentaje de daño que bloquea
     
     //armas a distancia
@@ -26,6 +25,8 @@ public class Characters : MonoBehaviour
     [SerializeField] protected int _XP;
     [SerializeField] protected _race _Race;
     [SerializeField] protected _healthState _HealthState; 
+
+    public WeaponController weapon;
 
     
     //raza
@@ -56,20 +57,14 @@ public class Characters : MonoBehaviour
 
 
     //metodo para morir
-    void Morir()
+    public virtual void Morir(string Tag)
     {
-        if (_currentHP == 0)
-        {
-            this._speed = 0;
-            this._strenght = 0;
-            GameObject player = GameObject.Find("idle");
-            player.SetActive(false);
-        }
+        
     }
 
 
-
-    public void RecibirDano(Characters attacker)
+    //recibir daño
+    public void RecibirDano(Characters attacker, string Tag)
     {
         //el pendejo no se puede atacar a si mismo
         if(attacker == null || attacker == this) return;
@@ -89,7 +84,7 @@ public class Characters : MonoBehaviour
         else
         {
             _currentHP = 0;
-            Morir();
+            Morir(Tag);
 
         }
 

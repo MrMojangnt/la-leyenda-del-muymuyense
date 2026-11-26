@@ -1,7 +1,7 @@
 using UnityEngine;
 using System;
 
-public class ArmorController: MonoBehaviour
+public class WeaponController: MonoBehaviour
 {
     [Header("Character")]
     [SerializeField] protected Characters _player;
@@ -39,7 +39,7 @@ public class ArmorController: MonoBehaviour
 
     void AplicarPeso()
     {
-        if(_peso==0) return;
+        if (_TipoAlcance == _tipoAlcance.puno) _peso = 0;
 
         _player._speed =_player._speed - _peso;
     }
