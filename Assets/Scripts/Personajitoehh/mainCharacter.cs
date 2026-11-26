@@ -25,7 +25,7 @@ public class mainCharacter : Characters
         cooldownAtaque = 2f;
     }
 
-    void Update()
+    public virtual void Update()
     {
        if (TimeCooldown > 0)
         {
