@@ -1,7 +1,7 @@
 using TMPro;
 using UnityEngine;
-using UnityEngine.Assemblies;
 using System;
+using Unity.GraphToolkit.Editor;
 
 public class Characters : MonoBehaviour
 {
@@ -11,7 +11,6 @@ public class Characters : MonoBehaviour
     [Header("Estadísticas")]
     [SerializeField] public int _strenght; //puntos de fuerza, determina cuanto hace de daño a otra criatura sin tener en cuenta la defensa de la criatura
     [SerializeField] public int _speed; 
-    [SerializeField] protected int _resistance; 
     [SerializeField] protected int _defense; //puntos de defensa que representa el porcentaje de daño que bloquea
     
     //armas a distancia
@@ -24,29 +23,14 @@ public class Characters : MonoBehaviour
     //varios
     [Header("Varios")]
     [SerializeField] protected int _XP;
-    [SerializeField] protected _race _Race;
-    [SerializeField] protected _healthState _HealthState; 
+    [SerializeField] protected DataTypes.race _Race;
+    [SerializeField] protected DataTypes.healthState _HealthState; 
+
+    public WeaponController weapon;
 
     
-    //raza
-    protected enum _race
-    {
-        humano,
-        orco,
-        elfo,
-        hada,
-        demonio,
-        fantasma,
+    
 
-    };
-
-    protected enum _healthState 
-    {
-        normal,
-        poisoned,
-        boosted,
-        flow
-    }
 
     //Variable solo lectura
     public int Strenght => _strenght;
@@ -56,27 +40,38 @@ public class Characters : MonoBehaviour
 
 
     //metodo para morir
-    void Morir()
+    public virtual void Morir(string Tag)
     {
-        if (_currentHP == 0)
-        {
-            this._speed = 0;
-            this._strenght = 0;
-            GameObject player = GameObject.Find("idle");
-            player.SetActive(false);
-        }
+        //no tocar
     }
 
 
-
-    public void RecibirDano(Characters attacker)
+    //recibir daño
+    public void RecibirDano(
+        string Tag, 
+        DataTypes.damageType damageType, 
+        int daño = 0, Characters attacker = null) //parametros opcionales
     {
-        //el pendejo no se puede atacar a si mismo
-        if(attacker == null || attacker == this) return;
+        
+        float dano_float;
+        int damage = 0;
+        
+        switch (damageType)
+        {
+            case DataTypes.damageType.PlayertoEnemy:
+            case DataTypes.damageType.Enemy:
 
+                if(attacker == null || attacker == this) return;
 
-        float dano_float = attacker._strenght - (_defense * .05f);
-        int damage = Convert.ToInt32(dano_float);
+                dano_float = attacker._strenght - (_defense * 0.05f);
+                damage = Convert.ToInt32(dano_float);
+                break;
+
+            case DataTypes.damageType.Lava:
+                damage = daño;
+                break;
+
+        }
 
         
         //validaciones
@@ -89,7 +84,7 @@ public class Characters : MonoBehaviour
         else
         {
             _currentHP = 0;
-            Morir();
+            Morir(Tag);
 
         }
 
