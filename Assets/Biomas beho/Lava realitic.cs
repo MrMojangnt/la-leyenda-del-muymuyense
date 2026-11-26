@@ -69,20 +69,20 @@ public class Lava : MonoBehaviour
 
     private void OnTriggerStay2D(Collider2D other)
     {
-        Vida vida = other.GetComponentInParent<Vida>();
+        Characters player = other.GetComponentInParent<Characters>();
 
-        if( vida == null) return;
+        if( player == null) return;
 
 
         bool esJugador = other.CompareTag("Player") ||
         other.transform.root.CompareTag("Player") ||
-        vida.CompareTag("Player");
+        player.CompareTag("Player");
 
         if (!esJugador) return;
 
         if (Time.time < tiempoSiguienteDaño) return;
 
-        vida.RecibirDaño(daño);
+        player.RecibirDano("Player", DataTypes.damageType.Lava, daño );
 
         tiempoSiguienteDaño = Time.time + intervaloDaño;
     }

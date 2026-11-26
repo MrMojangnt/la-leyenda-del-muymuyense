@@ -22,10 +22,10 @@ public class attack : MonoBehaviour
     //solo cuando el enemigo toca al jugador
     void OnCollisionEnter2D(Collision2D collision)
     {
-        if (collision.gameObject.TryGetComponent<Characters>(out Characters Focus) && isPlayer==false
+        if (collision.gameObject.TryGetComponent(out Characters Focus) && isPlayer==false
         && Focus.CompareTag("Player"))
         {
-            Focus.RecibirDano(_attacker, "Player");
+            Focus.RecibirDano("Player", DataTypes.damageType.Enemy, attacker: _attacker);
         }
     }
 
@@ -37,15 +37,16 @@ public class attack : MonoBehaviour
 
         GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
 
+
+
         if(playerObject != null && 
-        playerObject.TryGetComponent<mainCharacter>(out mainCharacter player)
+        playerObject.TryGetComponent(out mainCharacter player)
         && CanAttack(playerObject))
         {
-            target.RecibirDano(player, "Enemy");
+            target.RecibirDano("Enemy", DataTypes.damageType.PlayertoEnemy, attacker: player);
         }
 
 
-        Debug.Log("chico has hecho daño, no lo hagas");
     }
 
     //valor booleano para ver si realmente puede atacar o no
@@ -65,9 +66,8 @@ public class attack : MonoBehaviour
 
         if(playerChar.weapon == null)
         {
-            int alcance = 5;
+            float alcance = 1.3f;
             if(_distancia <= alcance) return true; else{return false;}
-
         }
         else
         {
@@ -78,6 +78,10 @@ public class attack : MonoBehaviour
         }
 
         
+    }
+    void onDrawGizmosSelected()
+    {
+        Gizmos.color = Color.red;
     }
 
 }
