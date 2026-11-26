@@ -4,8 +4,9 @@ using UnityEngine;
 public class mainCharacter : Characters
 {
     //jugador
-    
-    protected float _bucks; 
+
+    public float _bucks; 
+
     protected int _loyalty; //opinion que tiene el pueblo de nosotros en base a nuestras acciones
     private int luck; //para ver que tan probable es que le ocurran ciertos eventos aleatorios
     private int _wisdom; //estadistica de que tan sabio es el jugador, ayuda a que tan facil aprende habilidades

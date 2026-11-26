@@ -99,13 +99,8 @@ public class CicloAtmosfera : MonoBehaviour
 
         //si llega a haber tormenta se oscurece y/o enfria el ambiente 
         bool hayTormenta = medioambiente != null && medioambiente.NivelActual == NivelViento.Tormenta;
-        if (hayTormenta)
-        {
-            colorObjetivo = Color.Lerp(colorObjetivo, tinteTormenta, 0.55f);
-        }
-
-         filtroPantalla.color = Color.Lerp(filtroPantalla.color, colorObjetivo, Time.deltaTime * velocidadTransicionColor);
-
+        
+        filtroPantalla.color = colorObjetivo;
 
     }
 
