@@ -26,6 +26,8 @@ public class Characters : MonoBehaviour
     [SerializeField] protected DataTypes.race _Race;
     [SerializeField] protected DataTypes.healthState _HealthState; 
 
+    protected Rigidbody2D rb;
+
     public WeaponController weapon;
 
     
@@ -38,6 +40,11 @@ public class Characters : MonoBehaviour
     public int MaxHP => _maxHP;
     public int CurrentHP => _currentHP;
 
+
+    void Start()
+    {
+        rb = GetComponent<Rigidbody2D>();
+    }
 
     //metodo para morir
     public virtual void Morir(string Tag)

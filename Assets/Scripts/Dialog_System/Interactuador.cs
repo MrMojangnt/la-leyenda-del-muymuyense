@@ -6,6 +6,7 @@ public enum rol
 {
     Vendedor,
     CazaRecompensas,
+    Criminal
 }
 [System.Serializable]
 public class DatosVendedor
@@ -18,15 +19,20 @@ public class DatosVendedor
 
 }
 [System.Serializable]
+public class Criminal
+{
+    [Header("Datos del criminal")]
+    public int Recompensa;
+    public string Descripcion;
+    public string UltimaVezVisto;
+}
+[System.Serializable]
 public class DatosCazaRecompensas
 {
     [Header("Datos del caza recompensas")]
-    [Tooltip("Cantidad de personas a cazar")]
-    public int CantidadDePersonas;
     [Tooltip("Personas a cazar")]
-    public GameObject[] Personas;
-    [Tooltip("Recompensas por cazar personas")]
-    public int[] Recompensas;
+    public Cazado[] cazados;
+    
 
 }
 public class Interactuador : MonoBehaviour
@@ -44,7 +50,9 @@ public class Interactuador : MonoBehaviour
     public DatosVendedor DatosVendedor ;
     [MostrarSi("rol", rol.CazaRecompensas)]
     public DatosCazaRecompensas DatosCazaRecompensas;
-
+    [MostrarSi("rol", rol.Criminal)]
+    public Criminal DatosCriminal;
+    
     /* Revisar luego
     [Header("Decisiones")]
     public bool HaveDecisions;
@@ -63,6 +71,7 @@ public class Interactuador : MonoBehaviour
             IsDialog = false;
         }
         NombreDelNpc = NPC.name;
+        
     }
 
     // Update is called once per frame

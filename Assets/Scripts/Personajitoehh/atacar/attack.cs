@@ -42,7 +42,11 @@ public class attack : MonoBehaviour
       if(playerObject!= null && playerObject.TryGetComponent(out mainCharacter player)
       && CanAttack(playerObject))
         {
-            target.RecibirDano("Enemy", DataTypes.damageType.PlayertoEnemy, attacker: player);
+            if (player.ConsultarCooldown())
+            {
+                target.RecibirDano("Enemy",DataTypes.damageType.PlayertoEnemy, attacker: player);
+            }
+    
         }
     }
 
@@ -61,7 +65,7 @@ public class attack : MonoBehaviour
 
        if(playerChar.weapon == null)
         {
-            float alcance = 1.5f;
+            float alcance = 2f;
             return _distancia <= alcance;
         }
         else
