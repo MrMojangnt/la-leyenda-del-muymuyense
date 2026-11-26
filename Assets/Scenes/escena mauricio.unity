@@ -525,8 +525,7 @@ MonoBehaviour:
   _XP: 0
   _Race: 0
   _HealthState: 0
-  textHP: {fileID: 0}
-  spriteRenderer: {fileID: 0}
+  animaciones: {fileID: 0}
 --- !u!50 &254018391
 Rigidbody2D:
   serializedVersion: 5
@@ -2406,6 +2405,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 956108129}
+  - component: {fileID: 956108130}
   m_Layer: 0
   m_Name: Personaje
   m_TagString: Untagged
@@ -2429,6 +2429,37 @@ Transform:
   - {fileID: 254018389}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &956108130
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 956108128}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f620a61ac44d79f4ebe94c955e83f902, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Animaciones
+  idle: {fileID: 0}
+  walk: {fileID: 0}
+  run: {fileID: 0}
+  jump: {fileID: 0}
+  hurt: {fileID: 0}
+  death: {fileID: 0}
+  spriteRenderer: {fileID: 0}
+  frameWidth: 80
+  frameHeight: 80
+  pixelsPerUnit: 16
+  idleFPS: 5
+  walkFPS: 10
+  runFPS: 14
+  jumpFPS: 10
+  hurtFPS: 10
+  deathFPS: 8
+  upRow: 0
+  sideRow: 1
+  downRow: 2
 --- !u!1 &1297402497
 GameObject:
   m_ObjectHideFlags: 0
