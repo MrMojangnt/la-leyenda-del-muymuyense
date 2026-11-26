@@ -1,3 +1,4 @@
+using UnityEngine.UI;
 using UnityEngine;
 
 public enum FaseDia
@@ -12,6 +13,16 @@ public class CicloAtmosfera : MonoBehaviour
 {
 
     public Medioambiente medioambiente;
+    public Image filtroPantalla;
+
+    //colores del filtro de ambiente, btw el 4to num es la transparencia
+
+    public Color colorAmanecer = new Color(1f, 0.65f, 0.4f, 0.18f);
+    public Color colorDia = new Color(1f, 1f, 1f, 0f);
+    public Color colorAtardecer = new Color(0.95f, 0.45f, 0.25f, 0.25f);
+    public Color colorNoche = new Color(0.05f, 0.08f, 0.22f, 0.55f);
+    public Color tinteTormenta = new Color(0.08f, 0.12f, 0.18f, 0.35f);    public float velocidadTransicionColor = 1.5f;
+
     
     //Reloj del juego
     public float horaActual = 8f;
@@ -38,8 +49,9 @@ public class CicloAtmosfera : MonoBehaviour
         //evalua cuando el jueg0 esta en pausa
         if (medioambiente != null && medioambiente.juegoPausado) return;
 
-        AvanzaReloj();
+        AvanzarReloj();
         ActualizarFase();
+        ActualizarAtmosfera();
     }
 
     private void AvanzarReloj()
@@ -67,7 +79,29 @@ public class CicloAtmosfera : MonoBehaviour
             faseActual = FaseDia.Atardecer;
         else
             faseActual = FaseDia.Noche;
-                
+
+    }
+
+    private void ActualizarAtmosfera()
+    {
+        if (filtroPantalla == null) return;
+
+        //Elegir coor base segun la fase encontrada dl dia
+        Color colorObjetivo = colorDia;
+        if (faseActual == FaseDia.Amanecer) colorObjetivo = colorAmanecer;
+        else if (faseActual == FaseDia.Atardecer) colorObjetivo = colorAtardecer;
+        else if (faseActual == FaseDia.Noche) colorObjetivo = colorNoche;
+
+        //si llega a haber tormenta se oscurece y/o enfria el ambiente 
+        bool hayTormenta = medioambiente != null && medioambiente.NivelActual == NivelViento.Tormenta;
+        if (hayTormenta)
+        {
+            colorObjetivo = Color.Lerp(colorObjetivo, tinteTormenta, 0.55f);
+        }
+
+         filtroPantalla.color = Color.Lerp(filtroPantalla.color, colorObjetivo, Time.deltaTime * velocidadTransicionColor);
+
+
     }
 
 }
