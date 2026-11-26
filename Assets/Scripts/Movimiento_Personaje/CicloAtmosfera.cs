@@ -38,7 +38,7 @@ public class CicloAtmosfera : MonoBehaviour
         //evalua cuando el jueg0 esta en pausa
         if (medioambiente != null && medioambiente.juegoPausado) return;
 
-        AvanzaReloj();
+        AvanzarReloj();
         ActualizarFase();
     }
 

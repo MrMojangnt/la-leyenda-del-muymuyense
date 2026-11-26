@@ -32,56 +32,48 @@ public class attack : MonoBehaviour
     //para arma cuerpo a cuerpo
     void OnMouseDown()
     {
-        Characters target = GetComponent<Characters>();
-        if(target == null) return;
+      if(isPlayer) return;
 
-        GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
+      Characters target = GetComponent<Characters>();
+      if(target==null) return;
 
+      GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
 
-
-        if(playerObject != null && 
-        playerObject.TryGetComponent(out mainCharacter player)
-        && CanAttack(playerObject))
+      if(playerObject!= null && playerObject.TryGetComponent(out mainCharacter player)
+      && CanAttack(playerObject))
         {
             target.RecibirDano("Enemy", DataTypes.damageType.PlayertoEnemy, attacker: player);
         }
-
-
     }
 
-    //valor booleano para ver si realmente puede atacar o no
+    //valor booleano para ver si realmente puede a  tacar o no
     bool CanAttack(GameObject playerObject)
     {
-        if(playerObject == null) return false;
-        GameObject enemyObject = GameObject.FindGameObjectWithTag("Enemy");
+       if(playerObject==null) return false;
 
-        if(enemyObject == null) return false;
+       Characters playerChar = playerObject.GetComponent<Characters>();
+       if(playerChar==null)return false;
 
-        Vector3 playerPos = playerObject.transform.position;
-        Vector3 enemyPos = enemyObject.transform.position;
+       Vector3 playerPos = playerObject.transform.position;
+       Vector3 enemyPos = transform.position;
 
-        Characters playerChar = GetComponent<Characters>();
+       float _distancia = Vector3.Distance(playerPos, enemyPos);
 
-        float _distancia = Vector3.Distance(playerPos, enemyPos);
-
-        if(playerChar.weapon == null)
+       if(playerChar.weapon == null)
         {
-            float alcance = 1.3f;
-            if(_distancia <= alcance) return true; else{return false;}
+            float alcance = 1.5f;
+            return _distancia <= alcance;
         }
         else
         {
-            if(_distancia <= playerChar.weapon._alcance)
-            {
-                return true;
-            }return false;
+            return _distancia <= playerChar.weapon._alcance;
         }
-
-        
+               
     }
-    void onDrawGizmosSelected()
+    void OnDrawGizmos()
     {
-        Gizmos.color = Color.red;
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireSphere(transform.position, 2);
     }
 
 }
