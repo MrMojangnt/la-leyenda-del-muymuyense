@@ -1,8 +1,6 @@
 using UnityEngine;
 using System;
 
-public class DataTypes
-{
     //razas
     public enum race
     {
@@ -31,4 +29,4 @@ public class DataTypes
         Lava,
 
     }
-}
+

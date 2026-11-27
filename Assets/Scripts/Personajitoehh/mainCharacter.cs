@@ -1,5 +1,5 @@
-using System;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class mainCharacter : Characters
 {
@@ -19,19 +19,27 @@ public class mainCharacter : Characters
 
     public GameObject personajeVisual;
 
+
+    private Vector2 pointerInput;
+
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
+        weaponC = GetComponentInChildren<WeaponController>();
         cooldownAtaque = 2f;
     }
 
     public virtual void Update()
     {
+        weaponC.pointerPosition = GetPointerInput();
+
        if (TimeCooldown > 0)
         {
             TimeCooldown-= Time.deltaTime;
             if(TimeCooldown < 0) TimeCooldown = 0;
         }
+
+        
     }
 
     public bool ConsultarCooldown()
@@ -65,6 +73,15 @@ public class mainCharacter : Characters
     }
     
   
+    public Vector2 GetPointerInput()
+    {
+        if(Mouse.current == null) return Vector2.zero;
+        Vector3 mousePos = Mouse.current.position.ReadValue();
+        mousePos.z = Camera.main.nearClipPlane;
+
+        return Camera.main.ScreenToWorldPoint(mousePos);
+    }
+
 
     public bool SpendMoney(float price) //Gastar Dinero
     {
