@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 6639004349262456191}
   m_Layer: 0
   m_Name: Temporal_Sword
-  m_TagString: Untagged
+  m_TagString: Weapon
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0

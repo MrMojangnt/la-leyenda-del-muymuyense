@@ -18,20 +18,20 @@ public class mainCharacter : Characters
     private float cooldownAtaque;
 
     public GameObject personajeVisual;
+    private Vector2 pointerPosition {get;set;}
 
 
-    private Vector2 pointerInput;
 
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
-        weaponC = GetComponentInChildren<WeaponController>();
+        weaponInUse = GetComponentInChildren<WeaponController>();
         cooldownAtaque = 2f;
     }
 
     public virtual void Update()
     {
-        weaponC.pointerPosition = GetPointerInput();
+        pointerPosition = GetPointerInput();
 
        if (TimeCooldown > 0)
         {
@@ -54,19 +54,15 @@ public class mainCharacter : Characters
             return false;
         }
     }
-    public override void Morir(string Tag)
+    public override void Morir(Characters cadaver)
     {
-        GameObject personajeMuerto;
-        if (_currentHP == 0)
+
+        if (_currentHP <= 0)
         {
             _speed = 0;
             _strenght = 0;
             _bucks = 0;
             
-            personajeMuerto = GameObject.FindGameObjectWithTag(Tag);
-
-            if(personajeMuerto == null) return;
-
             personajeVisual.SetActive(false);
 
         }
@@ -81,7 +77,7 @@ public class mainCharacter : Characters
 
         return Camera.main.ScreenToWorldPoint(mousePos);
     }
-
+    
 
     public bool SpendMoney(float price) //Gastar Dinero
     {
@@ -93,5 +89,98 @@ public class mainCharacter : Characters
             return true;
         }
         
+    }
+
+    //metodos par atacar
+    private Collider2D BuscarCollider()
+    {
+        if(weaponInUse == null) return null;
+
+        var punto = Physics2D.OverlapPoint(weaponInUse.pointerPosition);
+        if(punto==null) return null;
+
+        if (transform.root == punto.transform.root)
+        {
+            return null;
+        }
+        else{return punto;}
+
+    }
+
+    void Atacar()
+    {
+        if(weaponInUse == null)
+        {
+            weaponInUse = GetComponentInChildren<WeaponController>();
+        }
+
+        var tipoAlcance = weaponInUse.tipoAlcance;
+
+        if(weaponInUse == null)
+        {
+            tipoAlcance = _tipoAlcance.puno;
+        }
+        switch (tipoAlcance)
+        {
+            case _tipoAlcance.puno:
+            case _tipoAlcance.CuerpoACuerpo:
+                AtacarCuerpoACuerpo();
+                break;
+            case _tipoAlcance.ADistancia:
+                AtacarADistancia();
+                break;
+        }
+    }
+
+    
+
+    void AtacarCuerpoACuerpo()
+    {
+        var targetCollider = BuscarCollider();
+        if(targetCollider == null) return;
+        var target = targetCollider.GetComponentInParent<Enemies>();
+        if (target == null) return;
+
+        if (CanAttack() && ConsultarCooldown())
+        {
+            target.RecibirDano(this, damageType.PlayertoEnemy, enemigo: target);
+        }
+    }
+
+    bool CanAttack()
+    {
+        if(this == null) return false;
+        var targetCollider = BuscarCollider();
+        if(targetCollider == null) return false;
+
+        var targetObject = targetCollider.transform.root;
+
+        Vector3 playerPos = transform.position;
+        Vector3 targetPos = targetObject.transform.position;
+
+        float distancia = Vector3.Distance(playerPos, targetPos);
+
+        if(weaponInUse == null)
+        {
+            float alcance = 2f;
+            return distancia <= alcance;
+        }
+        else
+        {
+            return distancia <= weaponInUse.alcanceActual;
+        }
+    }
+
+    void AtacarADistancia()
+    {
+        GameObject WeaponParent = weaponInUse.gameObject;
+
+        if(WeaponParent == null) return;
+
+        Rigidbody2D weaponRB = WeaponParent.GetComponent<Rigidbody2D>();
+        if (weaponRB == null) return;
+
+        Vector2 puntoOrigen = WeaponParent.transform.position;
+        Vector2 direccion = (weaponInUse.pointerPosition - puntoOrigen).normalized;
     }
 }
