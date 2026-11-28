@@ -2,8 +2,8 @@ using UnityEngine;
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using UnityEditor.Toolbars;
-using Unity.Collections.Tests.CoreCLR.TestJobs;
+
+
 
 public class SistemaTormentaElectrica : MonoBehaviour
 {
@@ -21,9 +21,24 @@ public class SistemaTormentaElectrica : MonoBehaviour
     [Min(1f)] public float radioBusquedaAtractores = 4f;  
 
     //escalan con la categoria los tiempos
-    public float intervaloMinBase = 4f;
-    public float intervaloMaxBase = 9f;
+    public float intervaloMinBase = 4f;    public float intervaloMaxBase = 9f;
     public float TiempoAvisoBase = 1.4f;
+
+    // prefabs visuales opcionales
+    public GameObject prefabAvisoSuelo;
+    public GameObject prefabEfectoRayo;
+    public GameObject prefabSueloQuemado;
+    public GameObject prefabFuego;
+
+    //impacto, dano y fuego
+    [Min(0.5f)] public float radioImpactoBase = 2.2f;
+    public float danoBase = 25f;
+    [Range(0.1f, 1f)] public float danoMinimoEnBorde = 0.35f;
+    public float fuerzaEmpuje = 8f; 
+    [Range(0f, 1f)] public float probabilidadFuegoBase = 0.6f;
+    [Range(0f, 1f)] public float reduccionFuegoPorLluvia = 0.5f;
+    
+
 
     //estado actual, solo para lectura
     public bool tormentaActiva = false;
@@ -32,6 +47,10 @@ public class SistemaTormentaElectrica : MonoBehaviour
 
     // evento base
     public event Action<Vector2, float>OnAvisoRayo;
+
+    public event Action<Vector2, float, bool> OnImpactoRayo;
+    public event Action<Collider2D, float> OnEntidadGolpeada;
+    public event Action OnRelampagoVisual;
 
     protected List<Vector2> historialImpactos = new List<Vector2>();
     protected const int MAX_HISTORIAL_IMPACTOS = 10;
@@ -173,18 +192,107 @@ public class SistemaTormentaElectrica : MonoBehaviour
     
     protected virtual void IniciarSecuenciaRayo(Vector2 posicion)
     {
+        StartCoroutine(SecuenciaRayo(posicion));
+    }
+
+    public void ForzarRayoEnPosicion(Vector2 posicion)
+    {
+        StartCoroutine(SecuenciaRayo(posicion));
+    }
+
+    private IEnumerator SecuenciaRayo(Vector2 posicion)
+    {
+        float mult = ObtenerMultiplicadorCategoria();
+        float tiempoAviso = Mathf.Max(0.35f, TiempoAvisoBase / mult);
+        float radioImpacto = radioImpactoBase * (1f + (mult - 1f) * 0.4f);
+
+        //aviso previo en el suelo
+        GameObject instanciaAviso = null;
+        if (prefabAvisoSuelo != null)
+        {
+            instanciaAviso = Instantiate(prefabAvisoSuelo, posicion, Quaternion.identity);
+            instanciaAviso.transform.localScale = Vector3.one * (radioImpacto * 2f);
+        }
+
+        OnAvisoRayo?.Invoke(posicion, tiempoAviso);
+        yield return new WaitForSeconds(tiempoAviso);
+
+        if(instanciaAviso != null)
+        {
+            Destroy(instanciaAviso);
+        }
+        
+        // impacto real
+        EjecutarImpacto(posicion, radioImpacto, mult);
+
+    }
+
+    protected virtual void EjecutarImpacto(Vector2 posicion, float radio, float multCategoria)
+    {
         rayosCaidosEnEstaTormenta++;
         RegistrarImpactoHistorial(posicion);
-        OnAvisoRayo?.Invoke(posicion, TiempoAvisoBase);
-        Debug.Log($"[TormentaElectrica] Punto de impacto calculado en {posicion}");
+
+        if (prefabEfectoRayo != null)
+        {
+            GameObject vfx = Instantiate(prefabEfectoRayo, posicion, Quaternion.identity);
+            Destroy(vfx, 1.5f);
+        }
+
+        if (prefabSueloQuemado != null)
+        {
+            Instantiate(prefabSueloQuemado, posicion, Quaternion.identity);
+        }
+
+        //probabilidad de fieho afect por la lluvia
+        float lluviaActual = DirectorClima.Instancia != null ? DirectorClima.Instancia.intensidadLluviaActual : 0f;
+        float probFuegoFinal = Mathf.Clamp01(probabilidadFuegoBase - (lluviaActual * reduccionFuegoPorLluvia));
+        bool generoFuego = UnityEngine.Random.value <= probFuegoFinal;
+
+        if (generoFuego && prefabFuego != null)
+        {
+            Instantiate(prefabFuego, posicion, Quaternion.identity);
+        }
+
+        // danio con caida por distancia y empuje fisico
+        float danoMaximo = danoBase * multCategoria;
+        Collider2D[] afectados = Physics2D.OverlapCircleAll(posicion, radio, capaObjetivosDanables);
+
+        foreach (Collider2D col in afectados)
+        {
+            if (col == null) continue;
+
+            float dist = Vector2.Distance(posicion, col.transform.position);
+            float factorCercania = 1f - Mathf.Clamp01(dist / radio);
+            float danoFinal = danoMaximo * Mathf.Lerp(danoMinimoEnBorde, 1f, factorCercania);
+
+            Rigidbody2D rb = col.attachedRigidbody;
+            if (rb != null)
+            {
+                Vector2 dirEmpuje = ((Vector2)col.transform.position - posicion).normalized;
+                if (dirEmpuje == Vector2.zero) dirEmpuje = Vector2.up;
+                rb.AddForce(dirEmpuje * fuerzaEmpuje * factorCercania, ForceMode2D.Impulse);
+
+            }
+            OnEntidadGolpeada?.Invoke(col, danoFinal);
+        }
+
+        Debug.Log($"[TormentaElectrica] rayo! Pos: {posicion} | Radio: {radio:F1} | Fuego: {generoFuego} | afectados: {afectados.Length}");
+
+        OnRelampagoVisual?.Invoke();
+        OnImpactoRayo?.Invoke(posicion, radio, generoFuego);
     }
+
+
+
+
+
 
     private void OnDrawGizmosSelected()
     {
         if (objectivoCentral == null) return;
 
         Gizmos.color = new Color(1f, 0.9f, 0.2f, 0.35f);
-        Gizmos.DrawWireSphere(objectivoCentral.position, radioAparicion);
+        Gizmos.DrawWireSphere(objectivoCentral.position, distanciaMinimaAlJugador);
 
         Gizmos.color = new Color(0.2f, 0.8f, 1f, 0.4f);
         Gizmos.DrawWireSphere(objectivoCentral.position, radioAparicion);
@@ -192,7 +300,7 @@ public class SistemaTormentaElectrica : MonoBehaviour
         Gizmos.color = Color.red;
         foreach (Vector2 pos in historialImpactos)
         {
-            Gizmos.DrawWireSphere(pos, 1.5f);
+            Gizmos.DrawWireSphere(pos, radioImpactoBase);
         }
     }
 }
