@@ -37,6 +37,16 @@ public class SistemaTormentaElectrica : MonoBehaviour
     public float fuerzaEmpuje = 8f; 
     [Range(0f, 1f)] public float probabilidadFuegoBase = 0.6f;
     [Range(0f, 1f)] public float reduccionFuegoPorLluvia = 0.5f;
+
+    //arcos electricos (cat3 o mas) y trueno
+    [Min(1f)] public float radioSaltoArco = 4.5f;
+    [Range(1f, 0.9f)] public float multiplicadorDanoArco = 0.5f;
+    public float retardoTruenoMin = 0.2f;
+    public float retardoTruenoMax = 1.6f;
+
+    //estadustuccas de sesion para sololectura
+    public int incendiosIniciados = 0;
+    public int entidadesAlcanzadas = 0;
     
 
 
@@ -51,6 +61,8 @@ public class SistemaTormentaElectrica : MonoBehaviour
     public event Action<Vector2, float, bool> OnImpactoRayo;
     public event Action<Collider2D, float> OnEntidadGolpeada;
     public event Action OnRelampagoVisual;
+    public event Action<Vector2, Vector2> OnArcoElectrico; // de origen al destino
+    public event Action<float> OnTruenoSonoro;
 
     protected List<Vector2> historialImpactos = new List<Vector2>();
     protected const int MAX_HISTORIAL_IMPACTOS = 10;
@@ -280,9 +292,53 @@ public class SistemaTormentaElectrica : MonoBehaviour
 
         OnRelampagoVisual?.Invoke();
         OnImpactoRayo?.Invoke(posicion, radio, generoFuego);
+
+        if (generoFuego) incendiosIniciados++;
+        entidadesAlcanzadas += afectados.Length;
+
+        EvaluarArcoSecundario(posicion, afectados, danoMaximo);
+        StartCoroutine(EmitirTruenoConRetardo(posicion));
     }
 
+    private void EvaluarArcoSecundario(Vector2 origen, Collider2D[] yaAfectados, float danoBaseImpacto)
+    {
+        if (DirectorClima.Instancia == null || DirectorClima. Instancia.climaActual == null) return;
+        if ((int)DirectorClima.Instancia.climaActual.categoria < 3) return;
 
+        Collider2D[] cercanos = Physics2D. OverlapCircleAll(origen, radioSaltoArco, capaObjetivosDanables);
+        foreach (Collider2D candidato in cercanos)
+        {
+            if (candidato == null) continue;
+            if (Array.IndexOf(yaAfectados, candidato) >= 0) continue;
+
+            float danoArco = danoBaseImpacto * multiplicadorDanoArco;
+            OnArcoElectrico?.Invoke(origen, candidato.transform.position);
+            OnEntidadGolpeada?.Invoke(candidato, danoArco);
+            entidadesAlcanzadas++;
+            break; 
+        }
+
+    }
+
+    private IEnumerator EmitirTruenoConRetardo(Vector2 posicionImpacto)
+    {
+        float distancia = objectivoCentral != null
+            ? Vector2.Distance(objectivoCentral.position, posicionImpacto)
+            : 0f;
+
+        float factorDistancia = Mathf.Clamp01(distancia / radioAparicion);
+        float retardo = Mathf.Lerp(retardoTruenoMin, retardoTruenoMax, factorDistancia);
+        float intensidadSonido = 1f - (factorDistancia * 0.5f);
+
+        yield return new WaitForSeconds(retardo);
+        OnTruenoSonoro?.Invoke(intensidadSonido);
+    }
+    public void DetenerTormentaDeEmergencia()
+    {
+        tormentaActiva = false;
+        StopAllCoroutines();
+        Debug.Log("[TormentaElectrica] Detencion de emergencia aplicada");
+    }
 
 
 
