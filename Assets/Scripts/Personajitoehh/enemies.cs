@@ -90,15 +90,21 @@ public class Enemies : Characters
         + Vector3.right * distanciaLinea);
     }
 
-    public override void Morir(string Tag)
+    public override void Morir(Characters victima)
     {
-        GameObject personajeMuerto;
+        GameObject personajeMuerto = transform.parent.gameObject;
         
-        personajeMuerto = GameObject.FindGameObjectWithTag(Tag);
-
         if (personajeMuerto == null) return;
 
         Destroy(personajeMuerto);
+    }
+
+    void OnCollisionEnter2D(Collision2D collision)
+    {
+        if(collision.gameObject.TryGetComponent(out Characters target))
+        {
+            target.RecibirDano(target, damageType.Enemy, enemigo: this);
+        }
     }
 
     

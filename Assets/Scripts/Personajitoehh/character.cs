@@ -1,7 +1,6 @@
-using TMPro;
 using UnityEngine;
 using System;
-using Unity.GraphToolkit.Editor;
+
 
 public class Characters : MonoBehaviour
 {
@@ -28,7 +27,7 @@ public class Characters : MonoBehaviour
 
     protected Rigidbody2D rb;
 
-    public WeaponController weaponC;
+    public WeaponController weaponInUse;
 
     
     
@@ -47,7 +46,7 @@ public class Characters : MonoBehaviour
     }
 
     //metodo para morir
-    public virtual void Morir(string Tag)
+    public virtual void Morir(Characters Cadaver)
     {
         //no tocar
     }
@@ -55,9 +54,10 @@ public class Characters : MonoBehaviour
 
     //recibir daño
     public void RecibirDano(
-        string Tag, 
+        Characters jugador, 
         damageType tipoDanio, 
-        int daño = 0, Characters attacker = null) //parametros opcionales
+        int daño = 0, Characters enemigo = null,
+        Characters NPC = null) //parametros opcionales
     {
         
         float dano_float;
@@ -66,36 +66,52 @@ public class Characters : MonoBehaviour
         switch (tipoDanio)
         {
             case damageType.PlayertoEnemy:
+                if(jugador == null || enemigo == null) return;
+                
+                dano_float = jugador._strenght - (enemigo._defense *0.05f);
+                damage = Convert.ToInt32(dano_float);
+                ValidarDanio(damage, enemigo);
+
+                break;
             case damageType.Enemy:
 
-                if(attacker == null || attacker == this) return;
+                if(enemigo == null || jugador == null) return;
 
-                dano_float = attacker._strenght - (_defense * 0.05f);
+                dano_float = enemigo._strenght - (jugador._defense * 0.05f);
                 damage = Convert.ToInt32(dano_float);
+                ValidarDanio(damage, jugador);
                 break;
 
             case damageType.Lava:
                 damage = daño;
+                ValidarDanio(damage, jugador);
                 break;
-
-        }
-
-        
-        //validaciones
-        if (damage < 1) damage = 5;
-
-        if(damage <= _currentHP)
-        {
-            _currentHP -= damage;
-            if(_currentHP == 0)Morir(Tag);
-        }
-        else
-        {
-            _currentHP = 0;
-            Morir(Tag);
 
         }
 
     }
     
+    void ValidarDanio(int damage, Characters victima)
+    {
+        if(damage == 0) return;
+        if(victima == null) return;
+        if (damage<1) damage = 5;
+
+        if(damage<= victima._currentHP)
+        {
+            victima._currentHP -= damage;
+            if(victima._currentHP <= 0) Morir(victima);
+        }
+        else
+        {
+            victima._currentHP = 0;
+            Morir(victima);
+        }
+    }
+
+        void OnDrawGizmos()
+    {
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireSphere(transform.position, 2);
+    }
 }

@@ -4,7 +4,7 @@ using System;
 public class WeaponController: MonoBehaviour
 {
     [Header("Character")]
-    [SerializeField] protected Characters _player;
+    [SerializeField] protected Characters portadorArma;
     
 
     public WeaponData weapon;
@@ -50,8 +50,8 @@ public class WeaponController: MonoBehaviour
 
     void AplicarPeso()
     {
-        if(_player == null) return;
-        _player._speed -= pesoActual;
+        if(portadorArma == null) return;
+        portadorArma._speed -= pesoActual;
 
     }
 
@@ -74,7 +74,7 @@ public class WeaponController: MonoBehaviour
         else
         {
             nombreActual = "super_punch";
-            damageActual = _player.Strenght;
+            damageActual = portadorArma.Strenght;
             durabilidadActual = int.MaxValue;
             pesoActual = 0;
             alcanceActual = 5;
