@@ -23,12 +23,12 @@ public class Characters : MonoBehaviour
     //varios
     [Header("Varios")]
     [SerializeField] protected int _XP;
-    [SerializeField] protected DataTypes.race _Race;
-    [SerializeField] protected DataTypes.healthState _HealthState; 
+    [SerializeField] protected race _Race;
+    [SerializeField] protected healthState _HealthState; 
 
     protected Rigidbody2D rb;
 
-    public WeaponController weapon;
+    public WeaponController weaponC;
 
     
     
@@ -56,17 +56,17 @@ public class Characters : MonoBehaviour
     //recibir daño
     public void RecibirDano(
         string Tag, 
-        DataTypes.damageType damageType, 
+        damageType tipoDanio, 
         int daño = 0, Characters attacker = null) //parametros opcionales
     {
         
         float dano_float;
         int damage = 0;
         
-        switch (damageType)
+        switch (tipoDanio)
         {
-            case DataTypes.damageType.PlayertoEnemy:
-            case DataTypes.damageType.Enemy:
+            case damageType.PlayertoEnemy:
+            case damageType.Enemy:
 
                 if(attacker == null || attacker == this) return;
 
@@ -74,7 +74,7 @@ public class Characters : MonoBehaviour
                 damage = Convert.ToInt32(dano_float);
                 break;
 
-            case DataTypes.damageType.Lava:
+            case damageType.Lava:
                 damage = daño;
                 break;
 
@@ -87,6 +87,7 @@ public class Characters : MonoBehaviour
         if(damage <= _currentHP)
         {
             _currentHP -= damage;
+            if(_currentHP == 0)Morir(Tag);
         }
         else
         {

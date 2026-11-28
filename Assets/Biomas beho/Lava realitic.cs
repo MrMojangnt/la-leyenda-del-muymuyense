@@ -82,7 +82,7 @@ public class Lava : MonoBehaviour
 
         if (Time.time < tiempoSiguienteDaño) return;
 
-        player.RecibirDano("Player", DataTypes.damageType.Lava, daño );
+        player.RecibirDano("Player", damageType.Lava, daño );
 
         tiempoSiguienteDaño = Time.time + intervaloDaño;
     }
