@@ -83,20 +83,18 @@ public class Enemies : Characters
     }
 
     //para verificar la posicion de la linea
+    /*
     private void OnDrawGizmos()
     {
         Gizmos.color = Color.red;
         Gizmos.DrawLine(DistanciaController.transform.position, DistanciaController.transform.position 
         + Vector3.right * distanciaLinea);
-    }
+    }*/
 
     public override void Morir(Characters victima)
     {
-        GameObject personajeMuerto = transform.parent.gameObject;
-        
-        if (personajeMuerto == null) return;
 
-        Destroy(personajeMuerto);
+        Destroy(gameObject);
     }
 
     void OnCollisionEnter2D(Collision2D collision)

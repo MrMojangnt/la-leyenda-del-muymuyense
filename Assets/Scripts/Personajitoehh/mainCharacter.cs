@@ -18,7 +18,7 @@ public class mainCharacter : Characters
     private float cooldownAtaque;
 
     public GameObject personajeVisual;
-    private Vector2 pointerPosition {get;set;}
+    private Vector2 pointerPos;
 
 
 
@@ -31,7 +31,9 @@ public class mainCharacter : Characters
 
     public virtual void Update()
     {
-        pointerPosition = GetPointerInput();
+        pointerPos= GetPointerInput();
+        if(weaponInUse != null) 
+        {weaponInUse.pointerPosition = pointerPos;}
 
        if (TimeCooldown > 0)
         {
@@ -39,6 +41,11 @@ public class mainCharacter : Characters
             if(TimeCooldown < 0) TimeCooldown = 0;
         }
 
+        if(Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+        {
+            Atacar();
+        }
+        
         
     }
 
@@ -94,9 +101,8 @@ public class mainCharacter : Characters
     //metodos par atacar
     private Collider2D BuscarCollider()
     {
-        if(weaponInUse == null) return null;
 
-        var punto = Physics2D.OverlapPoint(weaponInUse.pointerPosition);
+        var punto = Physics2D.OverlapPoint(pointerPos);
         if(punto==null) return null;
 
         if (transform.root == punto.transform.root)
@@ -114,12 +120,10 @@ public class mainCharacter : Characters
             weaponInUse = GetComponentInChildren<WeaponController>();
         }
 
-        var tipoAlcance = weaponInUse.tipoAlcance;
+        var tipoAlcance = weaponInUse !=null? 
+        weaponInUse.tipoAlcance: _tipoAlcance.puno;
 
-        if(weaponInUse == null)
-        {
-            tipoAlcance = _tipoAlcance.puno;
-        }
+        
         switch (tipoAlcance)
         {
             case _tipoAlcance.puno:

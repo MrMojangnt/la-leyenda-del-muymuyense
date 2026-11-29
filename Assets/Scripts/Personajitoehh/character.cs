@@ -69,6 +69,7 @@ public class Characters : MonoBehaviour
                 if(jugador == null || enemigo == null) return;
                 
                 dano_float = jugador._strenght - (enemigo._defense *0.05f);
+                if(dano_float == 0) dano_float = 5f;
                 damage = Convert.ToInt32(dano_float);
                 ValidarDanio(damage, enemigo);
 
@@ -78,6 +79,7 @@ public class Characters : MonoBehaviour
                 if(enemigo == null || jugador == null) return;
 
                 dano_float = enemigo._strenght - (jugador._defense * 0.05f);
+                if(dano_float == 0) dano_float = 5f;
                 damage = Convert.ToInt32(dano_float);
                 ValidarDanio(damage, jugador);
                 break;
