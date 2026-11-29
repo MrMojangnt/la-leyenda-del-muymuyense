@@ -18,9 +18,11 @@ public class mainCharacter : Characters
     private float cooldownAtaque;
 
     public GameObject personajeVisual;
-    private Vector2 pointerPosition {get;set;}
+    private Vector2 pointerPos;
 
-
+    [Header("Atacar a Distancia")]
+    [SerializeField] private GameObject proyectilPrefab;
+    [SerializeField] private Transform firePoint;
 
     void Start()
     {
@@ -29,9 +31,11 @@ public class mainCharacter : Characters
         cooldownAtaque = 2f;
     }
 
-    public virtual void Update()
+    void Update()
     {
-        pointerPosition = GetPointerInput();
+        pointerPos= GetPointerInput();
+        if(weaponInUse != null) 
+        {weaponInUse.pointerPosition = pointerPos;}
 
        if (TimeCooldown > 0)
         {
@@ -39,6 +43,11 @@ public class mainCharacter : Characters
             if(TimeCooldown < 0) TimeCooldown = 0;
         }
 
+        if(Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+        {
+            Atacar();
+        }
+        
         
     }
 
@@ -94,9 +103,8 @@ public class mainCharacter : Characters
     //metodos par atacar
     private Collider2D BuscarCollider()
     {
-        if(weaponInUse == null) return null;
 
-        var punto = Physics2D.OverlapPoint(weaponInUse.pointerPosition);
+        var punto = Physics2D.OverlapPoint(pointerPos);
         if(punto==null) return null;
 
         if (transform.root == punto.transform.root)
@@ -114,12 +122,10 @@ public class mainCharacter : Characters
             weaponInUse = GetComponentInChildren<WeaponController>();
         }
 
-        var tipoAlcance = weaponInUse.tipoAlcance;
+        var tipoAlcance = weaponInUse !=null? 
+        weaponInUse.tipoAlcance: _tipoAlcance.puno;
 
-        if(weaponInUse == null)
-        {
-            tipoAlcance = _tipoAlcance.puno;
-        }
+        
         switch (tipoAlcance)
         {
             case _tipoAlcance.puno:
@@ -173,14 +179,27 @@ public class mainCharacter : Characters
 
     void AtacarADistancia()
     {
-        GameObject WeaponParent = weaponInUse.gameObject;
+        if(proyectilPrefab == null) return;
+        if(!ConsultarCooldown()) return;
 
-        if(WeaponParent == null) return;
 
-        Rigidbody2D weaponRB = WeaponParent.GetComponent<Rigidbody2D>();
-        if (weaponRB == null) return;
+        Vector2 puntoOrigen = firePoint !=null? 
+        (Vector2)firePoint.position: (weaponInUse != null ?(Vector2)weaponInUse.transform.position :(Vector2)transform.position);
+        
+        Vector2 target = weaponInUse != null ? weaponInUse.pointerPosition : pointerPos;
+        Vector2 direccion = target - puntoOrigen;
 
-        Vector2 puntoOrigen = WeaponParent.transform.position;
-        Vector2 direccion = (weaponInUse.pointerPosition - puntoOrigen).normalized;
+        if(direccion.sqrMagnitude < 0.0001f)
+        {
+            direccion = weaponInUse != null ? (Vector2)weaponInUse.transform.right : Vector2.right;
+        }
+
+        GameObject instancia = Instantiate(proyectilPrefab, puntoOrigen, Quaternion.identity);
+        if(instancia.TryGetComponent(out Proyectil proyectil))
+        {
+            int danoArma = weaponInUse != null ? weaponInUse.damageActual : 0;
+            proyectil.Configurar(this, direccion, danoArma);
+        }
+
     }
 }

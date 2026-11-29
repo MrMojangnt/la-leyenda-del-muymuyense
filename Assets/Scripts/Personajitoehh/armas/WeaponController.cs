@@ -82,6 +82,14 @@ public class WeaponController: MonoBehaviour
         }
     }
 
+    public float Usar(float danio)
+    {
+        danio += damageActual;
+        durabilidadActual -=1;
+
+        return danio;
+    }
+
 
 
 }

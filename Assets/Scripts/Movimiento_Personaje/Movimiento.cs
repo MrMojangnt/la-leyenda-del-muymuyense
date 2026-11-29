@@ -21,9 +21,8 @@ public class Movimiento: mainCharacter
         }
     }
 
-    public override void Update()
+    void LateUpdate()
     {
-        base.Update();
         LeerEntrada();
 
         if (animaciones != null)
