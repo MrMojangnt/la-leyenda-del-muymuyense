@@ -9,7 +9,7 @@ public enum FaseHuracan
     OjoDelHuracan,
     Alejamiento
 }
-public class SistemaHuracan : MonoBehaviour
+public class SistemaHuracan : MonoBehaviour 
 {
 
     //ref principales
@@ -44,6 +44,15 @@ public class SistemaHuracan : MonoBehaviour
     [Min(0.5f)] public float intervaloEvaluacionEstructuras = 1.5f;
     [Range(0f, 1f)] public float probabilidadDerriboBase = 0.25f;
 
+    //escombros voladores
+     public float umbralVientoEscombros = 8f;
+
+    public GameObject[] prefabsEscombros;
+     public float intervaloEscombroBase = 3f;
+     public float fuerzaLanzamientoEscombro = 14f;
+     public float tiempoVidaEscombro = 8f;
+     public float vientoMaximoParaaudio = 25f;
+
     // estado actual solamente para lectura
     public bool huracanActivo = false;
     public FaseHuracan faseActual = FaseHuracan.Inactivo;
@@ -55,12 +64,17 @@ public class SistemaHuracan : MonoBehaviour
     public int entidadesEmpujadasActuales = 0;
     public int estructurasDerribadas = 0;
 
+    public int escombrosGenerados = 0;
+
     // eventos para el ui, audio y cam
     public event Action<FaseHuracan> OnCambioFaseHuracan;
     public event Action<Vector2, float> OnActualizacionViento; //direccion y fuerza efectiva
 
     public event Action<bool> OnRafagaViolenta; // si es true inicia y si es false termina
     public event Action<Collider2D, Vector2> OnEstructuraDerribada; //estructura direcciondel viento
+
+    public event Action<GameObject, Vector2> OnEscombroGenerado; //objetodirecicon
+    public event Action<float> OnIntensidadAudioViento;
 
 
     protected float duracionTotalEstimada= 60f;
@@ -70,6 +84,8 @@ public class SistemaHuracan : MonoBehaviour
     protected float tiempoParaSiguienteRafaga = 5f;
     protected float tiempoRestanteRafaga = 0f;
     protected float temporizadorEstructuras = 0f;
+
+    protected float temporizadorEscombros = 0f;
 
     
     private void Start()
@@ -106,6 +122,12 @@ public class SistemaHuracan : MonoBehaviour
         ActualizarRafagasViolentas();
         EvaluarEstructurasDestructibles();
 
+        ActualizarGeneracionEscombros();
+        
+        float fuerzaAudio = ObtenerFuerzaVientoEfectiva();
+        if (rafagaViolentaActiva) fuerzaAudio *= multiplicadorRafaga;
+        OnIntensidadAudioViento?.Invoke(Mathf.Clamp01(fuerzaAudio / vientoMaximoParaaudio));
+
     }
 
     private void EvaluarClima(PerfilClima perfil)
@@ -134,6 +156,10 @@ public class SistemaHuracan : MonoBehaviour
         progresoHuracan = 0f;
 
         estructurasDerribadas = 0;
+
+        escombrosGenerados = 0;
+        temporizadorEscombros = intervaloEscombroBase;
+
         rafagaViolentaActiva = false;
         tiempoParaSiguienteRafaga = UnityEngine.Random.Range(intervaloRafagaMin, intervaloRafagaMax);
         temporizadorEstructuras = intervaloEvaluacionEstructuras;
@@ -161,6 +187,8 @@ public class SistemaHuracan : MonoBehaviour
         }
         entidadesEmpujadasActuales = 0;
 
+        OnIntensidadAudioViento?.Invoke(0f);
+
         CambiarFase(FaseHuracan.Inactivo);
         Debug.Log("[SistemaHuracan] Huracan finalizado");
 
@@ -185,7 +213,7 @@ public class SistemaHuracan : MonoBehaviour
         else if (progresoHuracan < finOjo)
         {
             // calma tensa en el ojo del huracan
-            nuevaFase = FaseHuracan.ParedDelOjo;
+            nuevaFase = FaseHuracan.OjoDelHuracan;
             multiplicadorIntensidadFase = 0.15f;
         }
         else
@@ -364,6 +392,65 @@ public class SistemaHuracan : MonoBehaviour
             }
         }
     }
+
+    private void ActualizarGeneracionEscombros()
+    {
+        if (objetivoCentral == null || faseActual == FaseHuracan.OjoDelHuracan) return;
+
+        float fuerzaActual = ObtenerFuerzaVientoEfectiva();
+        if (rafagaViolentaActiva) fuerzaActual *= multiplicadorRafaga;
+
+        if (fuerzaActual < umbralVientoEscombros) return;
+
+        temporizadorEscombros -= Time.deltaTime;
+        if (temporizadorEscombros > 0f) return;
+
+        // A mayor viento los escombros aparecen mas seguido
+        float factorVelocidad = Mathf.Clamp(fuerzaActual / umbralVientoEscombros, 1f, 3f);
+        temporizadorEscombros = Mathf.Max(0.4f, intervaloEscombroBase / factorVelocidad);
+
+        GenerarEscombroVolador(fuerzaActual);
+
+    }
+
+    private void GenerarEscombroVolador(float fuerzaViento)
+    {
+        //Aparece en contra del viento para que cruce el area del jugador
+        Vector2 perpendicular = new Vector2(-direccionVientoActual.y, direccionVientoActual.x);
+        float desplazamientoLateral = UnityEngine.Random.Range(-radioEfectivo * 0.7f, radioEfectivo * 0.7f);
+        Vector2 posicionspawn = (Vector2)objetivoCentral.position - (direccionVientoActual * radioEfectivo * 0.9f) + (perpendicular * desplazamientoLateral);
+
+
+        GameObject escombro = null;
+        if ( prefabsEscombros != null && prefabsEscombros.Length > 0)
+        {
+            GameObject prefab = prefabsEscombros[UnityEngine.Random.Range(0, prefabsEscombros.Length)];
+            if (prefab != null)
+            {
+                
+                escombro = Instantiate(prefab, posicionspawn, Quaternion.identity);
+                Rigidbody2D rb = escombro.GetComponent<Rigidbody2D>();
+                if (rb != null)
+                {
+                    rb.AddForce(direccionVientoActual * fuerzaLanzamientoEscombro * (fuerzaViento / umbralVientoEscombros), ForceMode2D.Impulse);
+                    rb.AddTorque(UnityEngine.Random.Range(-15f, 15f), ForceMode2D.Impulse);
+
+                }
+                Destroy(escombro, tiempoVidaEscombro);
+            }
+            
+        }
+        escombrosGenerados++;
+        OnEscombroGenerado?.Invoke(escombro, direccionVientoActual);
+    }
+
+    public void DetenerHuracanDeEmergencia()
+    {
+        if (!huracanActivo) return;
+        FinalizarHuracan();
+        Debug.Log("[SistemaHuracan] Detencion de emergencia ejecutada");
+    }
+
 
 
 }
