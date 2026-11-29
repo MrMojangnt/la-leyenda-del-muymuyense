@@ -20,7 +20,9 @@ public class mainCharacter : Characters
     public GameObject personajeVisual;
     private Vector2 pointerPos;
 
-
+    [Header("Atacar a Distancia")]
+    [SerializeField] private GameObject proyectilPrefab;
+    [SerializeField] private Transform firePoint;
 
     void Start()
     {
@@ -29,7 +31,7 @@ public class mainCharacter : Characters
         cooldownAtaque = 2f;
     }
 
-    public virtual void Update()
+    void Update()
     {
         pointerPos= GetPointerInput();
         if(weaponInUse != null) 
@@ -177,14 +179,27 @@ public class mainCharacter : Characters
 
     void AtacarADistancia()
     {
-        GameObject WeaponParent = weaponInUse.gameObject;
+        if(proyectilPrefab == null) return;
+        if(!ConsultarCooldown()) return;
 
-        if(WeaponParent == null) return;
 
-        Rigidbody2D weaponRB = WeaponParent.GetComponent<Rigidbody2D>();
-        if (weaponRB == null) return;
+        Vector2 puntoOrigen = firePoint !=null? 
+        (Vector2)firePoint.position: (weaponInUse != null ?(Vector2)weaponInUse.transform.position :(Vector2)transform.position);
+        
+        Vector2 target = weaponInUse != null ? weaponInUse.pointerPosition : pointerPos;
+        Vector2 direccion = target - puntoOrigen;
 
-        Vector2 puntoOrigen = WeaponParent.transform.position;
-        Vector2 direccion = (weaponInUse.pointerPosition - puntoOrigen).normalized;
+        if(direccion.sqrMagnitude < 0.0001f)
+        {
+            direccion = weaponInUse != null ? (Vector2)weaponInUse.transform.right : Vector2.right;
+        }
+
+        GameObject instancia = Instantiate(proyectilPrefab, puntoOrigen, Quaternion.identity);
+        if(instancia.TryGetComponent(out Proyectil proyectil))
+        {
+            int danoArma = weaponInUse != null ? weaponInUse.damageActual : 0;
+            proyectil.Configurar(this, direccion, danoArma);
+        }
+
     }
 }
