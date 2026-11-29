@@ -85,7 +85,11 @@ public class WeaponController: MonoBehaviour
     public float Usar(float danio)
     {
         danio += damageActual;
-        durabilidadActual -=1;
+        if(durabilidadActual > 0) durabilidadActual -=1;
+        else
+        {
+            Destroy(gameObject);
+        }
 
         return danio;
     }
