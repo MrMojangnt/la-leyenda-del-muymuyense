@@ -1,6 +1,3 @@
-using JetBrains.Annotations;
-using Unity.VisualScripting;
-using UnityEditor.Localization.Plugins.XLIFF.V20;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
@@ -132,11 +129,10 @@ public class LightingSystem2D : MonoBehaviour
 
     private float ObtenerNivelDia()
     {
-        //se utiliza la intensidad de la luz global como
-        //referencia indirecta del ciclo dia/noche.
-        //Este metodo se sustituira por una propiedad directa
+         if (cicloDiaNoche == null)
+          return 0f;
 
-        return 0.5f;
+        return cicloDiaNoche.NivelDia;
     }
     private void ActualizarTransicion()
     {

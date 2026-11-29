@@ -1,5 +1,3 @@
-using System.Runtime.CompilerServices;
-using UnityEditor.ShaderGraph.Internal;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
@@ -32,12 +30,17 @@ public class DayNightController : MonoBehaviour
     
     private float horaActual;
 
+    private  float nivelDia;
+
+    public float NivelDia => nivelDia;
+
     public float HoraActual => horaActual;
 
     private void Awake()
     {
         horaActual = horaInicial;
         CrearLuzGlobal();
+        CalcularNivelDia();
     } 
     private void Update()
     {
@@ -49,6 +52,7 @@ public class DayNightController : MonoBehaviour
                 horaActual -= 1f;
                 
         }
+        CalcularNivelDia();
         ActualizarCiclo();
     }
     private void CrearLuzGlobal()
@@ -132,9 +136,21 @@ public class DayNightController : MonoBehaviour
         }
         luzGlobal.color = colorActual;
     }
+
+    private void CalcularNivelDia()
+    {
+        float ciclo = Mathf.Sin(
+            (horaActual - 0.25f) * Mathf.PI * 2f
+        );
+        float valor = Mathf.Clamp01((ciclo + 1f) / 2f);
+
+        nivelDia = Mathf.SmoothStep(0f, 1f, valor);
+
+    }
     public void EstablecerHora(float hora)
     {
         horaActual = Mathf.Repeat(hora, 1f);
+        CalcularNivelDia();
         ActualizarCiclo();
     }
     public void ActivarCiclo(bool activo)
