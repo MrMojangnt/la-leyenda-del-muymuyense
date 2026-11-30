@@ -1123,10 +1123,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1467365620}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.42100003, y: 0.64749885}
-  m_AnchorMax: {x: 0.745766, y: 0.93000007}
-  m_AnchoredPosition: {x: -1.5, y: -0.7730007}
-  m_SizeDelta: {x: -1, y: -1.5874004}
+  m_AnchorMin: {x: 0.51785105, y: 0.6105996}
+  m_AnchorMax: {x: 0.8394681, y: 0.93000007}
+  m_AnchoredPosition: {x: -0.099998474, y: 0.7269993}
+  m_SizeDelta: {x: 1, y: -4.5874004}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &225319620
 MonoBehaviour:
@@ -1757,10 +1757,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1467365620}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.153851, y: 0.5982998}
-  m_AnchorMax: {x: 0.28176606, y: 0.93000007}
-  m_AnchoredPosition: {x: 0.7000122, y: -0.56699944}
-  m_SizeDelta: {x: 2.1835022, y: -2}
+  m_AnchorMin: {x: 0.153851, y: 0.6105996}
+  m_AnchorMax: {x: 0.5, y: 0.93000007}
+  m_AnchoredPosition: {x: -66.79999, y: -1.0669994}
+  m_SizeDelta: {x: -132.8165, y: -1}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &354153391
 MonoBehaviour:
@@ -1848,7 +1848,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_margin: {x: 0, y: 0, z: -130.87991, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -1891,7 +1891,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0.02, y: 0.09, z: 0}
-  m_LocalScale: {x: 4.517953, y: 3.826195, z: 1}
+  m_LocalScale: {x: 12.198473, y: 11.693808, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 96668746}
@@ -1908,13 +1908,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c4bf91adcc9aa4e208c3893226b4485b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Interactuador
-  IsDialog: 1
-  IsInteractuable: 1
-  Dialogos:
-  - Hola veiby
-  - Te tengo un secreto
-  - William es gay
-  - Jocksand es la polla
+  IsDialog: 0
+  IsInteractuable: 0
+  Dialogos: []
   ImagenDelNpc: {fileID: 4931262609345897664, guid: d584a68adc6bb4b9f9205a9c8ec0c81e, type: 3}
   NombreDelNpc: 
   rol: 2
@@ -6488,10 +6484,7 @@ MonoBehaviour:
   - {fileID: 937940306}
   - {fileID: 985720377}
   - {fileID: 321461509}
-  ImagenCriminal:
-  - {fileID: 85711140}
-  - {fileID: 1004174843}
-  - {fileID: 284777085}
+  ImagenesCriminales: []
   NombresCriminales:
   - {fileID: 615861228}
   - {fileID: 1614845381}
@@ -6500,6 +6493,11 @@ MonoBehaviour:
   - {fileID: 1678912046}
   - {fileID: 976230988}
   - {fileID: 1973065370}
+  PanelCriminal: {fileID: 789210915}
+  NombreCriminal: {fileID: 354153391}
+  DescripcionCriminal: {fileID: 634104305}
+  RecompensaCriminal: {fileID: 225319620}
+  ImagenCriminal: {fileID: 716410733}
   MovimientoDelJugador: {fileID: 1066972493}
   MovimientoCamara: {fileID: 1618304066}
 --- !u!114 &1066972493
@@ -6524,9 +6522,12 @@ MonoBehaviour:
   _XP: 0
   _Race: 0
   _HealthState: 0
-  weapon: {fileID: 0}
+  weaponInUse: {fileID: 0}
   _bucks: 100
+  TimeCooldown: 0
   personajeVisual: {fileID: 0}
+  proyectilPrefab: {fileID: 0}
+  firePoint: {fileID: 0}
   animaciones: {fileID: 0}
 --- !u!50 &1066972494
 Rigidbody2D:
@@ -8843,7 +8844,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1650178445}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1066972492}
+        m_TargetAssemblyTypeName: InteractuablePlayer, Assembly-CSharp
+        m_MethodName: CerrarVentana
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: PanelCriminal
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &1650178445
 MonoBehaviour:
   m_ObjectHideFlags: 0
