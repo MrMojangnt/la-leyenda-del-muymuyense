@@ -6,12 +6,11 @@ public class Movimiento: mainCharacter
 {
     [Header("Referencias")]
     [SerializeField] private Animaciones animaciones;
-    private Rigidbody2D rb;
     private Vector2 direccion;
 
     private void Awake()
     {
-        rb = GetComponent<Rigidbody2D>();
+        //rb = GetComponent<Rigidbody2D>(); comentado porque lo hereda de characters
         if(animaciones == null)
         {
             animaciones = GetComponent<Animaciones>();
@@ -22,7 +21,7 @@ public class Movimiento: mainCharacter
         }
     }
 
-    private void Update()
+    void LateUpdate()
     {
         LeerEntrada();
 

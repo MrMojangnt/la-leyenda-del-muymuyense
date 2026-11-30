@@ -8,6 +8,8 @@ TagManager:
   - Enemy
   - NPC
   - Cazado
+
+  - Weapon
   layers:
   - Default
   - TransparentFX

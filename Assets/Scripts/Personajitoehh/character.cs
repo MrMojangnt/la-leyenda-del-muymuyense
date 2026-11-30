@@ -1,7 +1,6 @@
-using TMPro;
 using UnityEngine;
 using System;
-using Unity.GraphToolkit.Editor;
+
 
 public class Characters : MonoBehaviour
 {
@@ -23,10 +22,12 @@ public class Characters : MonoBehaviour
     //varios
     [Header("Varios")]
     [SerializeField] protected int _XP;
-    [SerializeField] protected DataTypes.race _Race;
-    [SerializeField] protected DataTypes.healthState _HealthState; 
+    [SerializeField] protected race _Race;
+    [SerializeField] protected healthState _HealthState; 
 
-    public WeaponController weapon;
+    protected Rigidbody2D rb;
+
+    public WeaponController weaponInUse;
 
     
     
@@ -39,8 +40,13 @@ public class Characters : MonoBehaviour
     public int CurrentHP => _currentHP;
 
 
+    void Start()
+    {
+        rb = GetComponent<Rigidbody2D>();
+    }
+
     //metodo para morir
-    public virtual void Morir(string Tag)
+    public virtual void Morir(Characters Cadaver)
     {
         //no tocar
     }
@@ -48,46 +54,73 @@ public class Characters : MonoBehaviour
 
     //recibir daño
     public void RecibirDano(
-        string Tag, 
-        DataTypes.damageType damageType, 
-        int daño = 0, Characters attacker = null) //parametros opcionales
+        Characters jugador, 
+        damageType tipoDanio, 
+        int daño = 0, Characters enemigo = null,
+        Characters NPC = null) //parametros opcionales
     {
         
-        float dano_float;
+        float dano_float = 0;
         int damage = 0;
         
-        switch (damageType)
+        switch (tipoDanio)
         {
-            case DataTypes.damageType.PlayertoEnemy:
-            case DataTypes.damageType.Enemy:
-
-                if(attacker == null || attacker == this) return;
-
-                dano_float = attacker._strenght - (_defense * 0.05f);
+            case damageType.PlayertoEnemy:
+                if(jugador == null || enemigo == null) return;
+                if(weaponInUse!= null)
+                {
+                    weaponInUse.Usar(dano_float);
+                    dano_float -= enemigo._defense * 0.05f;
+                }
+                else
+                {
+                    dano_float= jugador._strenght - (enemigo._defense * 0.05f);
+                }
+                if(dano_float == 0) dano_float = 5f;
                 damage = Convert.ToInt32(dano_float);
+                ValidarDanio(damage, enemigo);
+
+                break;
+            case damageType.Enemy:
+
+                if(enemigo == null || jugador == null) return;
+
+                dano_float = enemigo._strenght - (jugador._defense * 0.05f);
+                if(dano_float == 0) dano_float = 5f;
+                damage = Convert.ToInt32(dano_float);
+                ValidarDanio(damage, jugador);
                 break;
 
-            case DataTypes.damageType.Lava:
+            case damageType.Lava:
                 damage = daño;
+                ValidarDanio(damage, jugador);
                 break;
-
-        }
-
-        
-        //validaciones
-        if (damage < 1) damage = 5;
-
-        if(damage <= _currentHP)
-        {
-            _currentHP -= damage;
-        }
-        else
-        {
-            _currentHP = 0;
-            Morir(Tag);
 
         }
 
     }
     
+    void ValidarDanio(int damage, Characters victima)
+    {
+        if(damage == 0) return;
+        if(victima == null) return;
+        if (damage<1) damage = 5;
+
+        if(damage<= victima._currentHP)
+        {
+            victima._currentHP -= damage;
+            if(victima._currentHP <= 0) Morir(victima);
+        }
+        else
+        {
+            victima._currentHP = 0;
+            Morir(victima);
+        }
+    }
+
+        void OnDrawGizmos()
+    {
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireSphere(transform.position, 2);
+    }
 }

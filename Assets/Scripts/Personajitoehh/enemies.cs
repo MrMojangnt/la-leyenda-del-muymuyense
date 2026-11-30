@@ -1,7 +1,3 @@
-using System;
-using TMPro;
-using Unity.Hierarchy.Editor;
-using Unity.VisualScripting;
 using UnityEngine;
 
 public class Enemies : Characters
@@ -19,7 +15,6 @@ public class Enemies : Characters
     [SerializeField] private Transform DistanciaController; 
     public float distanciaLinea;
     public bool moviendoDerecha;
-    private Rigidbody2D rb;
 
     public enum estadosdelEnemigo
     {
@@ -36,7 +31,6 @@ public class Enemies : Characters
         {
             player = GameObject.FindGameObjectWithTag("Player");
         }
-        rb = GetComponent<Rigidbody2D>();
         states = estadosdelEnemigo.Quieto;
     }
     
@@ -67,6 +61,7 @@ public class Enemies : Characters
 
     void Patrullar()
     {
+        /*
         RaycastHit2D informacionLineaLeft = Physics2D.Raycast(DistanciaController.position, Vector2.left,  distanciaLinea);
         RaycastHit2D informacionLineaRight = Physics2D.Raycast(DistanciaController.position, Vector2.right, distanciaLinea);
 
@@ -76,7 +71,7 @@ public class Enemies : Characters
         {
             //metodo girar
             Girar();
-        }
+        }*/
 
     }
 
@@ -88,22 +83,26 @@ public class Enemies : Characters
     }
 
     //para verificar la posicion de la linea
+    /*
     private void OnDrawGizmos()
     {
         Gizmos.color = Color.red;
         Gizmos.DrawLine(DistanciaController.transform.position, DistanciaController.transform.position 
-        + Vector3.down * distanciaLinea);
+        + Vector3.right * distanciaLinea);
+    }*/
+
+    public override void Morir(Characters victima)
+    {
+
+        Destroy(gameObject);
     }
 
-    public override void Morir(string Tag)
+    void OnCollisionEnter2D(Collision2D collision)
     {
-        GameObject personajeMuerto;
-        
-        personajeMuerto = GameObject.FindGameObjectWithTag(Tag);
-
-        if (personajeMuerto == null) return;
-
-        Destroy(personajeMuerto);
+        if(collision.gameObject.TryGetComponent(out Characters target))
+        {
+            target.RecibirDano(target, damageType.Enemy, enemigo: this);
+        }
     }
 
     
