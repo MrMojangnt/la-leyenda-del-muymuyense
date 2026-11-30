@@ -36,13 +36,21 @@ public class InteractuablePlayer : MonoBehaviour
     [Header("Panel del cazador")]
     public GameObject PanelDeCaza;
     public GameObject[] EscanosDeCriminales;
-    public GameObject[] ImagenCriminal;
+    public GameObject[] ImagenesCriminales;
     public TMP_Text[] NombresCriminales;
     public TMP_Text[] DescripcionCriminales;
+    [Header("Panel del criminal")]
+    public GameObject PanelCriminal;
+    public TMP_Text NombreCriminal;
+    public TMP_Text DescripcionCriminal;
+    public TMP_Text RecompensaCriminal;
+    public GameObject ImagenCriminal;
+
     [Header("Sobre el jugador")]
     public Movimiento MovimientoDelJugador;
     [Header("Camara")]
     public MovimientoCamaraCD MovimientoCamara;
+
     
 
     //Corutina para escribir de apoco con animacion
@@ -77,6 +85,7 @@ public class InteractuablePlayer : MonoBehaviour
         if (collision.TryGetComponent(out Interactuador interactuador))
         {
             ObjetoInteractuador = interactuador;
+
             if (ObjetoInteractuador.IsDialog == true)
             {
                 TextoDeDialogoInter.SetActive(true);
@@ -85,7 +94,18 @@ public class InteractuablePlayer : MonoBehaviour
             {
                 TextoInteractuableInter.SetActive(true);
             }
+            if (ObjetoInteractuador.IsDialog != true || ObjetoInteractuador.IsInteractuable !=true)
+            {
+                MenuDeInteraccion.SetActive(false);
+            }
+            
         }
+        if (collision.gameObject.CompareTag("Cazado") && collision.TryGetComponent(out Interactuador CazadoScript))
+        {
+            ObjetoInteractuador = CazadoScript;
+            
+        }
+        
         
     }
     void OnTriggerExit2D(Collider2D collision)
@@ -122,6 +142,13 @@ public class InteractuablePlayer : MonoBehaviour
     //Boton de cerrar venta
     public void CerrarVentana(string Quecerrar)
     {
+        if (Quecerrar == "PanelCriminal")
+        {
+            StartCoroutine(MovimientoCamara.MoverA(MovimientoCamara.Jugador.position, 0.05f));
+            PanelCriminal.SetActive(false);
+            CanInteract = true;
+            MovimientoDelJugador._speed = 6;
+        }
         if (Quecerrar == "PanelDeVentas")
         {
             StartCoroutine(MovimientoCamara.MoverA(MovimientoCamara.Jugador.position, 0.05f));
@@ -144,6 +171,7 @@ public class InteractuablePlayer : MonoBehaviour
                 EscanosDeCriminales[i].SetActive(false);
             }
         }
+
     }
     public void comprarProducto(int index)
     {
@@ -152,15 +180,20 @@ public class InteractuablePlayer : MonoBehaviour
             MovimientoDelJugador._bucks -= ObjetoInteractuador.DatosVendedor.Productos[index].precio;
         }
     }
+    public void FuncionalidadAplicada()
+    {
+        StartCoroutine(MovimientoCamara.MoverA(UbicacionNPC.position, 1f));
+        MovimientoDelJugador._speed = 0;
+        CanInteract = false;
+    }
+    
     void Update()
     {
         if (ObjetoInteractuador != null)
         {
             if (Input.GetKeyDown(KeyCode.E) && ObjetoInteractuador.IsDialog == true && CanInteract == true)
             {
-                StartCoroutine(MovimientoCamara.MoverA(UbicacionNPC.position, 1f));
-                MovimientoDelJugador._speed = 0;
-                CanInteract = false;
+                FuncionalidadAplicada();
                 PanelDeDialogo.SetActive(true);
                 StartCoroutine(Escribir(ObjetoInteractuador.Dialogos[indexDialogo]));
                 NombreNPCTXT.text = ObjetoInteractuador.NombreDelNpc;
@@ -168,9 +201,7 @@ public class InteractuablePlayer : MonoBehaviour
             }
             if (Input.GetKeyDown(KeyCode.Q) && ObjetoInteractuador.IsInteractuable == true && ObjetoInteractuador.rol == rol.Vendedor&& CanInteract == true)
             {
-                StartCoroutine(MovimientoCamara.MoverA(UbicacionNPC.position, 1f));
-                MovimientoDelJugador._speed = 0;
-                CanInteract =false;
+                FuncionalidadAplicada();
                 PanelDeVentas.SetActive(true);
                 for (int i = 0; i < ObjetoInteractuador.DatosVendedor.CantidadProductos; i++)
                 {
@@ -182,18 +213,26 @@ public class InteractuablePlayer : MonoBehaviour
             }
             if (Input.GetKeyDown(KeyCode.Q) && ObjetoInteractuador.IsInteractuable == true && ObjetoInteractuador.rol == rol.CazaRecompensas && CanInteract == true)
             {
-                StartCoroutine(MovimientoCamara.MoverA(UbicacionNPC.position, 1f));
-                MovimientoDelJugador._speed = 0;
-                CanInteract = false;
+                FuncionalidadAplicada();
                 PanelDeCaza.SetActive(true);
                 for (int i =0; i < ObjetoInteractuador.DatosCazaRecompensas.cazados.Length; i++)
                 {
                     EscanosDeCriminales[i].SetActive(true);
-                    ImagenCriminal[i].GetComponent<Image>().sprite = ObjetoInteractuador.DatosCazaRecompensas.cazados[i].Imagencita;
+                    ImagenesCriminales[i].GetComponent<Image>().sprite = ObjetoInteractuador.DatosCazaRecompensas.cazados[i].Imagencita;
                     NombresCriminales[i].text = ObjetoInteractuador.DatosCazaRecompensas.cazados[i].Nombre;
                     DescripcionCriminales[i].text = ObjetoInteractuador.DatosCazaRecompensas.cazados[i].Descripcion;
                     
                 }
+            }
+            else if(ObjetoInteractuador.rol == rol.Criminal && CanInteract == true && ObjetoInteractuador.DatosCriminal.visto == false)
+            {
+                FuncionalidadAplicada();
+                ObjetoInteractuador.DatosCriminal.visto = true;
+                PanelCriminal.SetActive(true);
+                NombreCriminal.text = ObjetoInteractuador.DatosCriminal.cazado.Nombre;
+                DescripcionCriminal.text = ObjetoInteractuador.DatosCriminal.cazado.Descripcion;
+                RecompensaCriminal.text = ObjetoInteractuador.DatosCriminal.cazado.Recompensa.ToString() + "$";
+                ImagenCriminal.GetComponent<Image>().sprite = ObjetoInteractuador.DatosCriminal.cazado.Imagencita;
             }
             
         } else
@@ -201,6 +240,7 @@ public class InteractuablePlayer : MonoBehaviour
             TextoInteractuableInter.SetActive(false);
             TextoDeDialogoInter.SetActive(false);
         }
+
         
         
     }

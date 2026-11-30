@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3b46d42698b504694a18263430a66ef4, type: 3}
   m_Name: Dutch
   m_EditorClassIdentifier: Assembly-CSharp::Cazado
-  Nombre: 
-  Descripcion: 
-  Recompensa: 0
+  Imagencita: {fileID: -7936623519429760902, guid: 62b1832f838064955bf3c958911cab83, type: 3}
+  Nombre: Dutch Vander line
+  Descripcion: Se busca vivo o muerto, sujeto altamente peligroso, tener especial cuidado
+  Recompensa: 100
