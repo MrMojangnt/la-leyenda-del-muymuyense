@@ -1,0 +1,769 @@
+fileFormatVersion: 2
+guid: 45d34b3614de94fc68a4ae502ea0091b
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 6141233722585970913
+    second: Lapolla_estudio_juego_alfa_0
+  - first:
+      213: 5327927920877468454
+    second: Lapolla_estudio_juego_alfa_1
+  - first:
+      213: -8987566697938110065
+    second: Lapolla_estudio_juego_alfa_2
+  - first:
+      213: 5147978971181678338
+    second: Lapolla_estudio_juego_alfa_3
+  - first:
+      213: -183889741699901248
+    second: Lapolla_estudio_juego_alfa_4
+  - first:
+      213: -4228923561983067841
+    second: Lapolla_estudio_juego_alfa_5
+  - first:
+      213: -2547570212831682046
+    second: Lapolla_estudio_juego_alfa_6
+  - first:
+      213: 5377068479746267865
+    second: Lapolla_estudio_juego_alfa_7
+  - first:
+      213: -6378540429899203917
+    second: Lapolla_estudio_juego_alfa_8
+  - first:
+      213: -8154825447188516437
+    second: Lapolla_estudio_juego_alfa_9
+  - first:
+      213: -6353135704081154827
+    second: Lapolla_estudio_juego_alfa_10
+  - first:
+      213: 4205792035934966397
+    second: Lapolla_estudio_juego_alfa_11
+  - first:
+      213: -6543461103608108168
+    second: Lapolla_estudio_juego_alfa_12
+  - first:
+      213: -2327218966423837815
+    second: Lapolla_estudio_juego_alfa_13
+  - first:
+      213: -7543800256302315741
+    second: Lapolla_estudio_juego_alfa_14
+  - first:
+      213: 8687613072979858692
+    second: Lapolla_estudio_juego_alfa_15
+  - first:
+      213: -7205466150505916983
+    second: Lapolla_estudio_juego_alfa_16
+  - first:
+      213: 5493187262494872223
+    second: Lapolla_estudio_juego_alfa_17
+  - first:
+      213: -4936213875400523820
+    second: Lapolla_estudio_juego_alfa_18
+  - first:
+      213: 4134457500654520872
+    second: Lapolla_estudio_juego_alfa_19
+  - first:
+      213: 2993281552472120507
+    second: Lapolla_estudio_juego_alfa_20
+  - first:
+      213: -6212411245955218508
+    second: Lapolla_estudio_juego_alfa_21
+  - first:
+      213: -2751889297730448291
+    second: Lapolla_estudio_juego_alfa_22
+  - first:
+      213: -3534395633940689549
+    second: Lapolla_estudio_juego_alfa_23
+  - first:
+      213: -7080749523241343529
+    second: Lapolla_estudio_juego_alfa_24
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Lapolla_estudio_juego_alfa_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 221
+        width: 64
+        height: 79
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e8f265788b0a3550800000000000000
+      internalID: 6141233722585970913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lapolla_estudio_juego_alfa_1
+      rect:
+        serializedVersion: 2
+        x: 67
+        y: 219
+        width: 55
+        height: 66
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62b79c8273a90f940800000000000000
+      internalID: 5327927920877468454
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lapolla_estudio_juego_alfa_2
+      rect:
+        serializedVersion: 2
+        x: 133
+        y: 220
+        width: 41
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f89b446d4bfb54380800000000000000
+      internalID: -8987566697938110065
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lapolla_estudio_juego_alfa_3
+      rect:
+        serializedVersion: 2
+        x: 191
+        y: 203
+        width: 66
+        height: 82
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 20ff670699b417740800000000000000
+      internalID: 5147978971181678338
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lapolla_estudio_juego_alfa_4
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 142
+        width: 63
+        height: 75
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c893241141b27df0800000000000000
+      internalID: -183889741699901248
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lapolla_estudio_juego_alfa_5
+      rect:
+        serializedVersion: 2
+        x: 86
+        y: 139
+        width: 53
+        height: 66
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f3938b91d68df45c0800000000000000
+      internalID: -4228923561983067841
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lapolla_estudio_juego_alfa_6
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 141
+        width: 32
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2022dc7936635acd0800000000000000
+      internalID: -2547570212831682046
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lapolla_estudio_juego_alfa_7
+      rect:
+        serializedVersion: 2
+        x: 223
+        y: 110
+        width: 34
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9dad93c1b4f2f9a40800000000000000
+      internalID: 5377068479746267865
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lapolla_estudio_juego_alfa_8
+      rect:
+        serializedVersion: 2
+        x: 3
+        y: 60
+        width: 74
+        height: 79
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3baf362264fda77a0800000000000000
+      internalID: -6378540429899203917
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lapolla_estudio_juego_alfa_9
+      rect:
+        serializedVersion: 2
+        x: 82
+        y: 61
+        width: 59
+        height: 67
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba1330f367d34de80800000000000000
+      internalID: -8154825447188516437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lapolla_estudio_juego_alfa_10
+      rect:
+        serializedVersion: 2
+        x: 146
+        y: 64
+        width: 43
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5fc346cccb025d7a0800000000000000
+      internalID: -6353135704081154827
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lapolla_estudio_juego_alfa_11
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 108
+        width: 31
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d72121dc299fd5a30800000000000000
+      internalID: 4205792035934966397
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lapolla_estudio_juego_alfa_12
+      rect:
+        serializedVersion: 2
+        x: 262
+        y: 108
+        width: 24
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 87b6ad58bc4f035a0800000000000000
+      internalID: -6543461103608108168
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lapolla_estudio_juego_alfa_13
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 79
+        width: 26
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 98361cf1eae04bfd0800000000000000
+      internalID: -2327218966423837815
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lapolla_estudio_juego_alfa_14
+      rect:
+        serializedVersion: 2
+        x: 229
+        y: 77
+        width: 20
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 327899ab2a90f4790800000000000000
+      internalID: -7543800256302315741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lapolla_estudio_juego_alfa_15
+      rect:
+        serializedVersion: 2
+        x: 263
+        y: 82
+        width: 18
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40511099f0a909870800000000000000
+      internalID: 8687613072979858692
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lapolla_estudio_juego_alfa_16
+      rect:
+        serializedVersion: 2
+        x: 5
+        y: 18
+        width: 38
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c55ef956ba010c90800000000000000
+      internalID: -7205466150505916983
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lapolla_estudio_juego_alfa_17
+      rect:
+        serializedVersion: 2
+        x: 53
+        y: 17
+        width: 23
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9215b906b8bb3c40800000000000000
+      internalID: 5493187262494872223
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lapolla_estudio_juego_alfa_18
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 11
+        width: 15
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4dfb56d22ab0f7bb0800000000000000
+      internalID: -4936213875400523820
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lapolla_estudio_juego_alfa_19
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 12
+        width: 33
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82a4679013b806930800000000000000
+      internalID: 4134457500654520872
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lapolla_estudio_juego_alfa_20
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 16
+        width: 27
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bbc94df76b54a8920800000000000000
+      internalID: 2993281552472120507
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lapolla_estudio_juego_alfa_21
+      rect:
+        serializedVersion: 2
+        x: 159
+        y: 11
+        width: 18
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4b38236f2e419c9a0800000000000000
+      internalID: -6212411245955218508
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lapolla_estudio_juego_alfa_22
+      rect:
+        serializedVersion: 2
+        x: 175
+        y: 12
+        width: 18
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d54d39b83435fc9d0800000000000000
+      internalID: -2751889297730448291
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lapolla_estudio_juego_alfa_23
+      rect:
+        serializedVersion: 2
+        x: 210
+        y: 14
+        width: 45
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 37d064f95ed43fec0800000000000000
+      internalID: -3534395633940689549
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lapolla_estudio_juego_alfa_24
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 14
+        width: 31
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d5eea3f2df1cbd90800000000000000
+      internalID: -7080749523241343529
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Lapolla_estudio_juego_alfa_0: 6141233722585970913
+      Lapolla_estudio_juego_alfa_1: 5327927920877468454
+      Lapolla_estudio_juego_alfa_10: -6353135704081154827
+      Lapolla_estudio_juego_alfa_11: 4205792035934966397
+      Lapolla_estudio_juego_alfa_12: -6543461103608108168
+      Lapolla_estudio_juego_alfa_13: -2327218966423837815
+      Lapolla_estudio_juego_alfa_14: -7543800256302315741
+      Lapolla_estudio_juego_alfa_15: 8687613072979858692
+      Lapolla_estudio_juego_alfa_16: -7205466150505916983
+      Lapolla_estudio_juego_alfa_17: 5493187262494872223
+      Lapolla_estudio_juego_alfa_18: -4936213875400523820
+      Lapolla_estudio_juego_alfa_19: 4134457500654520872
+      Lapolla_estudio_juego_alfa_2: -8987566697938110065
+      Lapolla_estudio_juego_alfa_20: 2993281552472120507
+      Lapolla_estudio_juego_alfa_21: -6212411245955218508
+      Lapolla_estudio_juego_alfa_22: -2751889297730448291
+      Lapolla_estudio_juego_alfa_23: -3534395633940689549
+      Lapolla_estudio_juego_alfa_24: -7080749523241343529
+      Lapolla_estudio_juego_alfa_3: 5147978971181678338
+      Lapolla_estudio_juego_alfa_4: -183889741699901248
+      Lapolla_estudio_juego_alfa_5: -4228923561983067841
+      Lapolla_estudio_juego_alfa_6: -2547570212831682046
+      Lapolla_estudio_juego_alfa_7: 5377068479746267865
+      Lapolla_estudio_juego_alfa_8: -6378540429899203917
+      Lapolla_estudio_juego_alfa_9: -8154825447188516437
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
