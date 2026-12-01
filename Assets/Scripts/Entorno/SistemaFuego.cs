@@ -105,6 +105,7 @@ public class SistemaFuego : MonoBehaviour
     [Min(0.01f)] public float tasaHumectacionLluvia = 0.25f;
     [Min(0.005f)] public float tasaSecadoViento = 0.015f;
     [Range(0.5f, 1f)] public float umbralHumedadBloqueo = 0.85f;
+    [Min(0.005f)] public float tasaSecadoSol = 0.04f;
 
      //fuego infernal, este es eterno  
     [Min(1f)] public float radioCorrupcionInfernal = 3.5f;
@@ -176,7 +177,7 @@ public class SistemaFuego : MonoBehaviour
         if (nodosActivos.Count == 0)
         {
             intensidadGlobalPromedio = 0f;
-            fuegosInfernatesActivos = 0;
+            fuegosInfernalesActivos = 0;
             return;
         }
 
@@ -395,6 +396,110 @@ public class SistemaFuego : MonoBehaviour
             else Gizmos.color = Color.gray;
 
             Gizmos.DrawWireSphere(nodo.posicion, tamanoCelda * 0.5f * Mathf.Max(0.3f, nodo.intensidad));
+        }
+    }
+
+    private void ActualizarHumedadTerreno(float dt)
+    {
+        float lluvia = DirectorClima.Instancia != null ? DirectorClima.Instancia.intensidadLluviaActual : 0f;
+        float viento = DirectorClima.Instancia != null ? DirectorClima.Instancia.fuerzaVientoactual :  0f;
+        float humedadAnterior = humedadTerreno;
+
+        if (lluvia > 0.05f)
+        {
+            humedadTerreno = Mathf.Clamp01(humedadTerreno + (lluvia * tasaHumectacionLluvia * dt));
+        }
+        else
+        {
+            float tasaSecado = tasaSecadoSol + (viento * tasaSecadoViento);
+            humedadTerreno = Mathf.Clamp01(humedadTerreno - (tasaSecado * dt));
+        }
+
+        //detectar tormenta seca, hay rayos activos pero casi nada lluvia ni humedad
+        bool tormentaActiva = sistemaTormenta != null && sistemaTormenta.tormentaActiva;
+        esTormentaSeca = tormentaActiva && lluvia < 0.15f && humedadTerreno < 0.3;
+
+        if (Mathf.Abs(humedadTerreno - humedadAnterior) > 0.001f)
+        {
+            OnCambioHumedadTerreno?.Invoke(humedadTerreno);
+        }
+    }
+
+    private void EvaluarCorrupcionInfernal(NodoFuego nodoInfernal, float dt)
+    {
+        nodoInfernal.temportizadorCorrupcion += dt;
+        if (nodoInfernal.temportizadorCorrupcion < intervaloCorrupcion) return;
+
+        nodoInfernal.temportizadorCorrupcion = 0f;
+
+        foreach (NodoFuego otro in nodosActivos)
+        {
+            if (otro == nodoInfernal || otro.tipoFuego == TipoFuego.Infernal) continue;
+
+            if (Vector2.Distance(nodoInfernal.posicion, otro.posicion) <= radioCorrupcionInfernal)
+            {
+                if (UnityEngine.Random.value <= probabilidadCorrupcion)
+                {
+                    CorromperNodoAFuegoInfernal(otro);
+                    break; // corrompe maximo uno por ciclo
+                }
+            }
+        }
+    }
+
+    public void CorromperNodoAFuegoInfernal(NodoFuego nodo)
+    {
+        if (nodo == null || nodo.tipoFuego == TipoFuego.Infernal) return;
+
+        nodo.tipoFuego = TipoFuego.Infernal;
+        nodo.intensidad = 1f;
+        nodo.estado = EstadoFuego.Intenso;
+        fuegosCorrompidosTotal++;
+
+        if (prefabLlamaInfernal != null)
+        {
+            if (nodo.objetoVisual != null) Destroy(nodo.objetoVisual);
+            nodo.objetoVisual = Instantiate(prefabLlamaInfernal, nodo.posicion, Quaternion.identity, transform);
+            ActualizarEscalaVisual(nodo);
+        }
+        OnfuegoCorrompido?.Invoke(nodo);
+    }
+
+    public bool IniciarFuegoInfernal(Vector2 posicion)
+    {
+        return IntentarIniciarFuego(posicion, 1f, 999f, TipoFuego.Infernal, TipoCombustible.Azufre);
+    }
+
+    protected float ObtenerMultiplicadorDuracionCombustible(TipoCombustible tipo)
+    {
+        switch (tipo)
+        {
+            case TipoCombustible.Pasto: return 0.7f;
+            case TipoCombustible.Madera: return 1.5f;
+            case TipoCombustible.Azufre: return 2.2f;
+            default: return 1f;
+        }
+    }
+
+    protected float ObtenerMultiplicadorConsumoCombustible(TipoCombustible tipo)
+    {
+        switch (tipo)
+        {
+            case TipoCombustible.Pasto: return 1.4f;
+            case TipoCombustible.Madera: return 0.75f;
+            case TipoCombustible.Azufre: return 0.70f;
+            default: return 1f;
+        }
+    }
+
+    protected float ObtenerResistenciaLluviaCombustible(TipoCombustible tipo)
+    {
+        switch (tipo)
+        {
+            case TipoCombustible.Pasto: return 0.05f;
+            case TipoCombustible.Madera: return 0.25f;
+            case TipoCombustible.Azufre: return 0.70f;
+            default: return 0f;
         }
     }
     
