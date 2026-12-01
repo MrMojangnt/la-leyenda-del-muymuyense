@@ -22,9 +22,8 @@ public class DatosVendedor
 public class Criminal
 {
     [Header("Datos del criminal")]
-    public int Recompensa;
-    public string Descripcion;
-    public string UltimaVezVisto;
+    public Cazado cazado;
+    public bool visto=false;
 }
 [System.Serializable]
 public class DatosCazaRecompensas
