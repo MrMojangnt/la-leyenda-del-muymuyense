@@ -90,6 +90,10 @@ public class SistemaFuego : MonoBehaviour
 
     public SistemaTormentaElectrica sistemaTormenta;
 
+    public Transform oyenteAudio; // si queda vacio este usara lacam principal
+    public AudioSource fuenteAudioNormal;
+    public AudioSource fuenteAudioInfernal;
+
     //prefabsvisuales, ests son  opcionales
     public GameObject prefabLlama;
     public GameObject prefabSueloQuemado;
@@ -171,6 +175,14 @@ public class SistemaFuego : MonoBehaviour
     [Min(0.01f)] public float bonusHumedadPorAgua = 0.06f;
     [Min(0.5f)] public float tiempoVidaVapor = 2.0f;
 
+    //audio ambiengzl por proximidad
+    [Min(2f)] public float radioAudicionFuego = 14f;
+    [Min(0.5f)] public float velocidadSuavizadoAudio = 4f;
+    [Range(0f, 1f)] public float volumenMaximoNormal = 0.85f;
+    [Range(0f, 1f)] public float volumenMaximoInfernal = 0.95f;
+    [Range(0.5f, 1.5f)] public float pitchMinimoFuego = 0.85f;
+    [Range(0.5f, 2f)] public float pitchMaximoFuego = 1.25f;
+
     //estado actual para lectura unicamente
     public int nodosActivosCount = 0;
     public int totalFuegosIniciados = 0;
@@ -191,6 +203,10 @@ public class SistemaFuego : MonoBehaviour
     public int fuegosapagadosConAgua = 0;
     public int vaporGeneradoTotal = 0;
 
+    public float volumenActualNormal = 0f;
+    public float volumenActualInfernal = 0f;
+    public float distanciaFuegoMasCercano = float.MaxValue;
+
     //eventos para conectar como el audio, vfx, estructs y ui
     public event Action<NodoFuego> OnFuegoIniciado;
     public event Action<NodoFuego> OnFuegoExtinguido;
@@ -209,6 +225,8 @@ public class SistemaFuego : MonoBehaviour
 
     public event Action<NodoFuego>OnFuegoApagadoConAgua;
     public event Action<Vector2, float> OnVaporGenerado;
+
+    public event Action<float, float> OnActualizacionAudioFuego; // noraml e infernal
 
 
     protected List<NodoFuego> nodosActivos = new List<NodoFuego>();
@@ -252,6 +270,7 @@ public class SistemaFuego : MonoBehaviour
         if (DirectorClima.Instancia != null && DirectorClima.Instancia.climaPausado) return;
 
         ActualizarHumedadTerreno(Time.deltaTime);
+        ActualizarAudioAmbiental(Time.deltaTime);
 
         if (nodosActivos.Count == 0)
         {
@@ -710,7 +729,7 @@ public class SistemaFuego : MonoBehaviour
             if (distancia > radio) continue;
 
 
-            float factorDistancia = Mathf.Clamp01(distancia / Mathf.Max(0.01f, radio));
+            float factorDistancia = 1f - Mathf.Clamp01(distancia / Mathf.Max(0.01f, radio));
             float efectoFinal = potenciaClamped * Mathf.Lerp(0.4f, 1f, factorDistancia);
 
             if (EnfriarNodoConAgua(i, efectoFinal))
@@ -780,6 +799,83 @@ public class SistemaFuego : MonoBehaviour
         }
     }
 
+    public void AsignarOyenteAudio(Transform nuevoOyente)
+    {
+        oyenteAudio = nuevoOyente;
+    }
+
+    protected void ActualizarAudioAmbiental(float dt)
+    {
+        float objetivoNormal = 0f;
+        float objetivoInfernal = 0f;
+        distanciaFuegoMasCercano = float.MaxValue;
+
+        
+        if (nodosActivos.Count > 0)
+        {
+            Vector2 posOyente = ObtenerPosicionOyente();
+            float sumaInfluenciaNormal = 0f;
+            float sumaInfluenciaInfernal = 0f;
+
+            foreach (NodoFuego nodo in nodosActivos)
+            {
+                float dist = Vector2.Distance(posOyente, nodo.posicion);
+                if (dist < distanciaFuegoMasCercano)
+                {
+                    distanciaFuegoMasCercano = dist;
+                }
+                if (dist >= radioAudicionFuego) continue;
+
+
+                float factorCercania = 1f - Mathf.Clamp01(dist / radioAudicionFuego);
+                float influencia = factorCercania * factorCercania * nodo.intensidad;
+
+                if (nodo.tipoFuego == TipoFuego.Infernal)
+                    sumaInfluenciaInfernal += influencia;
+
+                else
+                    sumaInfluenciaNormal += influencia;
+            }
+
+            objetivoNormal = Mathf.Clamp01(sumaInfluenciaNormal) * volumenMaximoNormal;
+            objetivoInfernal = Mathf.Clamp01(sumaInfluenciaInfernal) * volumenMaximoInfernal;
+        }
+
+        float vientoActual = DirectorClima.Instancia != null ? DirectorClima.Instacia.fuerzaVientoactual : 0f;
+        float factorPitch = Mathf.Clamp01((intensidadGlobalPromedio * 0.7f) + (vientoActual * 0.03f));
+        float pitchObjetivo = Mathf.Lerp(pitchMinimoFuego, pitchMaximoFuego, factorPitch);
+
+        AplicarEstadoFuenteAudio(fuenteAudioNormal, volumenActualInfernal, pitchObjetivo);
+        AplicarEstadoFuenteAudio(fuenteAudioInfernal, volumenActualInfernal, pitchObjetivo * 0.9f);
+
+        OnActualizacionAudioFuego?.Invoke(volumenActualNormal, volumenActualInfernal);
+    }
+
+    protected Vector2 ObtenerPosicionOyente()
+    {
+        if (oyenteAudio != null) return oyenteAudio.position;
+        if (Camera.main != null) return Camera.main.transform.position;
+        return transform.position;
+
+
+    }
+
+    protected void AplicarEstadoFuenteAudio(AudioSource fuente, float volumen, float pitch)
+    {
+        if (fuente == null) return;
+
+        fuente.volume = volumen;
+        fuente.pitch = pitch;
+
+        if (volumen  > 0.01)
+        {
+            if (!fuente.isPlaying) fuente.Play();
+        }
+        else if (fuente.isPlaying)
+        {
+            fuente.Stop();
+        }
+    }
 
     private void OnDrawGizmosSelected()
     {
