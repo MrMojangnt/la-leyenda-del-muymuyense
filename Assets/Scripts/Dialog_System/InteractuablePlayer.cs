@@ -123,21 +123,30 @@ public class InteractuablePlayer : MonoBehaviour
     //Boton de dialogo para avanzar void
     public void AumentarIndexDialogo()
     {
-        indexDialogo++;
+        if (ObjetoInteractuador.AleatoriosDialogos == false){
+            indexDialogo++;
         
-        if (indexDialogo >= ObjetoInteractuador.Dialogos.Length)
+            if (indexDialogo >= ObjetoInteractuador.Dialogos.Length)
+            {
+                StartCoroutine(MovimientoCamara.MoverA(MovimientoCamara.Jugador.position, 0.05f));
+                indexDialogo = 0;
+                PanelDeDialogo.SetActive(false);
+                CanInteract = true;
+                MovimientoDelJugador._speed = 6;
+            }
+            else
+            {
+                StartCoroutine(Escribir(ObjetoInteractuador.Dialogos[indexDialogo]));
+            }
+        }
+        else
         {
-            StartCoroutine(MovimientoCamara.MoverA(MovimientoCamara.Jugador.position, 0.05f));
             indexDialogo = 0;
             PanelDeDialogo.SetActive(false);
             CanInteract = true;
             MovimientoDelJugador._speed = 6;
+            StartCoroutine(MovimientoCamara.MoverA(MovimientoCamara.Jugador.position, 0.05f));
         }
-        else
-        {
-            StartCoroutine(Escribir(ObjetoInteractuador.Dialogos[indexDialogo]));
-        }
-        
     }
     //Boton de cerrar venta
     public void CerrarVentana(string Quecerrar)
@@ -185,17 +194,30 @@ public class InteractuablePlayer : MonoBehaviour
         StartCoroutine(MovimientoCamara.MoverA(UbicacionNPC.position, 1f));
         MovimientoDelJugador._speed = 0;
         CanInteract = false;
+            }
+    int RandomizadorNumero(int min, int max)
+    {
+        int numeroRandom = UnityEngine.Random.Range(min, max);
+        return numeroRandom;
     }
-    
     void Update()
     {
         if (ObjetoInteractuador != null)
         {
-            if (Input.GetKeyDown(KeyCode.E) && ObjetoInteractuador.IsDialog == true && CanInteract == true)
+            if (Input.GetKeyDown(KeyCode.E) && ObjetoInteractuador.IsDialog == true && CanInteract == true && ObjetoInteractuador.AleatoriosDialogos == false)
             {
                 FuncionalidadAplicada();
                 PanelDeDialogo.SetActive(true);
                 StartCoroutine(Escribir(ObjetoInteractuador.Dialogos[indexDialogo]));
+                NombreNPCTXT.text = ObjetoInteractuador.NombreDelNpc;
+                ImagenNPC.GetComponent<RawImage>().texture = ObjetoInteractuador.ImagenDelNpc.texture;
+            }
+            if (Input.GetKeyDown(KeyCode.E) && ObjetoInteractuador.IsDialog == true && CanInteract == true && ObjetoInteractuador.AleatoriosDialogos == true)
+            {
+                
+                FuncionalidadAplicada();
+                PanelDeDialogo.SetActive(true);
+                StartCoroutine(Escribir(ObjetoInteractuador.Dialogos[RandomizadorNumero(0, ObjetoInteractuador.Dialogos.Length)]));
                 NombreNPCTXT.text = ObjetoInteractuador.NombreDelNpc;
                 ImagenNPC.GetComponent<RawImage>().texture = ObjetoInteractuador.ImagenDelNpc.texture;
             }

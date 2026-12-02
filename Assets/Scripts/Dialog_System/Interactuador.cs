@@ -6,7 +6,8 @@ public enum rol
 {
     Vendedor,
     CazaRecompensas,
-    Criminal
+    Criminal,
+    noPlayableCharacter
 }
 [System.Serializable]
 public class DatosVendedor
@@ -34,12 +35,18 @@ public class DatosCazaRecompensas
     
 
 }
+[System.Serializable]
+public class NoPlayableCharacter
+{
+    [Header("Solo existes")]
+    public IAGustos Gustos;
+}
 public class Interactuador : MonoBehaviour
 {
     [Header("Sistema de dialogo")]
     public bool IsDialog;
     public bool IsInteractuable;
-    
+    public bool AleatoriosDialogos;
     public string[] Dialogos;
     public Sprite ImagenDelNpc;
     public string NombreDelNpc;
@@ -51,7 +58,9 @@ public class Interactuador : MonoBehaviour
     public DatosCazaRecompensas DatosCazaRecompensas;
     [MostrarSi("rol", rol.Criminal)]
     public Criminal DatosCriminal;
-    
+    [MostrarSi("rol", rol.noPlayableCharacter)]
+    public NoPlayableCharacter DatosNoPlayableCharacter;
+
     /* Revisar luego
     [Header("Decisiones")]
     public bool HaveDecisions;
