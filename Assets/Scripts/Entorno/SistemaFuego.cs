@@ -44,6 +44,10 @@ public class NodoFuego
     public float mutltiplicadorConsumo;
     public float temportizadorCorrupcion;
 
+    public float temporizadorBrasas;
+    public float temporizadorCalor; 
+    public bool yaExploto; 
+
     public NodoFuego(
         int id,
         Vector2 posicion,
@@ -70,6 +74,10 @@ public class NodoFuego
         this.resistenciaLluvia = 0f;
         this.mutltiplicadorConsumo = 1f;
         this.temportizadorCorrupcion = 0f;
+
+        this.temporizadorBrasas = 0f;
+        this.temporizadorCalor = 0f;
+        this.yaExploto = false;
     }
 
 }
@@ -87,6 +95,9 @@ public class SistemaFuego : MonoBehaviour
     public GameObject prefabSueloQuemado;
 
     public GameObject prefabLlamaInfernal;
+
+    public GameObject prefabBrasa;
+    public GameObject prefabExplosion;
 
     //limites y rejila espacial
     [Min(5)] public int maxNodosActivos = 80;
@@ -133,7 +144,24 @@ public class SistemaFuego : MonoBehaviour
      public float danoEstructurasBase = 5f;
      public float multiplicadorDanoinfernal = 2.0f;
 
+    // el aura q emite el calor  y el humo
 
+    [Min(1f)] public float radioAuraCalor = 3.8f;
+    [Min(0.2f)] public float intervaloAuraCalor = 1.0f;
+    [Range(0.2f, 1f)] public float umbralIntensidadAura = 0.65f;
+    [Min(0.1f)] public float desgasteCalorBase = 2.5f;
+
+    //brasas voladoras, estas saltan con viento fuerte
+    [Min(1f)] public float umbralVientoBrasas = 6f;
+    [Min(1f)] public float intervaloBrasasBase = 4.0f;
+    [Min(1f)] public float alcanceMinBrasa = 3.0f;
+    [Min(2f)] public float alcanceMaxBrasa = 6.5f;
+    [Range(0f, 1f)] public float probabilidadIgnicionBrasa = 0.45f;
+
+    // reaccion explosiva
+    [Min(1f)] public float radioExplosionAzufre = 3.2f;
+    [Min(5f)] public float danoExplosionAzufre = 25f;
+    [Min(1)] public int fuegosSecundariosExplosion = 3;
 
     //estado actual para lectura unicamente
     public int nodosActivosCount = 0;
@@ -149,6 +177,9 @@ public class SistemaFuego : MonoBehaviour
     public int entidadesQuemadasTotal = 0;
     public int estructurasDanadasTotal = 0;
 
+    public int brasasLanzadasTotal = 0;
+    public int explosionesAzufreTotal = 0;
+
     //eventos para conectar como el audio, vfx, estructs y ui
     public event Action<NodoFuego> OnFuegoIniciado;
     public event Action<NodoFuego> OnFuegoExtinguido;
@@ -160,6 +191,10 @@ public class SistemaFuego : MonoBehaviour
     public event Action<NodoFuego, Vector2> OnFuegoPropagado;
     public event Action<Collider2D, float, TipoFuego> OnEntidadQuemada;
     public event Action<Collider2D, float, TipoFuego> OnEstructuraDanadaPorFuego;
+
+    public event Action<Collider2D, float> OnExposicionCalorHumo;
+    public event Action<Vector2, Vector2> OnBrasaVoladoraLanzada;
+    public event Action<Vector2, float, float> OnExplosionFuego;
 
     protected List<NodoFuego> nodosActivos = new List<NodoFuego>();
     protected HashSet<Vector2Int> celdasOcupadas = new HashSet<Vector2Int>();
@@ -318,6 +353,10 @@ public class SistemaFuego : MonoBehaviour
             EvaluarPropagacionNodo(nodo, vientoActual, dt);
             AplicarDanoTermicoNodo(nodo, dt);
 
+            EvaluarAuraCalorYHumo(nodo, dt);
+            EvaluarBrasasVoladoras(nodo,vientoActual, dt);
+            EvaluarExplosionAzufre(nodo);
+
             sumaIntensidad += nodo.intensidad;
 
             if (nodo.tipoFuego == TipoFuego.Normal && (nodo.combustibleActual <= 0f || nodo.intensidad <= 0.02f))
@@ -446,7 +485,7 @@ public class SistemaFuego : MonoBehaviour
         Vector2 dirAleatoria = UnityEngine.Random.insideUnitCircle.normalized;
 
         //Direccion de propagacion combinando aleatorio y viento
-        Vector2 dirFinal = Vector2.Lerp(dirAleatoria, -dirViento, influenciaVientoPropagacion).normalized;
+        Vector2 dirFinal = Vector2.Lerp(dirAleatoria, dirViento, influenciaVientoPropagacion).normalized;
         Vector2 posicionDestino = nodo.posicion + (dirFinal * distanciaPropagacion);
 
 
@@ -518,6 +557,125 @@ public class SistemaFuego : MonoBehaviour
             }
         }
 
+    }
+
+    private void EvaluarAuraCalorYHumo(NodoFuego nodo, float dt)
+    {
+        if (nodo.intensidad < umbralIntensidadAura) return;
+        if (capaEntidades.value == 0) return;
+
+        nodo.temporizadorCalor += dt;
+        if (nodo.temporizadorCalor < intervaloAuraCalor) return;
+        nodo.temporizadorCalor = 0f;
+
+        float radioEfectivo = radioAuraCalor * nodo.intensidad;
+        Collider2D[]entidades = Physics2D.OverlapCircleAll(nodo.posicion, radioEfectivo, capaEntidades);
+
+
+        foreach (Collider2D col in entidades)
+        {
+            if (col == null) continue;
+
+            float distancia = Vector2.Distance(nodo.posicion, col.transform.position);
+
+            //solo aplica efectos de aura fuera del radio directo de la llama
+            if (distancia <= radioDanosBase) continue;
+
+            float factorCercania = 1f - Mathf.Clamp01(distancia / radioEfectivo);
+            float calorEfectivo = desgasteCalorBase * nodo.intensidad*factorCercania;
+
+
+            if (calorEfectivo > 0.05f)
+            {
+                OnExposicionCalorHumo?.Invoke(col, calorEfectivo);
+            }
+        }
+        
+    }
+
+    private void EvaluarBrasasVoladoras(NodoFuego nodo, float vientoActual, float dt)
+    {
+        if (nodosActivos.Count >= maxNodosActivos) return;
+        if (vientoActual < umbralVientoBrasas) return;
+        
+        nodo.temporizadorBrasas += dt;
+        float  factorViento = Mathf.Clamp(vientoActual / umbralVientoBrasas, 1f, 3f);
+        float intervaloEfectivo = Mathf.Max(0.8f, intervaloBrasasBase / factorViento);
+
+        if (nodo.temporizadorBrasas < intervaloEfectivo) return;
+        nodo.temporizadorBrasas = 0f;
+
+        Vector2 dirViento = DirectorClima.Instancia != null ? DirectorClima.Instancia.direccionViento : Vector2.right;
+        float  anguloDesvio = UnityEngine.Random.Range(-25f, 25f) * Mathf.Deg2Rad;
+        Vector2 dirBrasa = new Vector2(
+            dirViento.x * Mathf.Cos(anguloDesvio) - dirViento.y * Mathf.Sin(anguloDesvio),
+            dirViento.x * Mathf.Sin(anguloDesvio) + dirViento.y * Mathf.Cos(anguloDesvio)
+        ).normalized;
+
+        float alcance = UnityEngine.Random.Range(alcanceMinBrasa, alcanceMaxBrasa) * Mathf.Clamp(factorViento * 0.7f, 1f, 2f);
+        Vector2 destino = nodo.posicion + (dirBrasa * alcance);
+
+        brasasLanzadasTotal++;
+        OnBrasaVoladoraLanzada?.Invoke(nodo.posicion, destino);
+
+        if (prefabBrasa != null)
+        {
+            GameObject brasaVisual = Instantiate(prefabBrasa, nodo.posicion, Quaternion.identity);
+            Destroy(brasaVisual, 1.5f);
+        }
+
+        // la brasa puede saltar cortafuegos, esta valida si el punto exacto de caida es valido
+        if(UnityEngine.Random.value <= probabilidadIgnicionBrasa && EsPosicionValidaParaPropagacion(destino))
+        {
+            TipoCombustible combustibleDestino = DetectarCombustibleEnPosicion(destino);
+            IntentarIniciarFuego(destino, 0.4f, -1f, nodo.tipoFuego, combustibleDestino);
+
+        }
+
+
+    }
+
+    private void EvaluarExplosionAzufre(NodoFuego nodo)
+    {
+        if (nodo.yaExploto) return;
+        if (nodo.tipoCombustible != TipoCombustible.Azufre) return;
+        if (nodo.estado != EstadoFuego.Intenso || nodo.tiempoVivo < 1.5f) return;
+
+        nodo.yaExploto = true;
+        explosionesAzufreTotal++;
+
+        if (prefabExplosion != null)
+        {
+            GameObject fx = Instantiate(prefabExplosion, nodo.posicion, Quaternion.identity);
+            Destroy(fx, 2.5f);
+
+        }
+
+        //dano a entidades y/o estructuras ceercanas
+        if (capaEntidades.value != 0)
+        {
+            Collider2D[] entidades = Physics2D.OverlapCircleAll(nodo.posicion, radioExplosionAzufre, capaEntidades);
+            
+
+            foreach (Collider2D col in entidades)
+            {
+                if (col == null) continue;
+                OnEntidadQuemada?.Invoke(col, danoExplosionAzufre, nodo.tipoFuego);
+            }
+        }
+
+        //exparcir focos secund alrededor de la explosion
+        for (int i = 0; i < fuegosSecundariosExplosion; i++)
+        {
+            Vector2 offset = UnityEngine.Random.insideUnitCircle.normalized * UnityEngine.Random.Range(1.5f, radioExplosionAzufre);
+            Vector2 puntoSecundario = nodo.posicion + offset;
+            if (EsPosicionValidaParaPropagacion(puntoSecundario))
+            {
+                IntentarIniciarFuego(puntoSecundario, 0.7f, -1f, nodo.tipoFuego, TipoCombustible.Pasto);
+            }
+        }
+
+        OnExplosionFuego?.Invoke(nodo.posicion, radioExplosionAzufre, danoExplosionAzufre);
     }
 
     private void OnDrawGizmosSelected()
