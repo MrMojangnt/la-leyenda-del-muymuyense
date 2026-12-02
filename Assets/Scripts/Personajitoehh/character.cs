@@ -56,8 +56,7 @@ public class Characters : MonoBehaviour
     public void RecibirDano(
         Characters jugador, 
         damageType tipoDanio, 
-        int daño = 0, Characters enemigo = null,
-        Characters NPC = null) //parametros opcionales
+        int daño = 0, Characters enemigo = null) //parametros opcionales
     {
         
         float dano_float = 0;

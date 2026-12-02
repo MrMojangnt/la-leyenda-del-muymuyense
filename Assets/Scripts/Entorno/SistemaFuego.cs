@@ -10,6 +10,20 @@ public enum EstadoFuego
     Extinguiendose
 }
 
+public enum TipoFuego
+{
+    Normal,
+    Infernal
+}
+
+public enum TipoCombustible
+{
+    Pasto,
+    Madera,
+    Aceite,
+    Azufre
+}
+
 [Serializable]
 public class NodoFuego
 {
@@ -24,8 +38,22 @@ public class NodoFuego
     public EstadoFuego estado;
     public GameObject objetoVisual;
 
-    public NodoFuego(int id, Vector2 posicion, float combustibleInicial, float intensidadInicial)
+    public TipoFuego tipoFuego;
+    public TipoCombustible tipoCombustible;
+    public float resistenciaLluvia;
+    public float mutltiplicadorConsumo;
+    public float temportizadorCorrupcion;
+
+    public NodoFuego(
+        int id,
+        Vector2 posicion,
+        float combustibleInicial,
+        float intensidadInicial,
+        TipoFuego tipoFuego = TipoFuego.Normal,
+        TipoCombustible tipoCombustible = TipoCombustible.Pasto)
+    
     {
+        
         this.id = id;
         this.posicion = posicion;
         this.combustibleMaximo = Mathf.Max(1f, combustibleInicial);
@@ -36,6 +64,12 @@ public class NodoFuego
         this.temporizadorDano = 0f;
         this.estado = EstadoFuego.Iniciando;
         this.objetoVisual = null;
+
+        this.tipoFuego = tipoFuego;
+        this.tipoCombustible = tipoCombustible;
+        this.resistenciaLluvia = 0f;
+        this.mutltiplicadorConsumo = 1f;
+        this.temportizadorCorrupcion = 0f;
     }
 
 }
@@ -52,6 +86,8 @@ public class SistemaFuego : MonoBehaviour
     public GameObject prefabLlama;
     public GameObject prefabSueloQuemado;
 
+    public GameObject prefabLlamaInfernal;
+
     //limites y rejila espacial
     [Min(5)] public int maxNodosActivos = 80;
     [Min(0.5f)] public float tamanoCelda = 1.5f;
@@ -64,16 +100,37 @@ public class SistemaFuego : MonoBehaviour
     [Min(0.1f)] public float velocidadCrecimiento = 0.45f;
     [Min(0.1f)] public float multiplicadorConsumoLluvia = 3.5f; 
 
+    //humedad del terreno para cuando sea tormenta seca o humeda
+    [Range(0f, 1f)] public float humedadTerreno = 0.1f;
+    [Min(0.01f)] public float tasaHumectacionLluvia = 0.25f;
+    [Min(0.005f)] public float tasaSecadoViento = 0.015f;
+    [Range(0.5f, 1f)] public float umbralHumedadBloqueo = 0.85f;
+    [Min(0.005f)] public float tasaSecadoSol = 0.04f;
+
+     //fuego infernal, este es eterno  
+    [Min(1f)] public float radioCorrupcionInfernal = 3.5f;
+    [Min(0.5f)] public float intervaloCorrupcion = 2.5f;
+    [Range(0f,1f)] public float probabilidadCorrupcion = 0.35f;
+     
+     
+
     //estado actual para lectura unicamente
     public int nodosActivosCount = 0;
     public int totalFuegosIniciados = 0;
     public int totalFuegosExtinguidos = 0;
     public float intensidadGlobalPromedio = 0f;
 
+    public int fuegosInfernalesActivos = 0;
+    public int fuegosCorrompidosTotal = 0;
+    public bool esTormentaSeca = false;
+
     //eventos para conectar como el audio, vfx, estructs y ui
     public event Action<NodoFuego> OnFuegoIniciado;
     public event Action<NodoFuego> OnFuegoExtinguido;
     public event Action<int> OnCambioCantidadFuegos;
+
+    public event Action<NodoFuego> OnfuegoCorrompido;
+    public event Action<float> OnCambioHumedadTerreno;
 
     protected List<NodoFuego> nodosActivos = new List<NodoFuego>();
     protected HashSet<Vector2Int> celdasOcupadas = new HashSet<Vector2Int>();
@@ -113,24 +170,34 @@ public class SistemaFuego : MonoBehaviour
     // Update is called once per frame
     private void Update()
     {
+        if (DirectorClima.Instancia != null && DirectorClima.Instancia.climaPausado) return;
+
+        ActualizarHumedadTerreno(Time.deltaTime);
+
         if (nodosActivos.Count == 0)
         {
             intensidadGlobalPromedio = 0f;
+            fuegosInfernalesActivos = 0;
             return;
         }
 
-        if (DirectorClima.Instancia != null && DirectorClima.Instancia.climaPausado) return;
-
         ActualizarNodosDeFuego(Time.deltaTime);
     }
-    private void ManejarImpactoRayo(Vector2 Posicion, float radio, bool generoFuego)
+    private void ManejarImpactoRayo(Vector2 posicion, float radio, bool generoFuego)
     {
         if (!generoFuego) return;
-        IntentarIniciarFuego(Posicion, 0.75f);
+        
+        float intensidadRayo = esTormentaSeca ? 0.95f : 0.65f;
+        IntentarIniciarFuego(posicion, intensidadRayo, -1f, TipoFuego.Normal, TipoCombustible.Pasto);
 
     }
 
-    public bool IntentarIniciarFuego(Vector2 posicion, float intensidadInicial = 0.5f, float combustiblePersonalizado = -1f)
+    public bool IntentarIniciarFuego(
+        Vector2 posicion,
+        float intensidadInicial = 0.5f,
+        float combustiblePersonalizado = -1f,
+        TipoFuego tipoFuego = TipoFuego.Normal,
+        TipoCombustible tipoCombustible = TipoCombustible.Pasto)
     {
         if (nodosActivos.Count >= maxNodosActivos) return false;
 
@@ -139,17 +206,37 @@ public class SistemaFuego : MonoBehaviour
 
         if (ExisteFuegoMuyCerca(posicion)) return false;
 
-        // si la lluvia es muyy fuerte costara q se encienda o mantenga encendido
-        float lluvia = DirectorClima.Instancia != null ? DirectorClima.Instancia.intensidadLluviaActual : 0f;
-        if (lluvia > 0.85f && UnityEngine.Random.value < 0.7f) return false;
-
-        float combustible = combustiblePersonalizado > 0f ? combustiblePersonalizado : UnityEngine.Random.Range(combustibleBaseMin, combustibleBaseMax);
-
-        NodoFuego nuevoNodo = new NodoFuego(siguienteIdNodo++, posicion, combustible, intensidadInicial);
-
-        if (prefabLlama != null)
+        //El fuego infernal ignoral lluvia y humedad del terreno
+        if (tipoFuego == TipoFuego.Normal)
         {
-            nuevoNodo.objetoVisual = Instantiate(prefabLlama, posicion, Quaternion.identity, transform);
+            float lluvia = DirectorClima.Instancia != null ? DirectorClima.Instancia.intensidadLluviaActual : 0f;
+            float resistencia = ObtenerResistenciaLluviaCombustible(tipoCombustible);
+            float bloqueoEfectivo = Mathf.Max(lluvia, humedadTerreno) * (1f - resistencia);
+
+            if (bloqueoEfectivo > umbralHumedadBloqueo && UnityEngine.Random.value < 0.75f)
+                return false;
+        }
+
+        float combustibleBase = combustiblePersonalizado > 0f ? combustiblePersonalizado : UnityEngine.Random.Range(combustibleBaseMin, combustibleBaseMax);
+
+        float combustibleFinal = combustibleBase * ObtenerMultiplicadorDuracionCombustible(tipoCombustible);
+
+        NodoFuego nuevoNodo = new NodoFuego(
+            siguienteIdNodo++,
+            posicion, 
+            combustibleFinal,
+            tipoFuego == TipoFuego.Infernal ? Mathf.Max(0.8f, intensidadInicial) : intensidadInicial,
+            tipoFuego,
+            tipoCombustible);
+        
+        nuevoNodo.resistenciaLluvia = ObtenerResistenciaLluviaCombustible(tipoCombustible);
+        nuevoNodo.mutltiplicadorConsumo = ObtenerMultiplicadorConsumoCombustible(tipoCombustible);
+
+        GameObject prefabUsar = (tipoFuego == TipoFuego.Infernal && prefabLlamaInfernal != null) ? prefabLlamaInfernal : prefabLlama;
+
+        if (prefabUsar != null)
+        {
+            nuevoNodo.objetoVisual = Instantiate(prefabUsar, posicion, Quaternion.identity, transform);
             ActualizarEscalaVisual(nuevoNodo);
         }
 
@@ -157,59 +244,77 @@ public class SistemaFuego : MonoBehaviour
         celdasOcupadas.Add(celda);
         nodosActivosCount = nodosActivos.Count;
         totalFuegosIniciados++;
+        if (tipoFuego == TipoFuego.Infernal) fuegosInfernalesActivos++;
 
         OnFuegoIniciado?.Invoke(nuevoNodo);
         OnCambioCantidadFuegos?.Invoke(nodosActivosCount);
 
         return true;
+        
     }
+    
 
     protected virtual void ActualizarNodosDeFuego(float dt)
     {
         float lluviaActual = DirectorClima.Instancia != null ? DirectorClima.Instancia.intensidadLluviaActual : 0f;
-        float sumaIntensidad = 0f;
-
-        //el viento despierta el fuego y la lluvia lo apaga rapido
         float vientoActual = DirectorClima.Instancia != null ? DirectorClima.Instancia.fuerzaVientoactual : 0f;
-        float consumoEfectivo = tasaConsumoBase + (lluviaActual * multiplicadorConsumoLluvia) + (vientoActual * 0.03f);
+
+        float sumaIntensidad = 0f;
+        int infernalesContados = 0;
 
         for (int i = nodosActivos.Count - 1; i >= 0; i--)
         {
-
             NodoFuego nodo = nodosActivos[i];
             nodo.tiempoVivo += dt;
-            nodo.combustibleActual -= consumoEfectivo * dt;
 
-            ActualizarIntensidadYEstado(nodo, lluviaActual, vientoActual, dt);
+            if (nodo.tipoFuego == TipoFuego.Infernal)
+            {
+                // el fuego infernal nunca se puede apagar por nada
+                infernalesContados++;
+                nodo.intensidad = Mathf.MoveTowards(nodo.intensidad, 1f, velocidadCrecimiento * dt);
+                nodo.estado = EstadoFuego.Intenso;
+                EvaluarCorrupcionInfernal(nodo, dt);
+            }
+            else
+            {
+                float efectoLluvia = lluviaActual * multiplicadorConsumoLluvia * (1f - nodo.resistenciaLluvia);
+                float efectoHumedad = humedadTerreno * 0.6f * (1f - nodo.resistenciaLluvia);
+                float consumoEfectivo = (tasaConsumoBase * nodo.mutltiplicadorConsumo) + efectoLluvia + efectoHumedad + (vientoActual * 0.03f);
+
+                nodo.combustibleActual -= consumoEfectivo * dt;
+                ActualizarIntensidadYEstado(nodo, lluviaActual, vientoActual, dt); 
+            }
+
             ActualizarEscalaVisual(nodo);
-
             sumaIntensidad += nodo.intensidad;
 
-            if (nodo.combustibleActual <= 0f || nodo.intensidad <= 0.02f)
+            if (nodo.tipoFuego == TipoFuego.Normal && (nodo.combustibleActual <= 0f || nodo.intensidad <= 0.02f))
             {
                 ExtinguirNodoPorIndice(i);
             }
         }
+
         nodosActivosCount = nodosActivos.Count;
+        fuegosInfernalesActivos = infernalesContados;
         intensidadGlobalPromedio = nodosActivosCount > 0 ? sumaIntensidad / nodosActivosCount : 0f;
     }
 
     private void ActualizarIntensidadYEstado(NodoFuego nodo, float lluvia, float viento, float dt)
     {
         float proporcionCompustible = Mathf.Clamp01(nodo.combustibleActual / nodo.combustibleMaximo);
+        float lluviaEfectiva = lluvia  * (1f - nodo.resistenciaLluvia);
 
-        //si le queda poco combustible o llueve fuerte, la intensidad cae
-        if (proporcionCompustible < 0.25f || lluvia > 0.6)
+        if (proporcionCompustible < 0.25f || lluviaEfectiva > 0.6f)
         {
-            float reduccion = (0.35f + lluvia * 0.8f) * dt;
+            float reduccion = (0.35f + lluviaEfectiva * 0.8f) * dt;
             nodo.intensidad = Mathf.Max(0f, nodo.intensidad - reduccion);
             nodo.estado = EstadoFuego.Extinguiendose;
-            
         }
+
         else
         {
-            //el viento hace que el fuego alcance intensidad maxima mas rapido
-            float objetivoIntensidad = Mathf.Clamp01(0.75f + (viento * 0.02f));
+            float bonusSequedad = (1f - humedadTerreno) * 0.15f;
+            float objetivoIntensidad = Mathf.Clamp01(0.70f + bonusSequedad + (viento +  0.02f));
             nodo.intensidad = Mathf.MoveTowards(nodo.intensidad, objetivoIntensidad, velocidadCrecimiento * dt);
 
             if (nodo.intensidad < 0.4f) nodo.estado = EstadoFuego.Iniciando;
@@ -291,6 +396,110 @@ public class SistemaFuego : MonoBehaviour
             else Gizmos.color = Color.gray;
 
             Gizmos.DrawWireSphere(nodo.posicion, tamanoCelda * 0.5f * Mathf.Max(0.3f, nodo.intensidad));
+        }
+    }
+
+    private void ActualizarHumedadTerreno(float dt)
+    {
+        float lluvia = DirectorClima.Instancia != null ? DirectorClima.Instancia.intensidadLluviaActual : 0f;
+        float viento = DirectorClima.Instancia != null ? DirectorClima.Instancia.fuerzaVientoactual :  0f;
+        float humedadAnterior = humedadTerreno;
+
+        if (lluvia > 0.05f)
+        {
+            humedadTerreno = Mathf.Clamp01(humedadTerreno + (lluvia * tasaHumectacionLluvia * dt));
+        }
+        else
+        {
+            float tasaSecado = tasaSecadoSol + (viento * tasaSecadoViento);
+            humedadTerreno = Mathf.Clamp01(humedadTerreno - (tasaSecado * dt));
+        }
+
+        //detectar tormenta seca, hay rayos activos pero casi nada lluvia ni humedad
+        bool tormentaActiva = sistemaTormenta != null && sistemaTormenta.tormentaActiva;
+        esTormentaSeca = tormentaActiva && lluvia < 0.15f && humedadTerreno < 0.3;
+
+        if (Mathf.Abs(humedadTerreno - humedadAnterior) > 0.001f)
+        {
+            OnCambioHumedadTerreno?.Invoke(humedadTerreno);
+        }
+    }
+
+    private void EvaluarCorrupcionInfernal(NodoFuego nodoInfernal, float dt)
+    {
+        nodoInfernal.temportizadorCorrupcion += dt;
+        if (nodoInfernal.temportizadorCorrupcion < intervaloCorrupcion) return;
+
+        nodoInfernal.temportizadorCorrupcion = 0f;
+
+        foreach (NodoFuego otro in nodosActivos)
+        {
+            if (otro == nodoInfernal || otro.tipoFuego == TipoFuego.Infernal) continue;
+
+            if (Vector2.Distance(nodoInfernal.posicion, otro.posicion) <= radioCorrupcionInfernal)
+            {
+                if (UnityEngine.Random.value <= probabilidadCorrupcion)
+                {
+                    CorromperNodoAFuegoInfernal(otro);
+                    break; // corrompe maximo uno por ciclo
+                }
+            }
+        }
+    }
+
+    public void CorromperNodoAFuegoInfernal(NodoFuego nodo)
+    {
+        if (nodo == null || nodo.tipoFuego == TipoFuego.Infernal) return;
+
+        nodo.tipoFuego = TipoFuego.Infernal;
+        nodo.intensidad = 1f;
+        nodo.estado = EstadoFuego.Intenso;
+        fuegosCorrompidosTotal++;
+
+        if (prefabLlamaInfernal != null)
+        {
+            if (nodo.objetoVisual != null) Destroy(nodo.objetoVisual);
+            nodo.objetoVisual = Instantiate(prefabLlamaInfernal, nodo.posicion, Quaternion.identity, transform);
+            ActualizarEscalaVisual(nodo);
+        }
+        OnfuegoCorrompido?.Invoke(nodo);
+    }
+
+    public bool IniciarFuegoInfernal(Vector2 posicion)
+    {
+        return IntentarIniciarFuego(posicion, 1f, 999f, TipoFuego.Infernal, TipoCombustible.Azufre);
+    }
+
+    protected float ObtenerMultiplicadorDuracionCombustible(TipoCombustible tipo)
+    {
+        switch (tipo)
+        {
+            case TipoCombustible.Pasto: return 0.7f;
+            case TipoCombustible.Madera: return 1.5f;
+            case TipoCombustible.Azufre: return 2.2f;
+            default: return 1f;
+        }
+    }
+
+    protected float ObtenerMultiplicadorConsumoCombustible(TipoCombustible tipo)
+    {
+        switch (tipo)
+        {
+            case TipoCombustible.Pasto: return 1.4f;
+            case TipoCombustible.Madera: return 0.75f;
+            case TipoCombustible.Azufre: return 0.70f;
+            default: return 1f;
+        }
+    }
+
+    protected float ObtenerResistenciaLluviaCombustible(TipoCombustible tipo)
+    {
+        switch (tipo)
+        {
+            case TipoCombustible.Pasto: return 0.05f;
+            case TipoCombustible.Madera: return 0.25f;
+            case TipoCombustible.Azufre: return 0.70f;
+            default: return 0f;
         }
     }
     

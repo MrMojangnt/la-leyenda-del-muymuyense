@@ -3,19 +3,22 @@ using UnityEngine.Rendering.Universal;
 
 public class LightingSystem2D : MonoBehaviour
 {
+    private const string NOMBRE_LUZ = "Luz del jugador";
+
     [Header("Referencia del jugador")]
     [SerializeField] private string nombreJugador = "Personaje";
 
     [Header("Luz del jugador")]
     [SerializeField] private float radioJugador = 4f;
+    [SerializeField, Range(0f, 1f)] private float radioInternoRelativo = 0.25f;
+    [SerializeField, Range(0f, 1f)] private float suavidadBorde = 0.6f;
     [SerializeField] private float intensidadJugador = 1.2f;
-
-    [SerializeField] private Color colorLuzJugador = 
-        new Color(1f, 0.85f, 0.58f);
+    [SerializeField] private Color colorLuzJugador =
+      new Color (1f, 0.85f, 0.58f);
 
     [Header("Comportamiento dia y noche")]
     [SerializeField, Range(0f, 1f)]
-    private float intensidadDuranteDia = 0f;
+    private float intensidadDuranteDia = 0.15f;
 
     [SerializeField, Range(0f, 1f)]
     private float intensidadDuranteNoche = 1f;
@@ -25,48 +28,45 @@ public class LightingSystem2D : MonoBehaviour
     [Header("Configuracion")]
     [SerializeField] private bool buscarJugadorAutomaticamente = true;
     [SerializeField] private bool crearLuzAutomaticamente = true;
+    [SerializeField] private bool luzActiva = true;
 
     private Light2D luzJugador;
     private Transform jugador;
     private DayNightController cicloDiaNoche;
-
     private float intensidadObjetivo;
-    private bool luzActiva = true;
 
     private void Awake()
     {
         cicloDiaNoche = FindAnyObjectByType<DayNightController>();
-    } 
+    }
     private void Start()
     {
         if (buscarJugadorAutomaticamente)
-        {
-            BuscarJugador();
-        }
+        BuscarJugador();
+
         if (crearLuzAutomaticamente && jugador != null)
-        {
-            CrearLuzJugador();
-        }
+        CrearLuzJugador();
+
         ActualizarIntensidadObjetivo();
+
+        if(luzJugador != null)
+        luzJugador.intensity = intensidadObjetivo;
     }
 
-    private void Udpate()
+    private void Update()
     {
         ActualizarReferenciaCiclo();
         ActualizarIntensidadObjetivo();
         ActualizarTransicion();
-        ActualizarLuzJugador();
     }
-
     private void BuscarJugador()
     {
         GameObject objetoJugador = GameObject.Find(nombreJugador);
 
-        if(objetoJugador == null)
+        if (objetoJugador == null)
         {
             Debug.LogWarning(
-                "LightingSystem2D: No se encontró el jugador:" +
-                nombreJugador
+                "LightingSystem2D: No se encontró el Jugador: " + nombreJugador
             );
             return;
         }
@@ -74,45 +74,45 @@ public class LightingSystem2D : MonoBehaviour
     }
     private void CrearLuzJugador()
     {
-        if(jugador == null)
+        if (jugador == null)
         return;
 
-        Transform luzExistente = jugador.Find("luz del jugador");
+        Transform luzExistente = jugador.Find(NOMBRE_LUZ);
 
         if (luzExistente != null)
-        {
-            luzJugador = luzExistente.GetComponent<Light2D>();
-        }
+        luzJugador = luzExistente.GetComponent<Light2D>();
 
         if (luzJugador == null)
         {
-            GameObject objetoLuz = new GameObject("Luz del jugador");
-
+            GameObject objetoLuz = new GameObject(NOMBRE_LUZ);
             objetoLuz.transform.SetParent(jugador);
             objetoLuz.transform.localPosition = Vector3.zero;
-
             luzJugador = objetoLuz.AddComponent<Light2D>();
         }
-
         luzJugador.lightType = Light2D.LightType.Point;
-        luzJugador.pointLightOuterRadius = radioJugador;
-        luzJugador.intensity = 0f;
         luzJugador.color = colorLuzJugador;
+        luzJugador.intensity = 0f;
+        AplicarForma();
     }
+    private void AplicarForma()
+    {
+        if (luzJugador == null)
+        return;
 
+        luzJugador.pointLightOuterRadius = radioJugador;
+        luzJugador.pointLightInnerRadius = radioJugador * radioInternoRelativo;
+        luzJugador.falloffIntensity = suavidadBorde;
+    }
     private void ActualizarReferenciaCiclo()
     {
         if (cicloDiaNoche == null)
-        {
-            cicloDiaNoche =
-               FindAnyObjectByType<DayNightController>();
-        }
+            cicloDiaNoche = FindAnyObjectByType<DayNightController>();
     }
     private void ActualizarIntensidadObjetivo()
     {
         if (!luzActiva)
         {
-            intensidadObjetivo = intensidadJugador;
+            intensidadObjetivo = 0f;
             return;
         }
         float nivelDia = ObtenerNivelDia();
@@ -123,21 +123,19 @@ public class LightingSystem2D : MonoBehaviour
             intensidadDuranteNoche,
             factorNoche
         );
-        intensidadObjetivo =
-          intensidadJugador * intensidadRelativa;
+        intensidadObjetivo = intensidadJugador * intensidadRelativa;
     }
-
     private float ObtenerNivelDia()
     {
-         if (cicloDiaNoche == null)
-          return 0f;
-
+        if (cicloDiaNoche == null)
+            return 0f;
+        
         return cicloDiaNoche.NivelDia;
     }
     private void ActualizarTransicion()
     {
-        if(luzJugador == null)
-        return;
+        if (luzJugador == null)
+            return;
 
         luzJugador.intensity = Mathf.MoveTowards(
             luzJugador.intensity,
@@ -145,22 +143,10 @@ public class LightingSystem2D : MonoBehaviour
             velocidadTransicion * Time.deltaTime
         );
     }
-    private void ActualizarLuzJugador()
-    {
-        if(jugador == null || luzJugador == null)
-        return;
-
-        luzJugador.transform.position = jugador.position;
-    }
     public void CambiarRadio(float nuevoRadio)
     {
         radioJugador = Mathf.Max(0f, nuevoRadio);
-
-        if (luzJugador != null)
-        {
-            luzJugador.pointLightOuterRadius = radioJugador;
-        }
-        
+        AplicarForma();
     }
     public void CambiarIntensidad(float nuevaIntensidad)
     {
@@ -172,15 +158,14 @@ public class LightingSystem2D : MonoBehaviour
         colorLuzJugador = nuevoColor;
 
         if (luzJugador != null)
-        {
-            luzJugador.color = colorLuzJugador;
-        }
+        luzJugador.color = colorLuzJugador;
     }
-
+    public void ActivarLuz(bool activa)
+    {
+        luzActiva = activa;
+    }
     public Light2D ObtenerLuzJugador()
     {
         return luzJugador;
     }
-    
-
 }

@@ -7,21 +7,21 @@ public class DayNightController : MonoBehaviour
     [SerializeField] private float duracionDia = 300f;
 
     [SerializeField, Range(0f, 1f)]
-    private float horaInicial = 0.30f;
+    private float horaInicial = 0.40f;
 
     [Header("Intensidad de iluminacion")]
-    [SerializeField] private float intensidadDia = 0.9f;
+    [SerializeField] private float intensidadDia = 1f;
     [SerializeField] private float intensidadNoche = 0.12f;
 
     [Header("Colores")]
     [SerializeField] private Color colorDia =
-        new Color(1f, 0.96f, 0.85f);
+        new Color(1f, 0.93f, 0.72f);
     [SerializeField] private Color colorAtardecer = 
-        new Color(1f, 0.96f, 0.85f);
+        new Color(1f, 0.55f, 0.28f);
     [SerializeField] private Color colorNoche =
-          new Color(0.12f, 0.16f, 0.42f);
+          new Color(0.18f, 0.24f, 0.55f);
     [SerializeField] private Color colorAmanecer =
-           new Color (1f, 0.65f, 0.42f);
+           new Color (1f, 0.70f, 0.50f);
 
     [Header("Control")]
     [SerializeField] private bool cicloActivo = true;
@@ -39,8 +39,9 @@ public class DayNightController : MonoBehaviour
     private void Awake()
     {
         horaActual = horaInicial;
-        CrearLuzGlobal();
+        ObtenerLuzGlobal();
         CalcularNivelDia();
+        ActualizarCiclo();
     } 
     private void Update()
     {
@@ -55,97 +56,75 @@ public class DayNightController : MonoBehaviour
         CalcularNivelDia();
         ActualizarCiclo();
     }
-    private void CrearLuzGlobal()
+    private void ObtenerLuzGlobal()
     {
-        GameObject objetoLuz = 
-           new GameObject("Luz Global - Dia y Noche");
-        
+        Light2D[] luces = FindObjectsByType<Light2D>(
+            FindObjectsInactive.Exclude
+        );
+
+        foreach (Light2D luz in luces)
+        {
+            if (luz.lightType == Light2D.LightType.Global)
+            {
+                luzGlobal = luz;
+                return;
+            }
+        }
+        GameObject objetoLuz =
+        new GameObject("Luz Global - Dia y Noche");
         objetoLuz.transform.SetParent(transform);
 
         luzGlobal = objetoLuz.AddComponent<Light2D>();
-
         luzGlobal.lightType = Light2D.LightType.Global;
-
-        luzGlobal.intensity = intensidadDia;
-        luzGlobal.color = colorDia;
     }
-    private void ActualizarCiclo()
+    private void CalcularNivelDia()
     {
-        if(luzGlobal == null)
-        return;
-
         float ciclo = Mathf.Sin(
             (horaActual - 0.25f) * Mathf.PI * 2f
         );
+        float valor = Mathf.Clamp01((ciclo * 1f) / 2f);
 
-        float nivelDia = Mathf.Clamp01(
-            (ciclo + 1f) / 2f
-        );
-        nivelDia = Mathf.SmoothStep(0f, 1f, nivelDia);
+        nivelDia = Mathf.SmoothStep(0f, 1f, valor);
+    }
+    private void ActualizarCiclo()
+    {
+        if (luzGlobal == null)
+        return;
 
         luzGlobal.intensity = Mathf.Lerp(
             intensidadNoche,
             intensidadDia,
             nivelDia
         );
-        Color colorActual;
-
-        if (horaActual >= 0.20f && horaActual < 0.32f)
-        {
-            float t = Mathf.InverseLerp(
-                0.20f, 0.32f, horaActual
-            );
-            colorActual = Color.Lerp(
-                colorAmanecer, colorDia, t
-            ); 
-        }
-        else if (horaActual >= 0.68f && horaActual < 0.80f)
-        {
-            float t = Mathf.InverseLerp(
-                0.68f, 0.80f, horaActual
-            );
-
-            colorActual = Color.Lerp(
-                colorDia, colorAtardecer, t 
-            );
-        }
-        else if (horaActual >= 0.80f && horaActual < 0.90f)
-        {
-            float t = Mathf.InverseLerp(
-                0.80f, 0.90f, horaActual
-            );
-            colorActual = Color.Lerp(
-                colorAtardecer, colorNoche, t
-            );
-        }
-        else if (horaActual >= 0.10f && horaActual < 0.20f)
-        {
-            float t = Mathf.InverseLerp(
-                0.10f, 0.20f, horaActual
-            );
-
-            colorActual = Color.Lerp(
-                colorNoche, colorAmanecer, t
-            );
-        }
-        else
-        {
-            colorActual = nivelDia > 0.5f
-            ? colorDia
-            : colorNoche;
-        }
-        luzGlobal.color = colorActual;
+        luzGlobal.color = ObtenerColor();
     }
-
-    private void CalcularNivelDia()
+    private Color ObtenerColor()
     {
-        float ciclo = Mathf.Sin(
-            (horaActual - 0.25f) * Mathf.PI * 2f
-        );
-        float valor = Mathf.Clamp01((ciclo + 1f) / 2f);
+        float h = horaActual;
 
-        nivelDia = Mathf.SmoothStep(0f, 1f, valor);
+        //Noche => amanecer
 
+        if (h >= 0.10f && h < 0.20f)
+        return Color.Lerp(colorNoche, colorAmanecer,
+        Mathf.InverseLerp(0.10f, 0.20f, h));
+
+        // Amanecer -> dia
+        if (h >= 0.20f && h < 0.32f)
+        return Color.Lerp(colorAmanecer, colorDia,
+        Mathf.InverseLerp(0.20f, 0.32f, h));
+
+        // Dia -> atardecer
+        if (h >= 0.68f && h < 0.90f)
+        return Color.Lerp(colorAtardecer, colorNoche,
+        Mathf.InverseLerp(0.80f, 0.90f, h));
+
+        // Atardecer -> noche
+        if (h >= 0.80f && h < 0.90f)
+        return Color.Lerp(colorAtardecer, colorNoche,
+        Mathf.InverseLerp(0.80f, 0.90f, h));
+
+        //Pleno dia o plena noche
+        return nivelDia > 0.5f ? colorDia : colorNoche;
     }
     public void EstablecerHora(float hora)
     {
@@ -157,5 +136,4 @@ public class DayNightController : MonoBehaviour
     {
         cicloActivo = activo;
     }
-
 }
