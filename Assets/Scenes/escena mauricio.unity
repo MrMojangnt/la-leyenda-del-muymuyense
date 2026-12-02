@@ -150,6 +150,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LightingSystem2D
   nombreJugador: Personaje
   radioJugador: 4
+  radioInternoRelativo: 0.25
+  suavidadBorde: 0.6
   intensidadJugador: 1.2
   colorLuzJugador: {r: 1, g: 0.85, b: 0.58, a: 1}
   intensidadDuranteDia: 0
@@ -157,6 +159,7 @@ MonoBehaviour:
   velocidadTransicion: 2
   buscarJugadorAutomaticamente: 1
   crearLuzAutomaticamente: 1
+  luzActiva: 1
 --- !u!4 &244974739
 Transform:
   m_ObjectHideFlags: 0
@@ -276,7 +279,7 @@ MonoBehaviour:
     rid: 2487195385293963270
   m_FalloffIntensity: 0.5
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_Intensity: 0.3
+  m_Intensity: 1
   m_LightVolumeIntensity: 1
   m_LightVolumeEnabled: 0
   m_ApplyToSortingLayers: 00000000i
@@ -3923,6 +3926,59 @@ Tilemap:
     e31: 0
     e32: 0
     e33: 1
+--- !u!1 &878585365
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 878585366}
+  - component: {fileID: 878585367}
+  m_Layer: 0
+  m_Name: DayNightController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &878585366
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 878585365}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -1.27445, y: -2.51434, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &878585367
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 878585365}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a9a0ac23527e9a44a3cd6cdfc9a50e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DayNightController
+  duracionDia: 300
+  horaInicial: 0.4
+  intensidadDia: 1
+  intensidadNoche: 0.12
+  colorDia: {r: 1, g: 0.93, b: 0.72, a: 1}
+  colorAtardecer: {r: 1, g: 0.55, b: 0.28, a: 1}
+  colorNoche: {r: 0.18, g: 0.24, b: 0.55, a: 1}
+  colorAmanecer: {r: 1, g: 0.7, b: 0.5, a: 1}
+  cicloActivo: 1
 --- !u!1 &884083051
 GameObject:
   m_ObjectHideFlags: 0
@@ -728978,6 +729034,55 @@ Tilemap:
     e31: 0
     e32: 0
     e33: 1
+--- !u!1 &1627221310
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1627221312}
+  - component: {fileID: 1627221311}
+  m_Layer: 0
+  m_Name: Global Volume
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1627221311
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1627221310}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.Volume
+  m_IsGlobal: 1
+  priority: 0
+  blendDistance: 0
+  weight: 1
+  sharedProfile: {fileID: 11400000, guid: b190fc26733056e4ca07694323428887, type: 2}
+--- !u!4 &1627221312
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1627221310}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -1.2744544, y: -2.5143387, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1643850138
 GameObject:
   m_ObjectHideFlags: 0
@@ -761120,7 +761225,7 @@ MonoBehaviour:
     m_Bits: 1
   m_VolumeTrigger: {fileID: 0}
   m_VolumeFrameworkUpdateModeOption: 2
-  m_RenderPostProcessing: 0
+  m_RenderPostProcessing: 1
   m_Antialiasing: 0
   m_AntialiasingQuality: 2
   m_StopNaN: 0
@@ -761223,3 +761328,5 @@ SceneRoots:
   - {fileID: 1643850140}
   - {fileID: 244974739}
   - {fileID: 690832426}
+  - {fileID: 1627221312}
+  - {fileID: 878585366}
