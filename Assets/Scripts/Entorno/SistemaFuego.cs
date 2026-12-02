@@ -111,8 +111,29 @@ public class SistemaFuego : MonoBehaviour
     [Min(1f)] public float radioCorrupcionInfernal = 3.5f;
     [Min(0.5f)] public float intervaloCorrupcion = 2.5f;
     [Range(0f,1f)] public float probabilidadCorrupcion = 0.35f;
-     
-     
+
+    //capas de interaccion fisica
+    public LayerMask capaInflamable;
+    public LayerMask capaCortafuegos; // cpmo agua, puedra o muros
+    public LayerMask capaEntidades;
+    public LayerMask capaEstructuras;
+
+    //propag direccional 
+    [Min(0.5f)] public float intervaloPropagacionBase = 2.2f;
+    [Min(0.5f)] public float  distanciaPropagacion = 1.8f;
+    [Range(0f, 1f)] public float probabilidadPropagacionBase = 0.45f;
+    [Range(0f, 1f)] public float influenciaVientoPropagacion = 0.65f;
+    [Range(0.1f, 1f)] public float umbralIntensidadPropagacion = 0.45f;
+
+
+    //danio termico continuo
+     public float intervaloDano = 0.5f;
+     public float radioDanosBase = 1.3f;
+     public float danoentidadesBase= 8f;
+     public float danoEstructurasBase = 5f;
+     public float multiplicadorDanoinfernal = 2.0f;
+
+
 
     //estado actual para lectura unicamente
     public int nodosActivosCount = 0;
@@ -124,6 +145,10 @@ public class SistemaFuego : MonoBehaviour
     public int fuegosCorrompidosTotal = 0;
     public bool esTormentaSeca = false;
 
+    public int propagacionesExitosas = 0;
+    public int entidadesQuemadasTotal = 0;
+    public int estructurasDanadasTotal = 0;
+
     //eventos para conectar como el audio, vfx, estructs y ui
     public event Action<NodoFuego> OnFuegoIniciado;
     public event Action<NodoFuego> OnFuegoExtinguido;
@@ -131,6 +156,10 @@ public class SistemaFuego : MonoBehaviour
 
     public event Action<NodoFuego> OnfuegoCorrompido;
     public event Action<float> OnCambioHumedadTerreno;
+
+    public event Action<NodoFuego, Vector2> OnFuegoPropagado;
+    public event Action<Collider2D, float, TipoFuego> OnEntidadQuemada;
+    public event Action<Collider2D, float, TipoFuego> OnEstructuraDanadaPorFuego;
 
     protected List<NodoFuego> nodosActivos = new List<NodoFuego>();
     protected HashSet<Vector2Int> celdasOcupadas = new HashSet<Vector2Int>();
@@ -286,6 +315,9 @@ public class SistemaFuego : MonoBehaviour
             }
 
             ActualizarEscalaVisual(nodo);
+            EvaluarPropagacionNodo(nodo, vientoActual, dt);
+            AplicarDanoTermicoNodo(nodo, dt);
+
             sumaIntensidad += nodo.intensidad;
 
             if (nodo.tipoFuego == TipoFuego.Normal && (nodo.combustibleActual <= 0f || nodo.intensidad <= 0.02f))
@@ -381,6 +413,111 @@ public class SistemaFuego : MonoBehaviour
 
         }
         return true;
+    }
+
+    private void EvaluarPropagacionNodo(NodoFuego nodo, float vientoActual, float dt)
+    {
+        if (nodosActivos.Count >= maxNodosActivos) return;
+        if (nodo.intensidad <  umbralIntensidadPropagacion) return;
+        if (nodo.estado == EstadoFuego.Extinguiendose) return;
+
+        nodo.temporizadorPropagacion += dt;
+        float factorVelocidad = 1f + (vientoActual * 0.05f);
+        float intervaloEfectivo = Mathf.Max(0.4f, intervaloPropagacionBase / factorVelocidad);
+
+        if (nodo.temporizadorPropagacion < intervaloEfectivo) return;
+        nodo.temporizadorPropagacion = 0f;
+
+        //la humedad puede frenar lo q es la propagacion del fuego
+        float probFinal = probabilidadPropagacionBase;
+        if (nodo.tipoFuego == TipoFuego.Normal)
+        {
+            probFinal *= (1f - humedadTerreno * 0.7f);
+            if (esTormentaSeca) probFinal *= 1.35f;
+        }
+        else
+        {
+            probFinal = Mathf.Clamp01(probFinal * 1.4f);
+        }
+
+        if (UnityEngine.Random.value > probFinal) return;
+
+        Vector2 dirViento = DirectorClima.Instancia != null ? DirectorClima.Instancia.direccionViento : Vector2.right;
+        Vector2 dirAleatoria = UnityEngine.Random.insideUnitCircle.normalized;
+
+        //Direccion de propagacion combinando aleatorio y viento
+        Vector2 dirFinal = Vector2.Lerp(dirAleatoria, -dirViento, influenciaVientoPropagacion).normalized;
+        Vector2 posicionDestino = nodo.posicion + (dirFinal * distanciaPropagacion);
+
+
+        if (!EsPosicionValidaParaPropagacion(posicionDestino)) return;
+
+
+        TipoCombustible combustibleDestino = DetectarCombustibleEnPosicion(posicionDestino);
+        if (IntentarIniciarFuego(posicionDestino, 0.45f, -1f, nodo.tipoFuego, combustibleDestino))
+        {
+            propagacionesExitosas++;
+            OnFuegoPropagado?.Invoke(nodo, posicionDestino);
+        }
+    }
+
+    protected bool EsPosicionValidaParaPropagacion(Vector2 posicion)
+    {
+        if (capaCortafuegos.value != 0 && Physics2D.OverlapPoint(posicion, capaCortafuegos) != null)
+            return false;
+
+        if (capaInflamable.value != 0 && Physics2D.OverlapPoint(posicion, capaInflamable) == null)
+            return false;
+
+        return true;
+    }
+
+    protected TipoCombustible DetectarCombustibleEnPosicion(Vector2 posicion)
+    {
+        if (capaEstructuras.value != 0 && Physics2D.OverlapPoint(posicion, capaEstructuras) != null)
+            return TipoCombustible.Madera;
+
+        return TipoCombustible.Pasto;
+    }
+
+
+    private void AplicarDanoTermicoNodo(NodoFuego nodo, float dt)
+    {
+        nodo.temporizadorDano += dt;
+        if (nodo.temporizadorDano < intervaloDano) return;
+        nodo.temporizadorDano = 0f;
+
+        float radioEfectivo = radioDanosBase * Mathf.Lerp(0.6f, 1.3f, nodo.intensidad);
+        float multiTipo = nodo.tipoFuego == TipoFuego.Infernal ? multiplicadorDanoinfernal : 1f;
+
+
+        if (capaEntidades.value != 0)
+        {
+            Collider2D[] entidades = Physics2D.OverlapCircleAll(nodo.posicion, radioEfectivo,capaEntidades);
+            float danoEntidad = danoentidadesBase * nodo.intensidad * multiTipo;
+
+            foreach (Collider2D col in entidades)
+            {
+                if (col == null) continue;
+                entidadesQuemadasTotal++;
+                OnEntidadQuemada?.Invoke(col, danoEntidad, nodo.tipoFuego);
+            }
+        }
+
+
+        if (capaEstructuras.value != 0)
+        {
+            Collider2D[] estructuras = Physics2D.OverlapCircleAll(nodo.posicion, radioEfectivo, capaEstructuras);
+            float danoEstructura = danoEstructurasBase * nodo.intensidad * multiTipo;
+
+            foreach (Collider2D col in estructuras)
+            {
+                if (col == null) continue;
+                estructurasDanadasTotal++;
+                OnEstructuraDanadaPorFuego?.Invoke(col, danoEstructura, nodo.tipoFuego);
+            }
+        }
+
     }
 
     private void OnDrawGizmosSelected()
@@ -503,5 +640,4 @@ public class SistemaFuego : MonoBehaviour
         }
     }
     
-
 }
