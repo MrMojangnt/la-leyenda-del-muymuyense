@@ -99,6 +99,8 @@ public class SistemaFuego : MonoBehaviour
     public GameObject prefabBrasa;
     public GameObject prefabExplosion;
 
+    public GameObject prefabVapor;
+
     //limites y rejila espacial
     [Min(5)] public int maxNodosActivos = 80;
     [Min(0.5f)] public float tamanoCelda = 1.5f;
@@ -163,6 +165,12 @@ public class SistemaFuego : MonoBehaviour
     [Min(5f)] public float danoExplosionAzufre = 25f;
     [Min(1)] public int fuegosSecundariosExplosion = 3;
 
+    //extincion con agua normal para el fuego no infernal
+    [Min(1f)] public float reduccionCombustibleAgua = 10f;
+    [Range(0.1f, 1f)] public float reduccionIntensidadAgua = 0.45f;
+    [Min(0.01f)] public float bonusHumedadPorAgua = 0.06f;
+    [Min(0.5f)] public float tiempoVidaVapor = 2.0f;
+
     //estado actual para lectura unicamente
     public int nodosActivosCount = 0;
     public int totalFuegosIniciados = 0;
@@ -180,6 +188,9 @@ public class SistemaFuego : MonoBehaviour
     public int brasasLanzadasTotal = 0;
     public int explosionesAzufreTotal = 0;
 
+    public int fuegosapagadosConAgua = 0;
+    public int vaporGeneradoTotal = 0;
+
     //eventos para conectar como el audio, vfx, estructs y ui
     public event Action<NodoFuego> OnFuegoIniciado;
     public event Action<NodoFuego> OnFuegoExtinguido;
@@ -195,6 +206,10 @@ public class SistemaFuego : MonoBehaviour
     public event Action<Collider2D, float> OnExposicionCalorHumo;
     public event Action<Vector2, Vector2> OnBrasaVoladoraLanzada;
     public event Action<Vector2, float, float> OnExplosionFuego;
+
+    public event Action<NodoFuego>OnFuegoApagadoConAgua;
+    public event Action<Vector2, float> OnVaporGenerado;
+
 
     protected List<NodoFuego> nodosActivos = new List<NodoFuego>();
     protected HashSet<Vector2Int> celdasOcupadas = new HashSet<Vector2Int>();
@@ -597,6 +612,7 @@ public class SistemaFuego : MonoBehaviour
     {
         if (nodosActivos.Count >= maxNodosActivos) return;
         if (vientoActual < umbralVientoBrasas) return;
+        if (nodo.estado == EstadoFuego.Extinguiendose || nodo.intensidad < 0.5f) return;
         
         nodo.temporizadorBrasas += dt;
         float  factorViento = Mathf.Clamp(vientoActual / umbralVientoBrasas, 1f, 3f);
@@ -677,6 +693,93 @@ public class SistemaFuego : MonoBehaviour
 
         OnExplosionFuego?.Invoke(nodo.posicion, radioExplosionAzufre, danoExplosionAzufre);
     }
+
+    public int AplicarAguaEnArea(Vector2 centro, float radio, float potencia = 1f)
+    {
+        int nodosApagados = 0;
+        float potenciaClamped = Mathf.Clamp(potencia, 0.1f, 3f);
+
+        for (int i = nodosActivos.Count - 1; i >= 0; i--)
+        {
+            NodoFuego nodo = nodosActivos[i];
+
+            //el fuego infernal es completamente inmune al agua
+            if (nodo.tipoFuego == TipoFuego.Infernal) continue;
+
+            float distancia = Vector2.Distance(centro, nodo.posicion);
+            if (distancia > radio) continue;
+
+
+            float factorDistancia = Mathf.Clamp01(distancia / Mathf.Max(0.01f, radio));
+            float efectoFinal = potenciaClamped * Mathf.Lerp(0.4f, 1f, factorDistancia);
+
+            if (EnfriarNodoConAgua(i, efectoFinal))
+            {
+                nodosApagados++;
+            }
+
+        }
+
+        if (nodosApagados > 0)
+        {
+            humedadTerreno = Mathf.Clamp01(humedadTerreno + (bonusHumedadPorAgua * nodosApagados));
+        }
+
+        return nodosApagados;
+    }
+
+    public int AplicarAguaEnLinea(Vector2 origen, Vector2 destino, float anchoChorro = 1.2f, float potencia = 1f)
+    {
+        int nodosApagados = 0;
+        float distanciaTotal = Vector2.Distance(origen, destino);
+        if (distanciaTotal <= 0.1f) return AplicarAguaEnArea(origen, anchoChorro, potencia);
+
+        int pasos = Mathf.Max(2, Mathf.CeilToInt(distanciaTotal / Mathf.Max(0.5f, anchoChorro * 0.75f)));
+       
+
+
+        for (int p = 0; p <= pasos; p++)
+        {
+            float t = (float)p / pasos;
+            Vector2 puntoMuestra = Vector2.Lerp(origen, destino, t);
+            nodosApagados += AplicarAguaEnArea(puntoMuestra, anchoChorro * 0.5f, potencia * 0.7f);
+        }
+
+        return nodosApagados;
+    }
+
+
+    protected bool EnfriarNodoConAgua(int indice, float efectoFinal)
+    {
+        NodoFuego nodo = nodosActivos[indice];
+        nodo.combustibleActual -= reduccionCombustibleAgua * efectoFinal;
+        nodo.intensidad = Mathf.Max(0f, nodo.intensidad - (reduccionIntensidadAgua * efectoFinal));
+
+        GenerarVaporEnPosicion(nodo.posicion, Mathf.Clamp01(efectoFinal));
+
+        if (nodo.combustibleActual <= 0f || nodo.intensidad <= 0.05f)
+        {
+            fuegosapagadosConAgua++;
+            OnFuegoApagadoConAgua?.Invoke(nodo);
+            ExtinguirNodoPorIndice(indice);
+            return true;
+        }
+
+        return false;
+    }
+
+    protected void GenerarVaporEnPosicion(Vector2 posicion, float intensidadVapor)
+    {
+        vaporGeneradoTotal++;
+        OnVaporGenerado?.Invoke(posicion, intensidadVapor);
+
+        if (prefabVapor != null)
+        {
+            GameObject vapor = Instantiate(prefabVapor, posicion, Quaternion.identity);
+            Destroy(vapor, tiempoVidaVapor);
+        }
+    }
+
 
     private void OnDrawGizmosSelected()
     {
