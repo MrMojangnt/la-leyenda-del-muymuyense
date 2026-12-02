@@ -4,10 +4,10 @@ using UnityEngine.Rendering.Universal;
 public class DayNightController : MonoBehaviour
 {
     [Header("Duracion del ciclo")]
-    [SerializeField] private float duracionDia = 300f;
+    [SerializeField] public float duracionDia = 2880f;
 
     [SerializeField, Range(0f, 1f)]
-    private float horaInicial = 0.40f;
+    public float horaInicial = 0.25f;
 
     [Header("Intensidad de iluminacion")]
     [SerializeField] private float intensidadDia = 1f;
@@ -25,7 +25,25 @@ public class DayNightController : MonoBehaviour
 
     [Header("Control")]
     [SerializeField] private bool cicloActivo = true;
-
+    public string HoraTexto
+    {
+        get
+        {
+            float horasTotales = horaActual * 24f;
+            int horas = Mathf.FloorToInt(horasTotales);
+            int minutos = Mathf.FloorToInt((horasTotales - horas) * 60f);
+            return $"{horas:00}:{minutos:00}";   // ej: "09:36"
+        }
+    }
+    public int Horasas
+    {
+        get
+        {
+            float horasTotales = horaActual * 24f;
+            int horas = Mathf.FloorToInt(horasTotales);
+            return horas;   // ej: "09:36"
+        }
+    }
     private Light2D luzGlobal;
     
     private float horaActual;

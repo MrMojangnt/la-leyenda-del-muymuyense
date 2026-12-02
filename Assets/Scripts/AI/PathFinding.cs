@@ -18,7 +18,7 @@ public class PathFinding : MonoBehaviour
     {
         
         
-        if (PosicionEsperada.position == transform.position)
+        if (transform.position == PosicionEsperada.position)
         {
             indice = PathToDoSomething.Length +1;
             return;
