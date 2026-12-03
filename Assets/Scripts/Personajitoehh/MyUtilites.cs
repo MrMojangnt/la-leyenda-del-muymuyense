@@ -16,4 +16,58 @@ public static class MyUtilities
 
         return randomPosition;
     } 
+
+    public static Vector3 RandomRangeInCircle2D(Vector2 center, float radioMax, float radioMin)
+    {
+        float newRadio = 0;
+        if(radioMin > radioMax) return center;
+
+        if(radioMin<=1 && radioMax <=3)
+        {
+            radioMin = 3;
+            radioMax =6;
+        }else if(radioMin <=0 && radioMax > 3) radioMin = 3;
+        else if(radioMax <=2 && radioMin >=2) radioMax = 6;
+
+        newRadio = Mathf.Max(radioMin, radioMax);
+
+
+        Vector3 randomPosition;
+        Vector2 valor;
+
+        bool EstaFueradelRango = false;
+        do
+        {
+            valor = Random.insideUnitCircle * newRadio;
+            randomPosition = new Vector3(center.x + valor.x, center.y + valor.y, 0f);
+            EstaFueradelRango = VerificarCircleRange(center, randomPosition, radioMin);
+        }while(!EstaFueradelRango);
+
+        
+       
+
+        return randomPosition;
+    }
+
+    public static bool VerificarCircleRange(Vector2 posA, Vector3 posB, float radioMin)
+    {
+         
+        if(posB.x == posA.x && posB.y == posA.y)
+        {
+            return false;
+        }
+        
+
+        var Distancia = Vector2.Distance(posA, posB);
+
+        if(Distancia < radioMin)
+        {
+            return false;
+        }
+        else
+        {
+            return true;
+        }
+        
+    }
 }
