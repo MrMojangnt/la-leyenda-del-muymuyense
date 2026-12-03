@@ -2,8 +2,10 @@ using UnityEngine;
 
 public class Enemies : Characters
 {
-    protected int xp_ortoged; //la xp que deja al jugador
+    protected int xp_otorged; //la xp que deja al jugador
+    [SerializeField] private EnemieData Enemigo;
     public GameObject player;
+
     [Header("Rangos")]
 
     public float rangoDeteccion;

@@ -841,7 +841,7 @@ public class SistemaFuego : MonoBehaviour
             objetivoInfernal = Mathf.Clamp01(sumaInfluenciaInfernal) * volumenMaximoInfernal;
         }
 
-        float vientoActual = DirectorClima.Instancia != null ? DirectorClima.Instacia.fuerzaVientoactual : 0f;
+        float vientoActual = DirectorClima.Instancia != null ? DirectorClima.Instancia.fuerzaVientoactual : 0f;
         float factorPitch = Mathf.Clamp01((intensidadGlobalPromedio * 0.7f) + (vientoActual * 0.03f));
         float pitchObjetivo = Mathf.Lerp(pitchMinimoFuego, pitchMaximoFuego, factorPitch);
 

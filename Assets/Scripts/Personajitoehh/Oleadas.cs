@@ -2,11 +2,11 @@ using UnityEngine;
 
 public class Oleadas : MonoBehaviour
 {
-    public bool HayBoss;
-    public int cantidadEnemies;
+    [SerializeField] protected bool HayBoss;
+    public int cantidadEnemies; //cuantos enemigos habrán en la primera fase
     public int cantidadEnemiesActual;
     [Range(1,5)]
-    public int cantidadFases;
+    public int cantidadFases; 
     public int faseActual;
     public Enemies enemigo;
 
@@ -19,7 +19,9 @@ public class Oleadas : MonoBehaviour
 
     void Update()
     {
-        if(faseActual >= 1 && cantidadEnemiesActual == 0)
+        if(cantidadEnemies > 0 &&
+        faseActual >= 1 && cantidadEnemiesActual == 0 
+        && faseActual < (cantidadFases +1))
         {
             ActualizarFase();
         }
@@ -32,24 +34,41 @@ public class Oleadas : MonoBehaviour
 
     private void ActualizarFase()
     {
+        
         faseActual += 1;
-
         if(cantidadEnemies == 0) return;
-        if(cantidadEnemies <= 2)
+
+        if(faseActual <= cantidadFases)
         {
-            cantidadEnemies *= 2;
+            cantidadEnemies += 2;
+            IniciarFase();
         }
-        else if(cantidadEnemies == 3)
+        else if (faseActual > cantidadFases && HayBoss)
         {
-            cantidadEnemies = cantidadEnemies + (cantidadEnemies -1 );
+            faseActual = 0;
+            ActivarBoss();
         }
         else
         {
-            cantidadEnemies = cantidadEnemies + (cantidadEnemies -2);
+            faseActual = 0;
+            TerminarOleada();
         }
+        
     }
-    private void AumentarEnemigos()
+
+    private void InstanciarEnemigos()
+    {
+        //instanciar enemigos   
+    }
+
+    private void TerminarOleada()
     {
         
     }
+
+    private void ActivarBoss()
+    {
+        
+    }
+    
 }
