@@ -183,6 +183,13 @@ public class SistemaFuego : MonoBehaviour
     [Range(0.5f, 1.5f)] public float pitchMinimoFuego = 0.85f;
     [Range(0.5f, 2f)] public float pitchMaximoFuego = 1.25f;
 
+    // depuracion visual (gizmos)
+    public bool mostrarGizmosFuego = true;
+    public bool mostrarRadioCalor = false;
+    public bool mostrarRadioCorrupcion = true;
+    public bool mostrarRadioAudicion = false;
+    public bool mostrarDireccionViento = true;
+
     //estado actual para lectura unicamente
     public int nodosActivosCount = 0;
     public int totalFuegosIniciados = 0;
@@ -841,7 +848,7 @@ public class SistemaFuego : MonoBehaviour
             objetivoInfernal = Mathf.Clamp01(sumaInfluenciaInfernal) * volumenMaximoInfernal;
         }
 
-        float vientoActual = DirectorClima.Instancia != null ? DirectorClima.Instacia.fuerzaVientoactual : 0f;
+        float vientoActual = DirectorClima.Instancia != null ? DirectorClima.Instancia.fuerzaVientoactual : 0f;
         float factorPitch = Mathf.Clamp01((intensidadGlobalPromedio * 0.7f) + (vientoActual * 0.03f));
         float pitchObjetivo = Mathf.Lerp(pitchMinimoFuego, pitchMaximoFuego, factorPitch);
 
@@ -877,19 +884,150 @@ public class SistemaFuego : MonoBehaviour
         }
     }
 
-    private void OnDrawGizmosSelected()
+    public NodoFuego ObtenerNodoMasCercano(Vector2 posicion, float radioMaximo = 15f, bool incluirInfernales = true)
     {
-        if (nodosActivos == null) return;
+        NodoFuego mejorNodo = null;
+        float mejorDistancia = float.MaxValue;
 
         foreach (NodoFuego nodo in nodosActivos)
         {
-            //amarillo al iniciar, naranja activo, rojo intenso, gris al apagarse
-            if (nodo.estado == EstadoFuego.Iniciando) Gizmos.color = Color.yellow;
-            else if (nodo.estado == EstadoFuego.Activo) Gizmos.color = new Color(1f, 0.5f, 0f, 0.8f);
-            else if (nodo.estado == EstadoFuego.Intenso) Gizmos.color = Color.red;
-            else Gizmos.color = Color.gray;
+            if (!incluirInfernales && nodo.tipoFuego == TipoFuego.Infernal) continue;
 
-            Gizmos.DrawWireSphere(nodo.posicion, tamanoCelda * 0.5f * Mathf.Max(0.3f, nodo.intensidad));
+            float dist = Vector2.Distance(posicion, nodo.posicion);
+            if (dist > radioMaximo) continue;
+
+            if (dist < mejorDistancia)
+            {
+                mejorDistancia = dist;
+                mejorNodo = nodo;
+            }
+        }   
+        return mejorNodo;
+    }
+
+    public int ContarFuegosEnArea(Vector2 centro, float radio, bool soloInfernales = false)
+    {
+        int contador = 0;
+
+        foreach (NodoFuego nodo in nodosActivos)
+        {
+            if (soloInfernales && nodo.tipoFuego != TipoFuego.Infernal) continue;
+
+            if (Vector2.Distance(centro, nodo.posicion) <= radio)
+            {
+                contador++;
+            }
+        }
+        return contador;
+    }
+
+    public float ObtenerNivelPeligroTermico(Vector2 posicion, float radio = 6f)
+    {
+        if (nodosActivos.Count == 0 || radio <= 0.01f) return 0f;
+
+        float peligroAcumulado = 0f;
+
+        foreach (NodoFuego nodo in nodosActivos)
+        {
+            float dist = Vector2.Distance(posicion, nodo.posicion);
+            if (dist > radio) continue;
+
+            float factorCercania = 1f - Mathf.Clamp01(dist / radio);
+            float pesoTipo = nodo.tipoFuego == TipoFuego.Infernal ? 1.5f : 1;
+            peligroAcumulado += factorCercania * nodo.intensidad * pesoTipo * 0.45f; 
+        
+        }
+
+        return Mathf.Clamp01(peligroAcumulado);
+
+    }
+
+    public Vector2 ObtenerDireccionRescapeFuego(Vector2 posicion, float radioDeteccion = 5f)
+    {
+        Vector2 vectorEscape = Vector2.zero;
+        int  focosCercanos = 2;
+
+        foreach (NodoFuego nodo in nodosActivos)
+        {
+            Vector2 diferencia = posicion - nodo.posicion;
+            float dist = diferencia.magnitude;
+
+            if  (dist > radioDeteccion || dist < 0.001f) continue;
+
+            float peso = (1f - (dist / radioDeteccion)) * MathF.Max(0.3f, nodo.intensidad);
+            vectorEscape += diferencia.normalized * peso;
+            focosCercanos++;
+        }
+
+        if (focosCercanos == 0 || vectorEscape.sqrMagnitude < 0.001f)
+            return Vector2.zero;
+
+        return vectorEscape.normalized;
+    }
+
+
+
+    private void OnDrawGizmosSelected()
+    {
+        if (mostrarRadioAudicion)
+        {
+            Vector2 posOyente = oyenteAudio != null ? (Vector2)oyenteAudio.position : (Vector2)transform.position;
+            Gizmos.color = new Color(0f, 0.85f, 1f, 0.35f);
+            Gizmos.DrawWireSphere(posOyente, radioAudicionFuego);
+        }
+
+        if (mostrarDireccionViento && Application.isPlaying && DirectorClima.Instancia != null)
+        {
+            Vector2 origenViento = transform.position;
+            Vector2 dir = DirectorClima.Instancia.direccionViento.normalized;
+            float largo = Mathf.Clamp(DirectorClima.Instancia.fuerzaVientoactual * 0.4f, 1f, 6f);
+
+            Gizmos.color = Color.cyan;
+            Gizmos.DrawLine(origenViento, origenViento + (dir * largo));
+            Gizmos.DrawSphere(origenViento + (dir * largo), 0.15f);
+        } 
+        if (!mostrarGizmosFuego || nodosActivos == null) return;
+
+        foreach (NodoFuego nodo in nodosActivos)
+        {
+            // el morado es para el infernal, el amarillo, naranja, rojo o girs es para el normal
+
+            if (nodo.tipoFuego == TipoFuego.Infernal)
+            {
+                Gizmos.color = new Color(0.65f, 0f, 1f, 0.9f);
+            }
+            else if(nodo.estado == EstadoFuego.Iniciando)
+            {
+                Gizmos.color = Color.yellow;
+            }
+            else if (nodo.estado == EstadoFuego.Activo)
+            {
+                Gizmos.color = new Color(1f, 0.5f, 0f, 0.85f);
+            }
+            else if (nodo.estado == EstadoFuego.Intenso)
+            {
+                Gizmos.color = Color.red;
+            }
+            else
+            {
+                Gizmos.color = Color.gray;
+            }
+
+            float radioVisual = tamanoCelda * 0.5f * Mathf.Max(0.3f, nodo.intensidad);
+            Gizmos.DrawWireSphere(nodo.posicion, radioVisual);
+
+            if (mostrarRadioCorrupcion && nodo.tipoFuego == TipoFuego.Infernal)
+            {
+                Gizmos.color = new Color(0.8f, 0.2f, 1f, 0.25f);
+                Gizmos.DrawWireSphere(nodo.posicion, radioCorrupcionInfernal);
+            }
+
+            if (mostrarRadioCalor && nodo.intensidad >= umbralIntensidadAura)
+            {
+                Gizmos.color = new Color(1f, 0.35f, 0f, 0.2f);
+                Gizmos.DrawWireSphere(nodo.posicion, radioAuraCalor * nodo.intensidad);
+            }
+
         }
     }
 
