@@ -20,7 +20,6 @@ public enum TipoCombustible
 {
     Pasto,
     Madera,
-    Aceite,
     Azufre
 }
 
@@ -259,7 +258,7 @@ public class SistemaFuego : MonoBehaviour
         }
     }
 
-    private void Oestroy()
+    private void OnDestroy()
     {
         if (sistemaTormenta != null)
         {
@@ -426,7 +425,7 @@ public class SistemaFuego : MonoBehaviour
         else
         {
             float bonusSequedad = (1f - humedadTerreno) * 0.15f;
-            float objetivoIntensidad = Mathf.Clamp01(0.70f + bonusSequedad + (viento +  0.02f));
+            float objetivoIntensidad = Mathf.Clamp01(0.70f + bonusSequedad + (viento *  0.02f));
             nodo.intensidad = Mathf.MoveTowards(nodo.intensidad, objetivoIntensidad, velocidadCrecimiento * dt);
 
             if (nodo.intensidad < 0.4f) nodo.estado = EstadoFuego.Iniciando;
@@ -492,7 +491,7 @@ public class SistemaFuego : MonoBehaviour
                 return true;
 
         }
-        return true;
+        return false;
     }
 
     private void EvaluarPropagacionNodo(NodoFuego nodo, float vientoActual, float dt)
@@ -848,11 +847,14 @@ public class SistemaFuego : MonoBehaviour
             objetivoInfernal = Mathf.Clamp01(sumaInfluenciaInfernal) * volumenMaximoInfernal;
         }
 
+        volumenActualNormal = Mathf.MoveTowards(volumenActualNormal, objetivoNormal, velocidadSuavizadoAudio * dt);
+        volumenActualInfernal = Mathf.MoveTowards(volumenActualInfernal, objetivoInfernal, velocidadSuavizadoAudio * dt);
+
         float vientoActual = DirectorClima.Instancia != null ? DirectorClima.Instancia.fuerzaVientoactual : 0f;
         float factorPitch = Mathf.Clamp01((intensidadGlobalPromedio * 0.7f) + (vientoActual * 0.03f));
         float pitchObjetivo = Mathf.Lerp(pitchMinimoFuego, pitchMaximoFuego, factorPitch);
 
-        AplicarEstadoFuenteAudio(fuenteAudioNormal, volumenActualInfernal, pitchObjetivo);
+        AplicarEstadoFuenteAudio(fuenteAudioNormal, volumenActualNormal, pitchObjetivo);
         AplicarEstadoFuenteAudio(fuenteAudioInfernal, volumenActualInfernal, pitchObjetivo * 0.9f);
 
         OnActualizacionAudioFuego?.Invoke(volumenActualNormal, volumenActualInfernal);
@@ -1030,6 +1032,68 @@ public class SistemaFuego : MonoBehaviour
 
         }
     }
+
+    public int ExtinguirTodosLosFuegos(bool incluirInfernales = false)
+    {
+        int apagados = 0;
+
+        for (int i = nodosActivos.Count -1; i >= 0; i--)
+        {
+            if (!incluirInfernales && nodosActivos[i].tipoFuego == TipoFuego.Infernal)
+                continue;
+
+            ExtinguirNodoPorIndice(i);
+            apagados++;
+        }
+
+        if (nodosActivos.Count == 0)
+        {
+            intensidadGlobalPromedio = 0f;
+            fuegosInfernalesActivos = 0;
+        }
+
+        return apagados;
+    }
+
+    public void ReiniciarSistemaFuego()
+    {
+        ExtinguirTodosLosFuegos(true);
+        celdasOcupadas.Clear();
+
+        siguienteIdNodo = 1;
+        humedadTerreno = 0.1f;
+        esTormentaSeca = false;
+
+
+        totalFuegosIniciados = 0;
+        totalFuegosExtinguidos = 0;
+        fuegosCorrompidosTotal = 0;
+        propagacionesExitosas = 0;
+        entidadesQuemadasTotal = 0;
+        estructurasDanadasTotal = 0;
+        brasasLanzadasTotal = 0;
+        explosionesAzufreTotal = 0;
+        fuegosapagadosConAgua = 0;
+        vaporGeneradoTotal = 0;
+
+        volumenActualNormal = 0f;
+        volumenActualInfernal = 0f;
+        distanciaFuegoMasCercano = float.MaxValue;
+
+        if (fuenteAudioNormal != null && fuenteAudioNormal.isPlaying) fuenteAudioNormal.Stop();
+        if (fuenteAudioInfernal != null && fuenteAudioInfernal.isPlaying) fuenteAudioInfernal.Stop();
+    }
+
+    public string ObtenerResumenEstado()
+    {
+        return $"[SistemaFuego] Activo: {nodosActivosCount}/{maxNodosActivos}" +
+        $"(Infernales: {fuegosInfernalesActivos}) | " +
+        $"Intensidad Prom: {intensidadGlobalPromedio:F2} | " +
+        $"Humedad: {humedadTerreno:P0} | " +
+        $"Tormenta Seca: {esTormentaSeca} | " +
+        $"Audio N/I: {volumenActualNormal:F2}/{volumenActualInfernal:F2}";
+    } 
+
 
     private void ActualizarHumedadTerreno(float dt)
     {
