@@ -1,35 +1,58 @@
 using UnityEngine;
+using System.Collections;
 
 public class Oleadas : MonoBehaviour
 {
     [SerializeField] protected bool HayBoss;
+    private bool OleadaEnCurso;
+    private bool OleadaFinalizada;
     public int cantidadEnemies; //cuantos enemigos habrán en la primera fase
     public int cantidadEnemiesActual;
     [Range(1,5)]
     public int cantidadFases; 
     public int faseActual;
-    public Enemies enemigo;
+    public GameObject[] enemigoPrefab;
+    private GameObject jugador;
+    
 
-
-    void Start()
+    void OnTriggerEnter2D(Collider2D other)
     {
-        faseActual = 1;
-        IniciarFase();
+        if(OleadaFinalizada == true) return;
+
+        if(OleadaEnCurso == true) return;
+
+
+
+        if (other.CompareTag("Player"))
+        {
+            jugador = other.gameObject;
+            OleadaEnCurso = true;
+            faseActual = 1;
+            Debug.Log("Caiste en una trampa");
+            IniciarFase();
+
+        } 
     }
+     
 
     void Update()
     {
-        if(cantidadEnemies > 0 &&
-        faseActual >= 1 && cantidadEnemiesActual == 0 
-        && faseActual < (cantidadFases +1))
+        if(OleadaEnCurso == false) return;
+        else
         {
-            ActualizarFase();
+            if(cantidadEnemies > 0 &&
+            faseActual >= 1 && cantidadEnemiesActual == 0
+            && faseActual < (cantidadFases + 1))
+            {
+                ActualizarFase();
+            }
         }
+        
     }
 
     private void IniciarFase()
     {
-        
+        InstanciarEnemigos();
     }
 
     private void ActualizarFase()
@@ -58,12 +81,28 @@ public class Oleadas : MonoBehaviour
 
     private void InstanciarEnemigos()
     {
-        //instanciar enemigos   
+        Vector3 posEnemy = Vector3.zero * 2;
+        Vector3 posJugador = jugador.transform.position;
+        
+        StartCoroutine(InstanciarEsperando(posEnemy, posJugador));
+        
+    }
+
+    private IEnumerator InstanciarEsperando(Vector3 posEnemy, Vector3 posJugador)
+    {
+        for(int i = 0; i<cantidadEnemies; i++)
+        {
+            posEnemy = MyUtilities.RandomRangeInCircle2D(posJugador, 3f, 6f);
+            Instantiate(enemigoPrefab[0], posEnemy, Quaternion.identity);
+
+            yield return new WaitForSeconds(3.5f);
+        }
     }
 
     private void TerminarOleada()
     {
-        
+        OleadaEnCurso = false;
+        OleadaFinalizada= true;
     }
 
     private void ActivarBoss()

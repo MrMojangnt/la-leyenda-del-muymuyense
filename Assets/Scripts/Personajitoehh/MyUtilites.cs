@@ -17,7 +17,7 @@ public static class MyUtilities
         return randomPosition;
     } 
 
-    public static Vector3 RandomRangeInCircle2D(Vector2 center, float radioMax, float radioMin)
+    public static Vector3 RandomRangeInCircle2D(Vector2 center, float radioMin, float radioMax)
     {
         float newRadio = 0;
         if(radioMin > radioMax) return center;
