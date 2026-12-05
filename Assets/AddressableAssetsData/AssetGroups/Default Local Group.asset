@@ -14,7 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
   m_GroupName: Default Local Group
   m_GUID: 7e282bf3c776621a78798f88c1ff4508
-  m_SerializeEntries: []
+  m_SerializeEntries:
+  - m_GUID: 6554f9f5aa4a9134bae1375ff7997c82
+    m_Address: Assets/Sprites/PNG/agua.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: 10b722b3d9865c6b283586e887cafc35, type: 2}
   m_SchemaSet:

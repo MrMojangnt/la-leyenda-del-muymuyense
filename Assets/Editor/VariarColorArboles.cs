@@ -71,7 +71,7 @@ public class VariarColorArboles : EditorWindow
             }
         }
         EditorGUILayout.Space();
-        if (GUILayout.Button("Restablecer a blanco"))
+        if (GUILayout.Button("Aplicar", GUILayout.Height(30)))
             Aplicar();
         if (GUILayout.Button("Restablecer a blanco"))
             Restablecer();
