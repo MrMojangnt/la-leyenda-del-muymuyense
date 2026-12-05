@@ -8,11 +8,19 @@ public class Oleadas : MonoBehaviour
     private bool OleadaFinalizada;
     public int cantidadEnemies; //cuantos enemigos habrán en la primera fase
     public int cantidadEnemiesActual;
+    private int cantidadEnemiesPorInstanciar;
+
+
     [Range(1,5)]
     public int cantidadFases; 
     public int faseActual;
     public GameObject[] enemigoPrefab;
     private GameObject jugador;
+
+    //para verificar los tiempos
+    private float temporizador;
+    private float intervalo = 5f;
+    private bool spawneando = false;
     
 
     void OnTriggerEnter2D(Collider2D other)
@@ -26,6 +34,8 @@ public class Oleadas : MonoBehaviour
         if (other.CompareTag("Player"))
         {
             jugador = other.gameObject;
+            cantidadEnemiesPorInstanciar = cantidadEnemies;
+            spawneando = true;
             OleadaEnCurso = true;
             faseActual = 1;
             Debug.Log("Caiste en una trampa");
@@ -40,26 +50,48 @@ public class Oleadas : MonoBehaviour
         if(OleadaEnCurso == false) return;
         else
         {
-            if(cantidadEnemies > 0 &&
-            faseActual >= 1 && cantidadEnemiesActual == 0
+            Debug.Log(cantidadEnemiesActual);
+            
+
+            if(cantidadEnemies <= 0) return;
+            if(spawneando == true)
+            {
+                InstanciarEnemigos();
+                return;
+            }
+
+            temporizador = temporizador + Time.deltaTime;
+            if(temporizador < intervalo) return;
+
+            temporizador = 0f;
+            cantidadEnemiesActual = ActualizarCantidadEnemigos();
+
+            if(cantidadEnemiesActual > 0) return;
+
+            if(faseActual >= 1 
+            && cantidadEnemiesActual == 0
             && faseActual < (cantidadFases + 1))
             {
                 ActualizarFase();
-            }
+            } 
+
+            
         }
         
     }
 
     private void IniciarFase()
     {
-        InstanciarEnemigos();
+        cantidadEnemiesPorInstanciar = cantidadEnemies;
+        temporizador = intervalo;
+        spawneando = true;
     }
 
     private void ActualizarFase()
     {
         
-        faseActual += 1;
         if(cantidadEnemies == 0) return;
+        faseActual += 1;
 
         if(faseActual <= cantidadFases)
         {
@@ -71,7 +103,7 @@ public class Oleadas : MonoBehaviour
             faseActual = 0;
             ActivarBoss();
         }
-        else
+        else    
         {
             faseActual = 0;
             TerminarOleada();
@@ -81,23 +113,26 @@ public class Oleadas : MonoBehaviour
 
     private void InstanciarEnemigos()
     {
-        Vector3 posEnemy = Vector3.zero * 2;
+        temporizador = temporizador + Time.deltaTime;
+        if (temporizador < intervalo) return;
+
+        temporizador = 0f;
         Vector3 posJugador = jugador.transform.position;
-        
-        StartCoroutine(InstanciarEsperando(posEnemy, posJugador));
-        
-    }
 
-    private IEnumerator InstanciarEsperando(Vector3 posEnemy, Vector3 posJugador)
-    {
-        for(int i = 0; i<cantidadEnemies; i++)
+        Vector3 posEnemy = MyUtilities.RandomRangeInCircle2D(posJugador, 3f, 6f);
+        Instantiate(enemigoPrefab[0], posEnemy, Quaternion.identity);
+
+        cantidadEnemiesPorInstanciar = cantidadEnemiesPorInstanciar - 1;
+
+        if(cantidadEnemiesPorInstanciar <= 0)
         {
-            posEnemy = MyUtilities.RandomRangeInCircle2D(posJugador, 3f, 6f);
-            Instantiate(enemigoPrefab[0], posEnemy, Quaternion.identity);
+            spawneando = false;
+            cantidadEnemiesActual = ActualizarCantidadEnemigos();
 
-            yield return new WaitForSeconds(3.5f);
         }
+
     }
+
 
     private void TerminarOleada()
     {
@@ -108,6 +143,14 @@ public class Oleadas : MonoBehaviour
     private void ActivarBoss()
     {
         
+    }
+
+    private int ActualizarCantidadEnemigos()
+    {
+        GameObject[] enemigo = GameObject.FindGameObjectsWithTag("Enemy");
+        int cantidad = enemigo.Length;
+        
+        return cantidad;
     }
     
 }
