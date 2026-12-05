@@ -1,5 +1,7 @@
 using System;
 using UnityEngine;
+using System.Collections.Generic;
+using Unity.VisualScripting;
 
 public enum EstadoSismo
 {
@@ -48,6 +50,35 @@ public class DatosSismo
     }
 
 }
+
+[Serializable]
+public class OndaSismica
+{
+    public Vector2 epicentro;
+    public float radioActual;
+    public float radioMaximo;
+    public float velocidadExpansion;
+    public float amplitudInicial;
+    public float amplitudActual;
+    public bool esOndaPrimaria;
+
+    public OndaSismica(
+        Vector2 epicentro,
+        float radioMaximo,
+        float velocidadExpansion,
+        float amplitudInicial,
+        bool esOndaPrimaria = true)
+    {
+        this.epicentro = epicentro;
+        this.radioActual = 0f;
+        this.radioMaximo = Mathf.Max(5f, radioMaximo);
+        this.velocidadExpansion = Mathf.Max(1f, velocidadExpansion);
+        this.amplitudInicial = Mathf.Clamp01(amplitudInicial);
+        this.amplitudActual = this.amplitudInicial;
+        this.esOndaPrimaria = esOndaPrimaria;
+    }
+}
+
 public class SistemaSismos : MonoBehaviour
 {
     public static SistemaSismos Instancia {get; private set; }
@@ -70,6 +101,13 @@ public class SistemaSismos : MonoBehaviour
     public Vector2 centroZonalSismica = Vector2.zero;
     [Min(5f)] public float radiozonaSismica = 30f;
 
+    // ondas sismicas en expansion
+    [Min(2f)] public float velocidadOndaBase = 12;
+    [Min(0.3f)] public float intervaloEmisionOndas = 1.4f;
+    [Min(1)] public int maxOndasSimultaneas = 6;
+    [Min(0.5f)] public float grosorFrenteOndas = 2.5f;
+    [Range(0.5f, 3f)] public float exponenteAtenuacion = 1.2f;
+
 
     //el estado actual (solo lectura)
     public EstadoSismo estadoActual = EstadoSismo.Inactivo;
@@ -78,13 +116,22 @@ public class SistemaSismos : MonoBehaviour
     public float tiempoHastaProximoSismo = 0f;
     public int totalSismosOcurridos = 0;
 
+    public int ondasActivasCount = 0;
+    public int totalOndasEmitidas = 0;
+
+
     //eventos del sistema
     public event Action<DatosSismo> OnSismoPrecursor;
     public event Action<DatosSismo> OnSismoIniciado;
     public event Action<DatosSismo> OnSismoFinalizado;
     public event Action<EstadoSismo> OnCambioEstadoSismo;
 
+    public event Action<OndaSismica> onOndaSismicaEmitida;
+
     protected int siguienteIdSismo = 1;
+
+    protected List<OndaSismica>  ondasActivas = new List<OndaSismica>();
+    protected float temporizadorEmisionOnda = 0f;
 
     private void Awake()
     {
@@ -116,6 +163,9 @@ public class SistemaSismos : MonoBehaviour
         float dt = Time.deltaTime;
 
         if (DirectorClima.Instancia != null && DirectorClima.Instancia.climaPausado) return;
+
+        ActualizarOndasSismicas(dt);
+
         if (estadoActual == EstadoSismo.Inactivo)
         {
             ActualizarTemporizadorAutomatico(dt);
@@ -164,6 +214,8 @@ public class SistemaSismos : MonoBehaviour
             tipo
         );
 
+        temporizadorEmisionOnda = 0f;
+
         totalSismosOcurridos++;
         CambiarEstado(EstadoSismo.Precursor);
         OnSismoPrecursor?.Invoke(sismoActual);
@@ -201,6 +253,8 @@ public class SistemaSismos : MonoBehaviour
             float curva = Mathf.Sin(progreso * Mathf.PI);
             intensidadActualNormalizada = Mathf.Clamp01(curva * (sismoActual.magnitud / 10f));
 
+            EvaluarEmisionOndas(dt);
+
             if (sismoActual.tiempoTranscurrido >= sismoActual.duracionPico)
             {
                 FinalizarSismoActual();
@@ -229,7 +283,95 @@ public class SistemaSismos : MonoBehaviour
         estadoActual = nuevoEstado;
         OnCambioEstadoSismo?.Invoke(estadoActual);
     }
+
+    protected void EvaluarEmisionOndas(float dt)
+    {
+        if (sismoActual == null) return;
+        if (ondasActivas.Count >= maxOndasSimultaneas) return;
+
+        temporizadorEmisionOnda += dt;
+        float intervaloEfectivo = Mathf.Max(0.4f, intervaloEmisionOndas / Mathf.Max(0.5f, intensidadActualNormalizada + 0.5f));
+
+        if(temporizadorEmisionOnda < intervaloEfectivo) return;
+        temporizadorEmisionOnda = 0f;
+
+        bool esPrimaria = (totalOndasEmitidas % 2 == 0);
+        float velocidad = esPrimaria ? velocidadOndaBase * 1.25f : velocidadOndaBase * 0.85f;
+        float amplitud = Mathf.Clamp01(intensidadActualNormalizada * (esPrimaria ? 0.85f : 1.15f));
+
+        EmitirOndaSismica(sismoActual.epicentro, sismoActual.radioMaximo, velocidad, amplitud, esPrimaria); 
+    }
+
+    public void EmitirOndaSismica(
+        Vector2 epicentro,
+        float radioMaximo,
+        float velocidad,
+        float aplitud,
+        bool esPrimaria = true)
+    {
+        
+        OndaSismica nuevaOnda = new OndaSismica(epicentro, radioMaximo, velocidad, amplitud, esPrimaria);
+        ondasActivas.Add(nuevaOnda);
+        ondasActivasCount = ondasActivas.Count;
+        totalOndasEmitidas++;
+        
+        
+        onOndaSismicaEmitida?.Invoke(nuevaOnda);
+    }
+
+    protected void ActualizarOndasSismicas(float dt)
+    {
+        if (ondasActivas.Count == 0)
+        {
+            ondasActivasCount = 0;
+            return; 
+        }
+
+        for (int i = ondasActivas.Count - 1; i >= 0; i--)
+        {
+            OndaSismica onda = ondasActivas[i];
+            onda.radioActual += onda.velocidadExpansion * dt;
+
+            float progreso = Mathf.Clamp01(onda.radioActual / onda.radioMaximo);
+            onda.amplitudActual = onda.amplitudInicial * Mathf.Pow(1f - progreso, exponenteAtenuacion);
+
+            float progreso = Mathf.Clamp01(onda.radioActual / onda.radioMaximo);
+            onda.amplitudActual = onda.amplitudInicial * Mathf.Pow(1f - progreso, exponenteAtenuacion);
+
+            if (onda.radioActual >= onda.radioMaximo || onda.amplitudActual <= 0.01f)
+            {
+                ondasActivas.RemoveAt(i);
+            }
+        }
+        ondasActivasCount = ondasActivas.Count;
+    }
     
+    public float ObtenerIntensidadEnPosicion(Vector2 posicion)
+    {
+        float intensidadBase = 0f; 
+        if (sismoActual != null && estadoActual != EstadoSismo.Inactivo)
+        {
+            float distancia = Vector2.Distance(posicion, sismoActual.epicentro);
+            if (distancia <= sismoActual.radioMaximo)
+            {
+                float factorDistancia = Mathf.Clamp01(distancia/Mathf.Max(0.01f, sismoActual.radioMaximo));
+                intensidadBase = intensidadActualNormalizada * Mathf.Pow(factorDistancia, exponenteAtenuacion);
+            }
+        }
+
+        float bonusOnda = 0f;
+        foreach (OndaSismica onda in ondasactivas)
+        {
+            float distAlCentro = Vector2.Distance(posicion, onda.epicentro);
+            float distAlFrente = Mathf.Abs(distAlCentro - onda.radioActual);
+
+            if (distAlFrente <= grosorFrenteOndas)
+            {
+                
+            }
+
+        }
+    }
 }
 
 
