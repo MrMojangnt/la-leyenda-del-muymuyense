@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 using System.Collections.Generic;
 
+
 public enum EstadoSismo
 {
     Inactivo,
@@ -114,6 +115,16 @@ public class SistemaSismos : MonoBehaviour
     [Min(0.5f)] public float suavizadoVibracion = 6f;
     [Min(0.2f)] public float intervaloAlertaPrecursora = 0.9f;
 
+    //caps y impacto el sismico en estruc y entidades
+    public LayerMask capaEstructuras;
+    public LayerMask capaEntidades;
+    [Min(0.2f)] public float intervaloImpactoSismico = 0.75f;
+    [Min(1f)] public float danoBaseEstructuras = 12f;
+    [Min(1f)] public float multiplicadorDanoInfernal = 1.6f;
+    [Range(0.1f, 0.95f)] public float umbralIntensidadAturdimiento = 0.45f;
+    [Min(0.2f)] public float duracionAturdimientoBase = 4.5f;
+    [Min(0.5f)] public float fuerzaEmpujeDesbalanceo = 4.5f;
+
 
     //el estado actual (solo lectura)
     public EstadoSismo estadoActual = EstadoSismo.Inactivo;
@@ -129,6 +140,10 @@ public class SistemaSismos : MonoBehaviour
     public float intensidadVibracionActual = 0f;
     public int alertasPrecursorasEmitidas = 0;
 
+    public int estructurasAfectadasTotal = 0;
+    public int entidadesaturdidasTotal = 0;
+
+
 
     //eventos del sistema
     public event Action<DatosSismo> OnSismoPrecursor;
@@ -141,6 +156,9 @@ public class SistemaSismos : MonoBehaviour
     public event Action<Vector2, float> OnVibracionCamara; // offset, intensidad
     public event Action<DatosSismo, float> OnPulsoPrecursor; // sismo progresoi 0 a uno
 
+    public event Action<Collider2D, float, TipoSismo> OnEstructuraDanadaPorSismo;
+    event Action<Collider2D, float, Vector2> OnEntidadAturdidaPorSismo; // entidad duracion y sismo
+
     protected int siguienteIdSismo = 1;
 
     protected List<OndaSismica>  ondasActivas = new List<OndaSismica>();
@@ -150,6 +168,8 @@ public class SistemaSismos : MonoBehaviour
     protected float semillaRuidoY = 47.3f;
     protected float tiempoRuido = 0f;
     protected float temporizadorAlertaPrecursora = 0f;
+
+    protected float temporizadorImpactoSismico = 0f;
 
     private void Awake()
     {
@@ -235,6 +255,7 @@ public class SistemaSismos : MonoBehaviour
 
         temporizadorEmisionOnda = 0f;
         temporizadorAlertaPrecursora = 0f;
+        temporizadorImpactoSismico = 0f;
 
         totalSismosOcurridos++;
         CambiarEstado(EstadoSismo.Precursor);
@@ -275,6 +296,7 @@ public class SistemaSismos : MonoBehaviour
             intensidadActualNormalizada = Mathf.Clamp01(curva * (sismoActual.magnitud / 10f));
 
             EvaluarEmisionOndas(dt);
+            EvaluarImpactoSismico(dt);
 
             if (sismoActual.tiempoTranscurrido >= sismoActual.duracionPico)
             {
@@ -455,6 +477,75 @@ public class SistemaSismos : MonoBehaviour
     public Vector2 ObtenerOffsetVibracion()
     {
         return offsetVibracionActual;
+    }
+
+    protected void EvaluarImpactoSismico(float dt)
+    {
+        if (sismoActual == null) return;
+
+        temporizadorImpactoSismico += dt;
+        if (temporizadorImpactoSismico < intervaloImpactoSismico) return;
+        temporizadorImpactoSismico = 0f;
+
+        AplicarDanoEstructuras();
+        AplicarAturdimientoEntidades();
+    }
+
+    protected void AplicarDanoEstructuras()
+    {
+        if (capaEstructuras.value == 0 || sismoActual == null) return;
+
+        Collider2D[] estructuras = Physics2D.OverlapCircleAll(
+            sismoActual.epicentro,
+            sismoActual.radioMaximo,
+            capaEstructuras
+        );
+        float multiTipo = sismoActual.tipoSismo == TipoSismo.Infernal ? multiplicadorDanoInfernal : 1f;
+
+        foreach (Collider2D col in estructuras)
+        {
+            if (col == null) continue;
+
+            float intensidadLocal = ObtenerIntensidadEnPosicion(col.transform.position);
+            if (intensidadLocal <= 0.05f) continue;
+
+            float danoFinal = danoBaseEstructuras * intensidadLocal * multiTipo;
+            estructurasAfectadasTotal++;
+            OnEstructuraDanadaPorSismo?.Invoke(col, danoFinal, sismoActual.tipoSismo);
+        }
+    }
+
+    protected void AplicarAturdimientoEntidades()
+    {
+        if (capaEntidades.value == 0 || sismoActual == null) return;
+
+        Collider2D[] entidades = Physics2D.OverlapCircleAll(
+            sismoActual.epicentro,
+            sismoActual.radioMaximo,
+            capaEntidades
+        );
+
+        foreach (Collider2D col in entidades)
+        {
+            if (col == null) continue;
+
+            Vector2 posEntidad = col.transform.position;
+            float intensidadLocal = ObtenerIntensidadEnPosicion(posEntidad);
+
+            if (intensidadLocal > umbralIntensidadAturdimiento) continue;
+
+            float duracion = duracionAturdimientoBase * Mathf.Lerp(0.6f, 1.8f, intensidadLocal);
+            Vector2 dirDesdeEpicentro = (posEntidad - sismoActual.epicentro).normalized;
+            if (dirDesdeEpicentro.sqrMagnitude < 0.01f)
+            {
+                dirDesdeEpicentro = UnityEngine.Random.insideUnitCircle.normalized;
+            }
+
+            Vector2 vectorEmpuje = dirDesdeEpicentro * (fuerzaEmpujeDesbalanceo * intensidadLocal);
+
+            entidadesaturdidasTotal++;
+            OnEntidadAturdidaPorSismo?.Invoke(col, duracion, vectorEmpuje);
+        }
     }
 }
 
