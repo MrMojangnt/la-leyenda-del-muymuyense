@@ -1,7 +1,6 @@
 using System;
 using UnityEngine;
 using System.Collections.Generic;
-using Unity.VisualScripting;
 
 public enum EstadoSismo
 {
@@ -108,6 +107,13 @@ public class SistemaSismos : MonoBehaviour
     [Min(0.5f)] public float grosorFrenteOndas = 2.5f;
     [Range(0.5f, 3f)] public float exponenteAtenuacion = 1.2f;
 
+    //vibracion de camara
+    public Transform objetivoCamara; // si esgte queda vaci o usa camra.main
+    [Min(0.05f)] public float amplitudMaxVibracion = 0.65f;
+    [Min(1f)] public float frecuenciaVibracion = 22f;
+    [Min(0.5f)] public float suavizadoVibracion = 6f;
+    [Min(0.2f)] public float intervaloAlertaPrecursora = 0.9f;
+
 
     //el estado actual (solo lectura)
     public EstadoSismo estadoActual = EstadoSismo.Inactivo;
@@ -119,6 +125,10 @@ public class SistemaSismos : MonoBehaviour
     public int ondasActivasCount = 0;
     public int totalOndasEmitidas = 0;
 
+    public Vector2 offsetVibracionActual = Vector2.zero;
+    public float intensidadVibracionActual = 0f;
+    public int alertasPrecursorasEmitidas = 0;
+
 
     //eventos del sistema
     public event Action<DatosSismo> OnSismoPrecursor;
@@ -128,10 +138,18 @@ public class SistemaSismos : MonoBehaviour
 
     public event Action<OndaSismica> onOndaSismicaEmitida;
 
+    public event Action<Vector2, float> OnVibracionCamara; // offset, intensidad
+    public event Action<DatosSismo, float> OnPulsoPrecursor; // sismo progresoi 0 a uno
+
     protected int siguienteIdSismo = 1;
 
     protected List<OndaSismica>  ondasActivas = new List<OndaSismica>();
     protected float temporizadorEmisionOnda = 0f;
+
+    protected float semillaRuidox = 13.7f;
+    protected float semillaRuidoY = 47.3f;
+    protected float tiempoRuido = 0f;
+    protected float temporizadorAlertaPrecursora = 0f;
 
     private void Awake()
     {
@@ -173,6 +191,7 @@ public class SistemaSismos : MonoBehaviour
         }
 
         ActualizarCicloSismo(dt);
+        ActualizarVibracionCamara(dt);
     }
 
     protected void ProgramarProximoSismo()
@@ -215,6 +234,7 @@ public class SistemaSismos : MonoBehaviour
         );
 
         temporizadorEmisionOnda = 0f;
+        temporizadorAlertaPrecursora = 0f;
 
         totalSismosOcurridos++;
         CambiarEstado(EstadoSismo.Precursor);
@@ -238,6 +258,7 @@ public class SistemaSismos : MonoBehaviour
 
             float progreso = Mathf.Clamp01(sismoActual.tiempoTranscurrido / sismoActual.duracionPrecursor);
             intensidadActualNormalizada = progreso * 0.25f;
+            EvaluarAlertaPrecursora(progreso, dt);
 
             if (sismoActual.tiempoTranscurrido >= sismoActual.duracionPrecursor)
             {
@@ -306,7 +327,7 @@ public class SistemaSismos : MonoBehaviour
         Vector2 epicentro,
         float radioMaximo,
         float velocidad,
-        float aplitud,
+        float amplitud,
         bool esPrimaria = true)
     {
         
@@ -335,8 +356,6 @@ public class SistemaSismos : MonoBehaviour
             float progreso = Mathf.Clamp01(onda.radioActual / onda.radioMaximo);
             onda.amplitudActual = onda.amplitudInicial * Mathf.Pow(1f - progreso, exponenteAtenuacion);
 
-            float progreso = Mathf.Clamp01(onda.radioActual / onda.radioMaximo);
-            onda.amplitudActual = onda.amplitudInicial * Mathf.Pow(1f - progreso, exponenteAtenuacion);
 
             if (onda.radioActual >= onda.radioMaximo || onda.amplitudActual <= 0.01f)
             {
@@ -354,25 +373,91 @@ public class SistemaSismos : MonoBehaviour
             float distancia = Vector2.Distance(posicion, sismoActual.epicentro);
             if (distancia <= sismoActual.radioMaximo)
             {
-                float factorDistancia = Mathf.Clamp01(distancia/Mathf.Max(0.01f, sismoActual.radioMaximo));
+                float factorDistancia = 1f - Mathf.Clamp01(distancia/Mathf.Max(0.01f, sismoActual.radioMaximo));
                 intensidadBase = intensidadActualNormalizada * Mathf.Pow(factorDistancia, exponenteAtenuacion);
             }
         }
 
         float bonusOnda = 0f;
-        foreach (OndaSismica onda in ondasactivas)
+        foreach (OndaSismica onda in ondasActivas)
         {
             float distAlCentro = Vector2.Distance(posicion, onda.epicentro);
             float distAlFrente = Mathf.Abs(distAlCentro - onda.radioActual);
 
             if (distAlFrente <= grosorFrenteOndas)
             {
-                
+                float factorFrente = 1f - (distAlFrente / grosorFrenteOndas);
+                bonusOnda += onda.amplitudActual * factorFrente * 0.5f;
             }
 
         }
+        return Mathf.Clamp01(intensidadBase + bonusOnda);
+    }
+
+    public bool EstaDentroDeFrenteDeOnda(Vector2 posicion)
+    {
+        foreach (OndaSismica onda in ondasActivas)
+        {
+            float distAlCentro = Vector2.Distance(posicion, onda.epicentro);
+            if (Mathf.Abs(distAlCentro - onda.radioActual) <= grosorFrenteOndas)
+            return true;
+        }
+        return false;
+    }
+
+    public void AsignarObjetivoCamara(Transform nuevoObjetivo)
+    {
+        objetivoCamara = nuevoObjetivo;
+    }
+    protected Vector2 ObtenerPosicionReferenciaCamara()
+    {
+        if (objetivoCamara != null) return objetivoCamara.position;
+        if (Camera.main != null) return Camera.main.transform.position;
+        return transform.position;
+    }
+    protected void ActualizarVibracionCamara(float dt)
+    {
+        Vector2 posReferencia = ObtenerPosicionReferenciaCamara();
+        float intensidadObjetivo = ObtenerIntensidadEnPosicion(posReferencia);
+
+        intensidadVibracionActual = Mathf.MoveTowards(
+            intensidadVibracionActual,
+            intensidadObjetivo,
+            suavizadoVibracion * dt
+        );
+
+        if (intensidadVibracionActual <= 0.005f)
+        {
+            offsetVibracionActual = Vector2.zero;
+            return;
+        }
+
+        tiempoRuido += dt * frecuenciaVibracion;
+        float ruidoX = (Mathf.PerlinNoise(semillaRuidox, tiempoRuido) * 2f) -1f;
+        float ruidoY = (Mathf.PerlinNoise(semillaRuidoY, tiempoRuido) * 2f) -1f;
+
+        float amplitud = amplitudMaxVibracion * intensidadVibracionActual;
+        offsetVibracionActual = new Vector2(ruidoX, ruidoY) * amplitud;
+
+        OnVibracionCamara?.Invoke(offsetVibracionActual, intensidadVibracionActual);
+    }
+
+    protected void EvaluarAlertaPrecursora(float progresoPrecursor, float dt)
+    {
+        if (sismoActual == null) return;
+
+        temporizadorAlertaPrecursora += dt;
+        alertasPrecursorasEmitidas++;
+        OnPulsoPrecursor?.Invoke(sismoActual, progresoPrecursor);
+
+    }
+
+    public Vector2 ObtenerOffsetVibracion()
+    {
+        return offsetVibracionActual;
     }
 }
+
 
 
 
