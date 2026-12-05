@@ -59,15 +59,39 @@ public static class MyUtilities
         
 
         var Distancia = Vector2.Distance(posA, posB);
+        bool distanciaValida;
 
         if(Distancia < radioMin)
         {
-            return false;
+            distanciaValida = false;
         }
         else
         {
+            distanciaValida = true;
+        }
+
+        //para verificar que el enemigo no spawnee en una piedra por ejemplo, sino solo en tierra o piso
+        bool posicionValida;
+        Collider2D colliderEnemy = Physics2D.OverlapCircle(posB, 0.2f);
+
+        if(colliderEnemy == null)
+        {
+            posicionValida = true;
+        }
+        else
+        {
+            posicionValida = false;
+        }
+
+
+        if(distanciaValida == true && posicionValida == true)
+        {
             return true;
         }
-        
+        else
+        {
+            return false;
+        }
     }
+
 }
