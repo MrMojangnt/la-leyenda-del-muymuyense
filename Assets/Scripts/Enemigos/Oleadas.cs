@@ -19,7 +19,7 @@ public class Oleadas : MonoBehaviour
 
     //para verificar los tiempos
     private float temporizador;
-    private float intervalo = 5f;
+    private float intervalo = 3f;
     private bool spawneando = false;
     
 
@@ -38,7 +38,7 @@ public class Oleadas : MonoBehaviour
             spawneando = true;
             OleadaEnCurso = true;
             faseActual = 1;
-            Debug.Log("Caiste en una trampa");
+            Debug.Log("Caíste en una trampa");
             IniciarFase();
 
         } 
@@ -49,9 +49,7 @@ public class Oleadas : MonoBehaviour
     {
         if(OleadaEnCurso == false) return;
         else
-        {
-            Debug.Log(cantidadEnemiesActual);
-            
+        {            
 
             if(cantidadEnemies <= 0) return;
             if(spawneando == true)
