@@ -126,8 +126,9 @@ public class EscombroPendiente
     {
         this.posicionImpacto = posicionImpacto;
         this.radioImpacto = Mathf.Max(0.5f, radioImpacto);
-        this.tiempoCaidaRestante = Mathf.Max(0.2f, danoEntidades);
-        this.danoEntidades = Math.Max(0f, danoEstructuras);
+        this.tiempoCaidaRestante = Mathf.Max(0.2f, tiempoAviso);
+        this.danoEntidades = Math.Max(0f, danoEntidades);
+        this.danoEstructuras = Mathf.Max(0f, danoEstructuras);
         this.objetoAlertaVisual = null;
     }
 }
