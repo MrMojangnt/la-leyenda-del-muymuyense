@@ -139,7 +139,7 @@ public class InteractuablePlayer : MonoBehaviour
                 StartCoroutine(Escribir(ObjetoInteractuador.Dialogos[indexDialogo]));
             }
         }
-        else
+        if (ObjetoInteractuador.AleatoriosDialogos == true)
         {
             indexDialogo = 0;
             PanelDeDialogo.SetActive(false);
