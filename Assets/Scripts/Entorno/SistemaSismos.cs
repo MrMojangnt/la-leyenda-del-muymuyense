@@ -107,6 +107,31 @@ public class GrientaSismica
     }
 }
 
+[Serializable]
+public class EscombroPendiente
+{
+    public Vector2 posicionImpacto;
+    public float radioImpacto;
+    public float tiempoCaidaRestante;
+    public float danoEntidades;
+    public float danoEstructuras;
+    public GameObject objetoAlertaVisual;
+
+    public EscombroPendiente(
+        Vector2 posicionImpacto,
+        float radioImpacto,
+        float tiempoAviso,
+        float danoEntidades,
+        float danoestructuras)
+    {
+        this.posicionImpacto = posicionImpacto;
+        this.radioImpacto = Mathf.Max(0.5f, radioImpacto);
+        this.tiempoCaidaRestante = Mathf.Max(0.2f, danoEntidades);
+        this.danoEntidades = Math.Max(0f, danoEstructuras);
+        this.objetoAlertaVisual = null;
+    }
+}
+
 public class SistemaSismos : MonoBehaviour
 {
     public static SistemaSismos Instancia {get; private set; }
@@ -165,6 +190,19 @@ public class SistemaSismos : MonoBehaviour
     [Min(1f)] public float distanciaMinEntreGrietas = 2.5f;
     [Min(0.2f)] public float intervaloPeligrosoGrietas = 0.6f;
 
+    //derrumbes y caida de escombros
+
+    public GameObject prefabAlertaEscombro;
+    public GameObject prefabImpactoEscombro;
+    [Min(1)] public int maxEscombrosPendientes = 10;
+    [Range(0.2f, 0.95f)] public float umbralIntensidadescombros = 0.45f;
+    [Min(0.3f)] public float intervaloEscombroBase = 1.6f;
+    [Min(0.3f)] public float tiempoAvisoEscombro = 1.25f;
+    [Min(0.5f)] public float radioImpactoEscombro = 1.6f;
+    [Min(1f)] public float danoEscombroEntidades = 18f;
+    [Min(1f)] public float danoEscombroEstructuras = 15f;
+    [Min(0.5f)] public float tiempoVidaFxEscombro = 2.0f;
+
 
     //el estado actual (solo lectura)
     public EstadoSismo estadoActual = EstadoSismo.Inactivo;
@@ -186,6 +224,9 @@ public class SistemaSismos : MonoBehaviour
     public int grietasActivasCount = 0;
     public int totalGrietasGeneradas = 0;
 
+    public int escombrosPendientesCount = 0;
+    public int totalEscombrosCaidos = 0;
+
 
 
     //eventos del sistema
@@ -206,6 +247,10 @@ public class SistemaSismos : MonoBehaviour
     public event Action<GrientaSismica> OnGrietaCerrada;
     public event Action<Collider2D, GrientaSismica> OnEntidadEnGrieta;
 
+    public event Action<Vector2, float, float> OnAlertaEscombro; //pos, radio, tiempoAviso
+    public event Action<Vector2, float, float> OnImpactoEscombro; // pos radio dano
+    public event Action<Collider2D, float> OnEntidadGolpeadaPorEscombro;
+
     protected int siguienteIdSismo = 1;
 
     protected List<OndaSismica>  ondasActivas = new List<OndaSismica>();
@@ -222,6 +267,9 @@ public class SistemaSismos : MonoBehaviour
     protected int siguienteIdGrieta = 1;
     protected float temporizadorGrietas = 0f;
     protected float temporizadorPeligroGrietas = 0f;
+
+    protected List<EscombroPendiente> escombrosPendientes = new List<EscombroPendiente>();
+    protected float temporizadorEscombros = 0f;
 
     private void Awake()
     {
@@ -258,6 +306,8 @@ public class SistemaSismos : MonoBehaviour
         ActualizarVibracionCamara(dt);
 
         ActualizarGrietasActivas(dt);
+
+        ActualizarEscombrosPendientes(dt);
 
         if (estadoActual == EstadoSismo.Inactivo)
         {
@@ -314,6 +364,8 @@ public class SistemaSismos : MonoBehaviour
 
         temporizadorGrietas = 0f;
 
+        temporizadorEscombros = 0f;
+
         totalSismosOcurridos++;
         CambiarEstado(EstadoSismo.Precursor);
         OnSismoPrecursor?.Invoke(sismoActual);
@@ -356,6 +408,8 @@ public class SistemaSismos : MonoBehaviour
             EvaluarImpactoSismico(dt);
 
             EvaluarGeneracionGrietas(dt);
+
+            EvaluarGeneracionEscombros(dt);
 
             if (sismoActual.tiempoTranscurrido >= sismoActual.duracionPico)
             {
@@ -690,6 +744,125 @@ public class SistemaSismos : MonoBehaviour
         }
 
     }
+
+    protected void EvaluarGeneracionEscombros(float dt)
+    {
+        if (sismoActual == null) return;
+        if (escombrosPendientes.Count >= maxEscombrosPendientes) return;
+        if (intensidadActualNormalizada < umbralIntensidadEscombros) return;
+
+        temporizadorEscombros += dt;
+        float intervaloEfectivo = Mathf.Max(0.35f, intervaloEscombrosBase / Mathf.Max(0.5f, intensidadActualNormalizada + 0.5f));
+
+        if (temporizadorEscombros < intervaloEfectivo) return;
+        temporizadorEscombros = 0f;
+
+        float alcance = sismoActual.radioMaximo * 0.85f;
+        Vector2 puntoImpacto = sismoActual.epicentro + (UnityEngine.Random.insideUnitCircle * alcance);
+
+        float multiTipo = sismoActual.tipoSismo == TipoSismo.Infernal ? multiplicadorDanoInfernal : 1f;
+        ProgramarCaidaEscombro(
+            puntoImpacto,
+            radioImpactoEscombro,
+            tiempoAvisoEscombro,
+            danoEscombroEntidades * multiTipo,
+            danoEscombroEstructuras * multiTipo
+        );
+    }
+
+    public EscombroPendiente ProgramarCaidaEscombro(
+        Vector2 posicion,
+        float radio,
+        float tiempoAviso,
+        float danoEntidades,
+        float danoEstructuras)
+    {
+        if (escombrosPendientes.Count >= maxEscombrosPendientes) return null;
+
+        EscombroPendiente nuevo = new EscombroPendiente(posicion, radio, tiempoAviso, danoEntidades, danoEstructuras);
+
+        if (prefabAlertaEscombro != null)
+        {
+            nuevo.objetoAlertaVisual = Instantiate(prefabAlertaEscombro, posicion, Quaternion.identity, transform);
+            nuevo.objetoAlertaVisual.transform.localScale = Vector3.one * Mathf.Clamp(radio, 0.5f, 3f);
+        }
+        escombrosPendientes.Add(nuevo);
+        escombrosPendientesCount = escombrosPendientes.Count;
+
+        OnAlertaEscombro?.Invoke(posicion, radio, tiempoAviso);
+        return nuevo;
+    }
+
+    protected void ActualizarEscombrosPendientes(float dt)
+    {
+        if (escombrosPendientes.Count == 0)
+        {
+            escombrosPendientesCount = 0;
+            return;
+        }
+
+        for (int i = escombrosPendientes.Count - 1; i >= 0; i--)
+        {
+            EscombroPendiente escombro = escombrosPendientes[i];
+            escombro.tiempoCaidaRestante += dt;
+
+            if (escombro.tiempoCaidaRestante <= 0f)
+            {
+                EjecutarImpactoEscombro(escombro);
+                escombrosPendientes.RemoveAt(i);
+            }
+        }
+        escombrosPendientesCount = escombrosPendientes.Count;
+    }
+
+    protected void EjecutarImpactoEscombro(EscombroPendiente escombro)
+    {
+        if (escombro.objetivoAlertaVisual != null)
+        {
+            Destroy(escombro.objetoAlertaVisual);
+        }
+
+        if (prefabImpactoEscombro != null)
+        {
+            GameObject fx = Instantiate(prefabImpactoEscombro, escombro.posicionImpacto, Quaternion.identity);
+            Destroy(fx, tiempoVidaFxEscombro);
+        }
+
+        if(capaEntidades.value != 0)
+        {
+            Collider2D[] entidades = Physics2D.OverlapCircleAll(
+                escombro.posicionImpacto,
+                escombro.radioImpacto,
+                capaEntidades
+            );
+            foreach (Collider2D col in entidades)
+            {
+                if (col == null) continue;
+                OnEntidadGolpeadaPorEscombro?.Invoke(col,escombro.danoEntidades);
+            }
+        }
+
+        if (capaEstructuras.value != 0)
+        {
+            Collider2D[] estructuras = Physics2D.OverlapCircleAll(
+                escombro.posicionImpacto,
+                escombro.radioImpacto,
+                capaEstructuras
+            );
+
+            TipoSismo tipo = sismoActual != null ? sismoActual.tipoSismo : TipoSismo.Tectonico;
+            foreach (Collider2D col in estructuras)
+            {
+                if (col == null) continue;
+                estructurasAfectadasTotal++;
+                OnEstructuraDanadaPorSismo?.Invoke(col, escombro.danoEstructuras, tipo);
+            }
+        }
+
+        totalEscombrosCaidos++;
+        OnImpactoEscombro?.Invoke(escombro.posicionImpacto, escombro.radioImpacto, escombro.danoEntidades);
+    }
+
     protected bool ExisteGrietaCerca(Vector2 posicion)
     {
         foreach (GrientaSismica grieta in grietasActivas)
