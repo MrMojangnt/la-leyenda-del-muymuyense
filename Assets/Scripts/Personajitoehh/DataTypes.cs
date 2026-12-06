@@ -13,12 +13,13 @@ using System;
     };
 
     //estados
-    public enum healthState
+    public enum statusEffect
     {
         normal,
         poisoned,
         boosted,
         flow,
+        ebrio,
     }
 
     //tipos de daño

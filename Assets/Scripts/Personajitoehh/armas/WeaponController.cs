@@ -90,7 +90,7 @@ public class WeaponController: MonoBehaviour
         else
         {
             nombreActual = "super_punch";
-            damageActual = portadorArma.Strenght;
+            damageActual = portadorArma._strenght;
             durabilidadActual = int.MaxValue;
             pesoActual = 0;
             alcanceActual = 5;
