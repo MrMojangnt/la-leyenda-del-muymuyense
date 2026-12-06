@@ -1,6 +1,7 @@
+using System;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.Localization.SmartFormat.PersistentVariables;
 
 public class mainCharacter : Characters
 {
@@ -134,7 +135,7 @@ public class mainCharacter : Characters
         }
     }   
     
-  
+    
     public Vector2 GetPointerInput()
     {
         if(Mouse.current == null) return Vector2.zero;
@@ -220,7 +221,8 @@ public class mainCharacter : Characters
     void AtacarADistancia()
     {
         if(proyectilPrefab == null) return;
-        if(!ConsultarCooldown(2, weaponInUse.weapon.cooldownAtaque - 0.5f)) return;
+        if(weaponInUse == null) return;
+        if(!ConsultarCooldown(2, weaponInUse.weapon.cooldownAtaque - 0.2f)) return;
 
         float potencia = SacarPotencia();
 
@@ -239,7 +241,7 @@ public class mainCharacter : Characters
         GameObject instancia = Instantiate(proyectilPrefab, puntoOrigen, Quaternion.identity);
         if(instancia.TryGetComponent(out Proyectil proyectil))
         {
-            int danoArma = weaponInUse != null ? weaponInUse.damageActual : 0;
+            int danoArma = (weaponInUse != null ? weaponInUse.damageActual : 0) + Convert.ToInt32(potencia * 2f);
             proyectil.Configurar(this, direccion, potencia, danoAdicional : danoArma);
         }
 
@@ -252,23 +254,31 @@ public class mainCharacter : Characters
         if(IsPressing == true)
         {
             TemporizadorPotencia += Time.deltaTime;
+    
+            switch (TemporizadorPotencia)
+            {
+                case float when TemporizadorPotencia <= 0.35f && TemporizadorPotencia > 0f:
+                    potencia = 1;
+                    return potencia;
+                case float when TemporizadorPotencia <= 0.7f && TemporizadorPotencia > 0.35f:
+                    potencia = 2;
+                    return potencia;
+                case float when TemporizadorPotencia <= 1.05f && TemporizadorPotencia > 0.7f:
+                    potencia = 3;
+                    return potencia;
+                case float when TemporizadorPotencia <= 1.4f && TemporizadorPotencia > 1.05f:
+                    potencia = 4;
+                    return potencia;
+                case float when TemporizadorPotencia <= 1.75f && TemporizadorPotencia > 1.4f:
+                    potencia = 5;
+                    return potencia;
+                case float when TemporizadorPotencia >1.75f:
+                    potencia = 6f;
+                    return potencia;
+                default:
+                    return potencia;
+            }
 
-            if(TemporizadorPotencia > 5f)
-            {
-                TemporizadorPotencia = 5f;
-                potencia = TemporizadorPotencia;
-                return potencia;
-            }
-            else if (TemporizadorPotencia < 1)
-            {
-                potencia = 1f;
-                return potencia;
-            }
-            else
-            {
-                potencia = TemporizadorPotencia;
-                return potencia;
-            }
         }
         else
         {

@@ -14,7 +14,7 @@ public class Proyectil : MonoBehaviour
         lanzador = Tirador;
         
         if(lanzador.weaponInUse.weapon == null) return;
-        velocidad = potencia *3.5f;
+        velocidad = potencia + 1.5f;
         
         direccion = dir.sqrMagnitude > 0.0001f ? dir.normalized : Vector2.right;
         danoExtra = danoAdicional;
