@@ -155,8 +155,9 @@ MonoBehaviour:
   _Race: 1
   _HealthState: 0
   weaponInUse: {fileID: 0}
-  Enemigo: {fileID: 11400000, guid: 907cfa480632a7e0f946cc6e2829cac7, type: 2}
+  enemieDataInstancia: {fileID: 0}
   player: {fileID: 0}
+  DistanciaPlayerEnemy: 0
   rangoDeteccion: 0
   rangoAtaque: 0
   cooldownAtaque: 0

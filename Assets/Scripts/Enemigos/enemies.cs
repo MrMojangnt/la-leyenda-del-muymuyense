@@ -3,8 +3,10 @@ using UnityEngine;
 public class Enemies : Characters
 {
     protected int xp_otorged; //la xp que deja al jugador
-    [SerializeField] private EnemieData Enemigo;
+    [SerializeField] private EnemieData enemieDataInstancia;
     public GameObject player;
+
+    public float DistanciaPlayerEnemy;
 
     [Header("Rangos")]
 
@@ -44,9 +46,9 @@ public class Enemies : Characters
         Vector3 playerPos = player.transform.position;
         Vector3 enemyPos = transform.position;
 
-        float distanciaAB = Vector3.Distance(playerPos, enemyPos);
+        DistanciaPlayerEnemy = Vector3.Distance(playerPos, enemyPos);
 
-        if(distanciaAB <= rangoDeteccion)
+        if(DistanciaPlayerEnemy <= rangoDeteccion)
         {
             Perseguir();
         }
@@ -84,6 +86,44 @@ public class Enemies : Characters
         _speed *= -1;
     }
 
+    //temporal mientras sigue pendiente la ia del enemigo
+    void Atacar()
+    {
+        if (weaponInUse == null)
+        {
+            weaponInUse = GetComponentInChildren<WeaponController>();
+        }
+
+        var TipoAlcance = weaponInUse != null?
+        weaponInUse.weapon.tipoAlcance: _tipoAlcance.puno;
+
+        switch (TipoAlcance)
+        {
+            case _tipoAlcance.CuerpoACuerpo:
+                AtacarCuerpoACuerpo();
+                break;
+            default:
+                Debug.Log("Error, no hay tipo alcance");
+                break;
+
+        }
+    }
+
+    private void AtacarCuerpoACuerpo()
+    {
+        if(enemieDataInstancia.arma == null) return;
+        var targetCollider = player.GetComponent<Collider2D>();
+        if(targetCollider == null) return;
+
+        var targetScript = targetCollider.GetComponentInParent<mainCharacter>();
+        if(targetScript == null) return;
+
+        if(DistanciaPlayerEnemy <= rangoAtaque)
+        {
+            targetScript.RecibirDano(targetScript, damageType.Enemy, enemigo: this);
+        }
+        
+    }
     //para verificar la posicion de la linea
     /*
     private void OnDrawGizmos()

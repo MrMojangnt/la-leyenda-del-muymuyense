@@ -72,7 +72,7 @@ public static class MyUtilities
 
         //para verificar que el enemigo no spawnee en una piedra por ejemplo, sino solo en tierra o piso
         bool posicionValida;
-        Collider2D colliderEnemy = Physics2D.OverlapCircle(posB, 0.2f);
+        Collider2D colliderEnemy = Physics2D.OverlapCircle(posB, 0.6f);
 
         if(colliderEnemy == null)
         {

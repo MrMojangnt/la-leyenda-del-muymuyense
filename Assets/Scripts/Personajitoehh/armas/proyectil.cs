@@ -2,16 +2,20 @@ using UnityEngine;
 
 public class Proyectil : MonoBehaviour
 {
-    [SerializeField] private float velocidad = 14;
+    [SerializeField] private float velocidad;
     [SerializeField] private float tiempoVida = 3f;
 
     private Vector2 direccion = Vector2.right;
     private Characters lanzador;
     private int danoExtra;
 
-    public void Configurar(Characters Tirador, Vector2 dir, int danoAdicional = 0)
+    public void Configurar(Characters Tirador, Vector2 dir, float potencia, int danoAdicional = 0)
     {
         lanzador = Tirador;
+        
+        if(lanzador.weaponInUse.weapon == null) return;
+        velocidad = potencia *3.5f;
+        
         direccion = dir.sqrMagnitude > 0.0001f ? dir.normalized : Vector2.right;
         danoExtra = danoAdicional;
 

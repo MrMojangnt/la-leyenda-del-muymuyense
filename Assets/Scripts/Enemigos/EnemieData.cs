@@ -7,6 +7,7 @@ public class EnemieData : ScriptableObject
 {
     public Sprite enemieSprite;
     public race raza;
+    public WeaponData arma;
     public int strenght;
     public int speed;
     public int defense;
