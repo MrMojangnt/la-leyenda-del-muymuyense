@@ -15,7 +15,9 @@ MonoBehaviour:
   weaponImage: {fileID: -415446080585258355, guid: 991107914f15a2f5691a40f7ba9e8d7b, type: 3}
   nombre: Arco
   damage: 15
+  potencia: 0
   durabilidad: 50
   alcance: 25
+  cooldownAtaque: 0.5
   tipoAlcance: 2
   peso: 1

@@ -15,9 +15,13 @@ public class WeaponData: ScriptableObject
     public Sprite weaponImage;
     public string nombre;
     public int damage;
+    [Range(0,5)]
+    public int potencia;
     public int durabilidad;
     public int alcance;
+    public float cooldownAtaque;
     public _tipoAlcance tipoAlcance;  
     [Range(0,10)]
     public int peso;
+    public GameObject proyectilPrefab;
 }

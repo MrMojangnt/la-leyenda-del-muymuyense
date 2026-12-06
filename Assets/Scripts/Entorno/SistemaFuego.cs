@@ -20,7 +20,6 @@ public enum TipoCombustible
 {
     Pasto,
     Madera,
-    Aceite,
     Azufre
 }
 
@@ -90,6 +89,10 @@ public class SistemaFuego : MonoBehaviour
 
     public SistemaTormentaElectrica sistemaTormenta;
 
+    public Transform oyenteAudio; // si queda vacio este usara lacam principal
+    public AudioSource fuenteAudioNormal;
+    public AudioSource fuenteAudioInfernal;
+
     //prefabsvisuales, ests son  opcionales
     public GameObject prefabLlama;
     public GameObject prefabSueloQuemado;
@@ -98,6 +101,8 @@ public class SistemaFuego : MonoBehaviour
 
     public GameObject prefabBrasa;
     public GameObject prefabExplosion;
+
+    public GameObject prefabVapor;
 
     //limites y rejila espacial
     [Min(5)] public int maxNodosActivos = 80;
@@ -163,6 +168,27 @@ public class SistemaFuego : MonoBehaviour
     [Min(5f)] public float danoExplosionAzufre = 25f;
     [Min(1)] public int fuegosSecundariosExplosion = 3;
 
+    //extincion con agua normal para el fuego no infernal
+    [Min(1f)] public float reduccionCombustibleAgua = 10f;
+    [Range(0.1f, 1f)] public float reduccionIntensidadAgua = 0.45f;
+    [Min(0.01f)] public float bonusHumedadPorAgua = 0.06f;
+    [Min(0.5f)] public float tiempoVidaVapor = 2.0f;
+
+    //audio ambiengzl por proximidad
+    [Min(2f)] public float radioAudicionFuego = 14f;
+    [Min(0.5f)] public float velocidadSuavizadoAudio = 4f;
+    [Range(0f, 1f)] public float volumenMaximoNormal = 0.85f;
+    [Range(0f, 1f)] public float volumenMaximoInfernal = 0.95f;
+    [Range(0.5f, 1.5f)] public float pitchMinimoFuego = 0.85f;
+    [Range(0.5f, 2f)] public float pitchMaximoFuego = 1.25f;
+
+    // depuracion visual (gizmos)
+    public bool mostrarGizmosFuego = true;
+    public bool mostrarRadioCalor = false;
+    public bool mostrarRadioCorrupcion = true;
+    public bool mostrarRadioAudicion = false;
+    public bool mostrarDireccionViento = true;
+
     //estado actual para lectura unicamente
     public int nodosActivosCount = 0;
     public int totalFuegosIniciados = 0;
@@ -180,6 +206,13 @@ public class SistemaFuego : MonoBehaviour
     public int brasasLanzadasTotal = 0;
     public int explosionesAzufreTotal = 0;
 
+    public int fuegosapagadosConAgua = 0;
+    public int vaporGeneradoTotal = 0;
+
+    public float volumenActualNormal = 0f;
+    public float volumenActualInfernal = 0f;
+    public float distanciaFuegoMasCercano = float.MaxValue;
+
     //eventos para conectar como el audio, vfx, estructs y ui
     public event Action<NodoFuego> OnFuegoIniciado;
     public event Action<NodoFuego> OnFuegoExtinguido;
@@ -195,6 +228,12 @@ public class SistemaFuego : MonoBehaviour
     public event Action<Collider2D, float> OnExposicionCalorHumo;
     public event Action<Vector2, Vector2> OnBrasaVoladoraLanzada;
     public event Action<Vector2, float, float> OnExplosionFuego;
+
+    public event Action<NodoFuego>OnFuegoApagadoConAgua;
+    public event Action<Vector2, float> OnVaporGenerado;
+
+    public event Action<float, float> OnActualizacionAudioFuego; // noraml e infernal
+
 
     protected List<NodoFuego> nodosActivos = new List<NodoFuego>();
     protected HashSet<Vector2Int> celdasOcupadas = new HashSet<Vector2Int>();
@@ -219,7 +258,7 @@ public class SistemaFuego : MonoBehaviour
         }
     }
 
-    private void Oestroy()
+    private void OnDestroy()
     {
         if (sistemaTormenta != null)
         {
@@ -237,6 +276,7 @@ public class SistemaFuego : MonoBehaviour
         if (DirectorClima.Instancia != null && DirectorClima.Instancia.climaPausado) return;
 
         ActualizarHumedadTerreno(Time.deltaTime);
+        ActualizarAudioAmbiental(Time.deltaTime);
 
         if (nodosActivos.Count == 0)
         {
@@ -385,7 +425,7 @@ public class SistemaFuego : MonoBehaviour
         else
         {
             float bonusSequedad = (1f - humedadTerreno) * 0.15f;
-            float objetivoIntensidad = Mathf.Clamp01(0.70f + bonusSequedad + (viento +  0.02f));
+            float objetivoIntensidad = Mathf.Clamp01(0.70f + bonusSequedad + (viento *  0.02f));
             nodo.intensidad = Mathf.MoveTowards(nodo.intensidad, objetivoIntensidad, velocidadCrecimiento * dt);
 
             if (nodo.intensidad < 0.4f) nodo.estado = EstadoFuego.Iniciando;
@@ -451,7 +491,7 @@ public class SistemaFuego : MonoBehaviour
                 return true;
 
         }
-        return true;
+        return false;
     }
 
     private void EvaluarPropagacionNodo(NodoFuego nodo, float vientoActual, float dt)
@@ -597,6 +637,7 @@ public class SistemaFuego : MonoBehaviour
     {
         if (nodosActivos.Count >= maxNodosActivos) return;
         if (vientoActual < umbralVientoBrasas) return;
+        if (nodo.estado == EstadoFuego.Extinguiendose || nodo.intensidad < 0.5f) return;
         
         nodo.temporizadorBrasas += dt;
         float  factorViento = Mathf.Clamp(vientoActual / umbralVientoBrasas, 1f, 3f);
@@ -678,21 +719,381 @@ public class SistemaFuego : MonoBehaviour
         OnExplosionFuego?.Invoke(nodo.posicion, radioExplosionAzufre, danoExplosionAzufre);
     }
 
-    private void OnDrawGizmosSelected()
+    public int AplicarAguaEnArea(Vector2 centro, float radio, float potencia = 1f)
     {
-        if (nodosActivos == null) return;
+        int nodosApagados = 0;
+        float potenciaClamped = Mathf.Clamp(potencia, 0.1f, 3f);
+
+        for (int i = nodosActivos.Count - 1; i >= 0; i--)
+        {
+            NodoFuego nodo = nodosActivos[i];
+
+            //el fuego infernal es completamente inmune al agua
+            if (nodo.tipoFuego == TipoFuego.Infernal) continue;
+
+            float distancia = Vector2.Distance(centro, nodo.posicion);
+            if (distancia > radio) continue;
+
+
+            float factorDistancia = 1f - Mathf.Clamp01(distancia / Mathf.Max(0.01f, radio));
+            float efectoFinal = potenciaClamped * Mathf.Lerp(0.4f, 1f, factorDistancia);
+
+            if (EnfriarNodoConAgua(i, efectoFinal))
+            {
+                nodosApagados++;
+            }
+
+        }
+
+        if (nodosApagados > 0)
+        {
+            humedadTerreno = Mathf.Clamp01(humedadTerreno + (bonusHumedadPorAgua * nodosApagados));
+        }
+
+        return nodosApagados;
+    }
+
+    public int AplicarAguaEnLinea(Vector2 origen, Vector2 destino, float anchoChorro = 1.2f, float potencia = 1f)
+    {
+        int nodosApagados = 0;
+        float distanciaTotal = Vector2.Distance(origen, destino);
+        if (distanciaTotal <= 0.1f) return AplicarAguaEnArea(origen, anchoChorro, potencia);
+
+        int pasos = Mathf.Max(2, Mathf.CeilToInt(distanciaTotal / Mathf.Max(0.5f, anchoChorro * 0.75f)));
+       
+
+
+        for (int p = 0; p <= pasos; p++)
+        {
+            float t = (float)p / pasos;
+            Vector2 puntoMuestra = Vector2.Lerp(origen, destino, t);
+            nodosApagados += AplicarAguaEnArea(puntoMuestra, anchoChorro * 0.5f, potencia * 0.7f);
+        }
+
+        return nodosApagados;
+    }
+
+
+    protected bool EnfriarNodoConAgua(int indice, float efectoFinal)
+    {
+        NodoFuego nodo = nodosActivos[indice];
+        nodo.combustibleActual -= reduccionCombustibleAgua * efectoFinal;
+        nodo.intensidad = Mathf.Max(0f, nodo.intensidad - (reduccionIntensidadAgua * efectoFinal));
+
+        GenerarVaporEnPosicion(nodo.posicion, Mathf.Clamp01(efectoFinal));
+
+        if (nodo.combustibleActual <= 0f || nodo.intensidad <= 0.05f)
+        {
+            fuegosapagadosConAgua++;
+            OnFuegoApagadoConAgua?.Invoke(nodo);
+            ExtinguirNodoPorIndice(indice);
+            return true;
+        }
+
+        return false;
+    }
+
+    protected void GenerarVaporEnPosicion(Vector2 posicion, float intensidadVapor)
+    {
+        vaporGeneradoTotal++;
+        OnVaporGenerado?.Invoke(posicion, intensidadVapor);
+
+        if (prefabVapor != null)
+        {
+            GameObject vapor = Instantiate(prefabVapor, posicion, Quaternion.identity);
+            Destroy(vapor, tiempoVidaVapor);
+        }
+    }
+
+    public void AsignarOyenteAudio(Transform nuevoOyente)
+    {
+        oyenteAudio = nuevoOyente;
+    }
+
+    protected void ActualizarAudioAmbiental(float dt)
+    {
+        float objetivoNormal = 0f;
+        float objetivoInfernal = 0f;
+        distanciaFuegoMasCercano = float.MaxValue;
+
+        
+        if (nodosActivos.Count > 0)
+        {
+            Vector2 posOyente = ObtenerPosicionOyente();
+            float sumaInfluenciaNormal = 0f;
+            float sumaInfluenciaInfernal = 0f;
+
+            foreach (NodoFuego nodo in nodosActivos)
+            {
+                float dist = Vector2.Distance(posOyente, nodo.posicion);
+                if (dist < distanciaFuegoMasCercano)
+                {
+                    distanciaFuegoMasCercano = dist;
+                }
+                if (dist >= radioAudicionFuego) continue;
+
+
+                float factorCercania = 1f - Mathf.Clamp01(dist / radioAudicionFuego);
+                float influencia = factorCercania * factorCercania * nodo.intensidad;
+
+                if (nodo.tipoFuego == TipoFuego.Infernal)
+                    sumaInfluenciaInfernal += influencia;
+
+                else
+                    sumaInfluenciaNormal += influencia;
+            }
+
+            objetivoNormal = Mathf.Clamp01(sumaInfluenciaNormal) * volumenMaximoNormal;
+            objetivoInfernal = Mathf.Clamp01(sumaInfluenciaInfernal) * volumenMaximoInfernal;
+        }
+
+        volumenActualNormal = Mathf.MoveTowards(volumenActualNormal, objetivoNormal, velocidadSuavizadoAudio * dt);
+        volumenActualInfernal = Mathf.MoveTowards(volumenActualInfernal, objetivoInfernal, velocidadSuavizadoAudio * dt);
+
+        float vientoActual = DirectorClima.Instancia != null ? DirectorClima.Instancia.fuerzaVientoactual : 0f;
+        float factorPitch = Mathf.Clamp01((intensidadGlobalPromedio * 0.7f) + (vientoActual * 0.03f));
+        float pitchObjetivo = Mathf.Lerp(pitchMinimoFuego, pitchMaximoFuego, factorPitch);
+
+        AplicarEstadoFuenteAudio(fuenteAudioNormal, volumenActualNormal, pitchObjetivo);
+        AplicarEstadoFuenteAudio(fuenteAudioInfernal, volumenActualInfernal, pitchObjetivo * 0.9f);
+
+        OnActualizacionAudioFuego?.Invoke(volumenActualNormal, volumenActualInfernal);
+    }
+
+    protected Vector2 ObtenerPosicionOyente()
+    {
+        if (oyenteAudio != null) return oyenteAudio.position;
+        if (Camera.main != null) return Camera.main.transform.position;
+        return transform.position;
+
+
+    }
+
+    protected void AplicarEstadoFuenteAudio(AudioSource fuente, float volumen, float pitch)
+    {
+        if (fuente == null) return;
+
+        fuente.volume = volumen;
+        fuente.pitch = pitch;
+
+        if (volumen  > 0.01)
+        {
+            if (!fuente.isPlaying) fuente.Play();
+        }
+        else if (fuente.isPlaying)
+        {
+            fuente.Stop();
+        }
+    }
+
+    public NodoFuego ObtenerNodoMasCercano(Vector2 posicion, float radioMaximo = 15f, bool incluirInfernales = true)
+    {
+        NodoFuego mejorNodo = null;
+        float mejorDistancia = float.MaxValue;
 
         foreach (NodoFuego nodo in nodosActivos)
         {
-            //amarillo al iniciar, naranja activo, rojo intenso, gris al apagarse
-            if (nodo.estado == EstadoFuego.Iniciando) Gizmos.color = Color.yellow;
-            else if (nodo.estado == EstadoFuego.Activo) Gizmos.color = new Color(1f, 0.5f, 0f, 0.8f);
-            else if (nodo.estado == EstadoFuego.Intenso) Gizmos.color = Color.red;
-            else Gizmos.color = Color.gray;
+            if (!incluirInfernales && nodo.tipoFuego == TipoFuego.Infernal) continue;
 
-            Gizmos.DrawWireSphere(nodo.posicion, tamanoCelda * 0.5f * Mathf.Max(0.3f, nodo.intensidad));
+            float dist = Vector2.Distance(posicion, nodo.posicion);
+            if (dist > radioMaximo) continue;
+
+            if (dist < mejorDistancia)
+            {
+                mejorDistancia = dist;
+                mejorNodo = nodo;
+            }
+        }   
+        return mejorNodo;
+    }
+
+    public int ContarFuegosEnArea(Vector2 centro, float radio, bool soloInfernales = false)
+    {
+        int contador = 0;
+
+        foreach (NodoFuego nodo in nodosActivos)
+        {
+            if (soloInfernales && nodo.tipoFuego != TipoFuego.Infernal) continue;
+
+            if (Vector2.Distance(centro, nodo.posicion) <= radio)
+            {
+                contador++;
+            }
+        }
+        return contador;
+    }
+
+    public float ObtenerNivelPeligroTermico(Vector2 posicion, float radio = 6f)
+    {
+        if (nodosActivos.Count == 0 || radio <= 0.01f) return 0f;
+
+        float peligroAcumulado = 0f;
+
+        foreach (NodoFuego nodo in nodosActivos)
+        {
+            float dist = Vector2.Distance(posicion, nodo.posicion);
+            if (dist > radio) continue;
+
+            float factorCercania = 1f - Mathf.Clamp01(dist / radio);
+            float pesoTipo = nodo.tipoFuego == TipoFuego.Infernal ? 1.5f : 1;
+            peligroAcumulado += factorCercania * nodo.intensidad * pesoTipo * 0.45f; 
+        
+        }
+
+        return Mathf.Clamp01(peligroAcumulado);
+
+    }
+
+    public Vector2 ObtenerDireccionRescapeFuego(Vector2 posicion, float radioDeteccion = 5f)
+    {
+        Vector2 vectorEscape = Vector2.zero;
+        int  focosCercanos = 2;
+
+        foreach (NodoFuego nodo in nodosActivos)
+        {
+            Vector2 diferencia = posicion - nodo.posicion;
+            float dist = diferencia.magnitude;
+
+            if  (dist > radioDeteccion || dist < 0.001f) continue;
+
+            float peso = (1f - (dist / radioDeteccion)) * MathF.Max(0.3f, nodo.intensidad);
+            vectorEscape += diferencia.normalized * peso;
+            focosCercanos++;
+        }
+
+        if (focosCercanos == 0 || vectorEscape.sqrMagnitude < 0.001f)
+            return Vector2.zero;
+
+        return vectorEscape.normalized;
+    }
+
+
+
+    private void OnDrawGizmosSelected()
+    {
+        if (mostrarRadioAudicion)
+        {
+            Vector2 posOyente = oyenteAudio != null ? (Vector2)oyenteAudio.position : (Vector2)transform.position;
+            Gizmos.color = new Color(0f, 0.85f, 1f, 0.35f);
+            Gizmos.DrawWireSphere(posOyente, radioAudicionFuego);
+        }
+
+        if (mostrarDireccionViento && Application.isPlaying && DirectorClima.Instancia != null)
+        {
+            Vector2 origenViento = transform.position;
+            Vector2 dir = DirectorClima.Instancia.direccionViento.normalized;
+            float largo = Mathf.Clamp(DirectorClima.Instancia.fuerzaVientoactual * 0.4f, 1f, 6f);
+
+            Gizmos.color = Color.cyan;
+            Gizmos.DrawLine(origenViento, origenViento + (dir * largo));
+            Gizmos.DrawSphere(origenViento + (dir * largo), 0.15f);
+        } 
+        if (!mostrarGizmosFuego || nodosActivos == null) return;
+
+        foreach (NodoFuego nodo in nodosActivos)
+        {
+            // el morado es para el infernal, el amarillo, naranja, rojo o girs es para el normal
+
+            if (nodo.tipoFuego == TipoFuego.Infernal)
+            {
+                Gizmos.color = new Color(0.65f, 0f, 1f, 0.9f);
+            }
+            else if(nodo.estado == EstadoFuego.Iniciando)
+            {
+                Gizmos.color = Color.yellow;
+            }
+            else if (nodo.estado == EstadoFuego.Activo)
+            {
+                Gizmos.color = new Color(1f, 0.5f, 0f, 0.85f);
+            }
+            else if (nodo.estado == EstadoFuego.Intenso)
+            {
+                Gizmos.color = Color.red;
+            }
+            else
+            {
+                Gizmos.color = Color.gray;
+            }
+
+            float radioVisual = tamanoCelda * 0.5f * Mathf.Max(0.3f, nodo.intensidad);
+            Gizmos.DrawWireSphere(nodo.posicion, radioVisual);
+
+            if (mostrarRadioCorrupcion && nodo.tipoFuego == TipoFuego.Infernal)
+            {
+                Gizmos.color = new Color(0.8f, 0.2f, 1f, 0.25f);
+                Gizmos.DrawWireSphere(nodo.posicion, radioCorrupcionInfernal);
+            }
+
+            if (mostrarRadioCalor && nodo.intensidad >= umbralIntensidadAura)
+            {
+                Gizmos.color = new Color(1f, 0.35f, 0f, 0.2f);
+                Gizmos.DrawWireSphere(nodo.posicion, radioAuraCalor * nodo.intensidad);
+            }
+
         }
     }
+
+    public int ExtinguirTodosLosFuegos(bool incluirInfernales = false)
+    {
+        int apagados = 0;
+
+        for (int i = nodosActivos.Count -1; i >= 0; i--)
+        {
+            if (!incluirInfernales && nodosActivos[i].tipoFuego == TipoFuego.Infernal)
+                continue;
+
+            ExtinguirNodoPorIndice(i);
+            apagados++;
+        }
+
+        if (nodosActivos.Count == 0)
+        {
+            intensidadGlobalPromedio = 0f;
+            fuegosInfernalesActivos = 0;
+        }
+
+        return apagados;
+    }
+
+    public void ReiniciarSistemaFuego()
+    {
+        ExtinguirTodosLosFuegos(true);
+        celdasOcupadas.Clear();
+
+        siguienteIdNodo = 1;
+        humedadTerreno = 0.1f;
+        esTormentaSeca = false;
+
+
+        totalFuegosIniciados = 0;
+        totalFuegosExtinguidos = 0;
+        fuegosCorrompidosTotal = 0;
+        propagacionesExitosas = 0;
+        entidadesQuemadasTotal = 0;
+        estructurasDanadasTotal = 0;
+        brasasLanzadasTotal = 0;
+        explosionesAzufreTotal = 0;
+        fuegosapagadosConAgua = 0;
+        vaporGeneradoTotal = 0;
+
+        volumenActualNormal = 0f;
+        volumenActualInfernal = 0f;
+        distanciaFuegoMasCercano = float.MaxValue;
+
+        if (fuenteAudioNormal != null && fuenteAudioNormal.isPlaying) fuenteAudioNormal.Stop();
+        if (fuenteAudioInfernal != null && fuenteAudioInfernal.isPlaying) fuenteAudioInfernal.Stop();
+    }
+
+    public string ObtenerResumenEstado()
+    {
+        return $"[SistemaFuego] Activo: {nodosActivosCount}/{maxNodosActivos}" +
+        $"(Infernales: {fuegosInfernalesActivos}) | " +
+        $"Intensidad Prom: {intensidadGlobalPromedio:F2} | " +
+        $"Humedad: {humedadTerreno:P0} | " +
+        $"Tormenta Seca: {esTormentaSeca} | " +
+        $"Audio N/I: {volumenActualNormal:F2}/{volumenActualInfernal:F2}";
+    } 
+
 
     private void ActualizarHumedadTerreno(float dt)
     {
