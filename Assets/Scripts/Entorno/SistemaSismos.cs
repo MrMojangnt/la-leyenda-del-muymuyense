@@ -79,6 +79,34 @@ public class OndaSismica
     }
 }
 
+[Serializable]
+public class GrientaSismica
+{
+    public int id;
+    public Vector2 posicion;
+    public float radio;
+    public float duracionRestante;
+    public float duracionTotal;
+    public bool esInfernal;
+    public GameObject objetoVisual;
+
+    public GrientaSismica(
+        int id,
+        Vector2 posicion,
+        float radio,
+        float duracion,
+        bool esInfernal = false)
+    {
+        this.id = id;
+        this.posicion = posicion;
+        this.radio = Mathf.Max(0.5f, radio);
+        this.duracionTotal = Mathf.Max(2f, duracion);
+        this.duracionRestante = this.duracionTotal;
+        this.esInfernal = esInfernal;
+        this.objetoVisual = null;
+    }
+}
+
 public class SistemaSismos : MonoBehaviour
 {
     public static SistemaSismos Instancia {get; private set; }
@@ -125,6 +153,18 @@ public class SistemaSismos : MonoBehaviour
     [Min(0.2f)] public float duracionAturdimientoBase = 4.5f;
     [Min(0.5f)] public float fuerzaEmpujeDesbalanceo = 4.5f;
 
+    //grietas en el terreno
+    public GameObject prefabGrieta;
+    public GameObject prefabGrietaInfernal;
+    [Min(1)] public int maxGrietasActivas = 18;
+    [Range(0.2f, 0.95f)] public float umbralIntensidadGrieta = 0.55f;
+    [Min(0.5f)] public float intercaloGeneracionGrietas = 2.0f;
+    [Min(0.5f)] public float radioMinGrieta = 1.2f;
+    [Min(1f)] public float radioMaxGrieta = 2.8f;
+    [Min(5f)] public float duracionGrietaBase = 25f;
+    [Min(1f)] public float distanciaMinEntreGrietas = 2.5f;
+    [Min(0.2f)] public float intervaloPeligrosoGrietas = 0.6f;
+
 
     //el estado actual (solo lectura)
     public EstadoSismo estadoActual = EstadoSismo.Inactivo;
@@ -143,6 +183,9 @@ public class SistemaSismos : MonoBehaviour
     public int estructurasAfectadasTotal = 0;
     public int entidadesaturdidasTotal = 0;
 
+    public int grietasActivasCount = 0;
+    public int totalGrietasGeneradas = 0;
+
 
 
     //eventos del sistema
@@ -157,7 +200,11 @@ public class SistemaSismos : MonoBehaviour
     public event Action<DatosSismo, float> OnPulsoPrecursor; // sismo progresoi 0 a uno
 
     public event Action<Collider2D, float, TipoSismo> OnEstructuraDanadaPorSismo;
-    event Action<Collider2D, float, Vector2> OnEntidadAturdidaPorSismo; // entidad duracion y sismo
+    public event Action<Collider2D, float, Vector2> OnEntidadAturdidaPorSismo; // entidad duracion y sismo
+
+    public event Action<GrientaSismica> OnGrietaGenerada;
+    public event Action<GrientaSismica> OnGrietaCerrada;
+    public event Action<Collider2D, GrientaSismica> OnEntidadEnGrieta;
 
     protected int siguienteIdSismo = 1;
 
@@ -170,6 +217,11 @@ public class SistemaSismos : MonoBehaviour
     protected float temporizadorAlertaPrecursora = 0f;
 
     protected float temporizadorImpactoSismico = 0f;
+
+    protected List<GrientaSismica> grietasActivas = new List<GrientaSismica>();
+    protected int siguienteIdGrieta = 1;
+    protected float temporizadorGrietas = 0f;
+    protected float temporizadorPeligroGrietas = 0f;
 
     private void Awake()
     {
@@ -203,6 +255,9 @@ public class SistemaSismos : MonoBehaviour
         if (DirectorClima.Instancia != null && DirectorClima.Instancia.climaPausado) return;
 
         ActualizarOndasSismicas(dt);
+        ActualizarVibracionCamara(dt);
+
+        ActualizarGrietasActivas(dt);
 
         if (estadoActual == EstadoSismo.Inactivo)
         {
@@ -211,7 +266,7 @@ public class SistemaSismos : MonoBehaviour
         }
 
         ActualizarCicloSismo(dt);
-        ActualizarVibracionCamara(dt);
+        
     }
 
     protected void ProgramarProximoSismo()
@@ -257,6 +312,8 @@ public class SistemaSismos : MonoBehaviour
         temporizadorAlertaPrecursora = 0f;
         temporizadorImpactoSismico = 0f;
 
+        temporizadorGrietas = 0f;
+
         totalSismosOcurridos++;
         CambiarEstado(EstadoSismo.Precursor);
         OnSismoPrecursor?.Invoke(sismoActual);
@@ -297,6 +354,8 @@ public class SistemaSismos : MonoBehaviour
 
             EvaluarEmisionOndas(dt);
             EvaluarImpactoSismico(dt);
+
+            EvaluarGeneracionGrietas(dt);
 
             if (sismoActual.tiempoTranscurrido >= sismoActual.duracionPico)
             {
@@ -532,7 +591,7 @@ public class SistemaSismos : MonoBehaviour
             Vector2 posEntidad = col.transform.position;
             float intensidadLocal = ObtenerIntensidadEnPosicion(posEntidad);
 
-            if (intensidadLocal > umbralIntensidadAturdimiento) continue;
+            if (intensidadLocal < umbralIntensidadAturdimiento) continue;
 
             float duracion = duracionAturdimientoBase * Mathf.Lerp(0.6f, 1.8f, intensidadLocal);
             Vector2 dirDesdeEpicentro = (posEntidad - sismoActual.epicentro).normalized;
@@ -546,6 +605,100 @@ public class SistemaSismos : MonoBehaviour
             entidadesaturdidasTotal++;
             OnEntidadAturdidaPorSismo?.Invoke(col, duracion, vectorEmpuje);
         }
+    }
+
+    protected void EvaluarGeneracionGrietas(float dt)
+    {
+        if (sismoActual == null) return;
+        if (grietasActivas.Count >= maxGrietasActivas) return;
+        if (intensidadActualNormalizada < umbralIntensidadGrieta) return;
+
+        temporizadorGrietas += dt;
+        if (temporizadorGrietas < intercaloGeneracionGrietas) return;
+        temporizadorGrietas = 0f;
+
+        float alcance = sismoActual.radioMaximo * 0.75f;
+        Vector2 posicionCandidata = sismoActual.epicentro + (UnityEngine.Random.insideUnitCircle * alcance);
+
+        if (ExisteGrietaCerca(posicionCandidata)) return;
+        
+        float radio = UnityEngine.Random.Range(radioMinGrieta, radioMaxGrieta);
+        bool esInfernal = sismoActual.tipoSismo == TipoSismo.Infernal;
+
+        GenerarGrietaEnPosicion(posicionCandidata, radio, duracionGrietaBase, esInfernal); 
+
+    }
+
+    public GrientaSismica GenerarGrietaEnPosicion(Vector2 posicion, float radio, float duracion, bool esInfernal = false)
+    {
+        if (grietasActivas.Count >= maxGrietasActivas) return null;
+
+        GrientaSismica nuevaGrieta = new GrientaSismica(siguienteIdGrieta++, posicion, radio, duracion, esInfernal);
+
+        GameObject prefabUsar = (esInfernal && prefabGrietaInfernal != null) ? prefabGrietaInfernal : prefabGrieta;
+        if(prefabUsar != null)
+        {
+            nuevaGrieta.objetoVisual = Instantiate(prefabUsar, posicion, Quaternion.identity, transform);
+            nuevaGrieta.objetoVisual.transform.localScale = Vector3.one * Mathf.Clamp(radio * 0.6f, 0.5f, 2.5f);
+        }
+
+        grietasActivas.Add(nuevaGrieta);
+        grietasActivasCount = grietasActivas.Count;
+        totalGrietasGeneradas++;
+
+        OnGrietaGenerada?.Invoke(nuevaGrieta);
+        return nuevaGrieta;
+    }
+
+    protected void ActualizarGrietasActivas(float dt)
+    {
+        if (grietasActivas.Count == 0)
+        {
+            grietasActivasCount = 0;
+            return;
+        }
+
+        for(int i = grietasActivas.Count - 1; i >= 0; i--)
+        {
+            GrientaSismica grieta = grietasActivas[i];
+            grieta.duracionRestante -= dt;
+
+            if (grieta.duracionRestante <= 0f)
+            {
+                if (grieta.objetoVisual != null) Destroy(grieta.objetoVisual);
+                grietasActivas.RemoveAt(i);
+                OnGrietaCerrada?.Invoke(grieta);
+            }
+        }
+
+        grietasActivasCount = grietasActivas.Count;
+
+        if (capaEntidades.value == 0 || grietasActivas.Count == 0) return;
+
+        temporizadorPeligroGrietas += dt;
+        if (temporizadorPeligroGrietas < intervaloPeligrosoGrietas) return;
+        temporizadorPeligroGrietas = 0f;
+
+        foreach (GrientaSismica grieta in grietasActivas)
+        {
+            Collider2D[] entidades = Physics2D.OverlapCircleAll(grieta.posicion, grieta.radio, capaEntidades);
+            foreach (Collider2D col in entidades)
+            {
+                if (col == null) continue;
+                OnEntidadEnGrieta?.Invoke(col, grieta);
+            }
+        }
+
+    }
+    protected bool ExisteGrietaCerca(Vector2 posicion)
+    {
+        foreach (GrientaSismica grieta in grietasActivas)
+        {
+            if (Vector2.Distance(grieta.posicion, posicion) < distanciaMinEntreGrietas)
+                return true;
+        }
+
+        return false;
     }
 }
 
