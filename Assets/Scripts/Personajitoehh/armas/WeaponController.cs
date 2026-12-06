@@ -6,8 +6,8 @@ public class WeaponController: MonoBehaviour
 {
     [Header("Character")]
     [SerializeField] protected Characters portadorArma;
-    private mainCharacter? portadorJugador;
-    private Enemies? portadorEnemigo;
+    private mainCharacter portadorJugador;
+    private Enemies portadorEnemigo;
     
     public GameObject proyectilPrefabActual;
     public Transform firePoint;
@@ -113,6 +113,8 @@ public class WeaponController: MonoBehaviour
     //funciones para atacar
     public void AtacarCuerpoACuerpo()
     {
+        if(portadorJugador == null) return;
+
         var targetCollider = portadorJugador.BuscarCollider();
         if(targetCollider == null) return;
         var target = targetCollider.GetComponentInParent<Enemies>();
@@ -126,6 +128,7 @@ public class WeaponController: MonoBehaviour
 
     public void AtacarADistancia()
     {
+        if(portadorJugador == null) return;
         if(proyectilPrefabActual == null) return;
         if(weapon == null) return;
 
@@ -135,7 +138,7 @@ public class WeaponController: MonoBehaviour
 
         Vector2 puntoOrigen = firePoint != null?
         (Vector2)firePoint.position : (portadorJugador != null ? (Vector2)portadorJugador.transform.position : (Vector2)transform.position);
-    
+
         Vector2 target = pointerPosition;
         Vector2 direccion = target - puntoOrigen;
 
@@ -154,6 +157,7 @@ public class WeaponController: MonoBehaviour
 
     public float SacarPotencia()
     {
+        if(portadorJugador == null) return 0f;
         float potencia = 0f;
         var j = portadorJugador; //solo para no escribir tanto xddd
 
@@ -164,16 +168,16 @@ public class WeaponController: MonoBehaviour
             switch (j.TemporizadorPotencia)
             {
                 case float when j.TemporizadorPotencia <= 0.4f && j.TemporizadorPotencia > 0:
-                    potencia = 1.5f;
+                    potencia = 2f;
                     return potencia;
                 case float when j.TemporizadorPotencia <= 0.8f && j.TemporizadorPotencia > 0.4f:
-                    potencia = 2.5f;
+                    potencia = 4f;
                     return potencia;
                 case float when j.TemporizadorPotencia <= 1.2f && j.TemporizadorPotencia > 0.8f:
-                    potencia = 3.5f;
+                    potencia = 6f;
                     return potencia;
                 case float when j.TemporizadorPotencia > 1.2f:
-                    potencia = 4.5f;
+                    potencia = 7f;
                     return potencia;
                 default:
                     return potencia;
