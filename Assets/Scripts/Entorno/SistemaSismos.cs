@@ -749,10 +749,10 @@ public class SistemaSismos : MonoBehaviour
     {
         if (sismoActual == null) return;
         if (escombrosPendientes.Count >= maxEscombrosPendientes) return;
-        if (intensidadActualNormalizada < umbralIntensidadEscombros) return;
+        if (intensidadActualNormalizada < umbralIntensidadescombros) return;
 
         temporizadorEscombros += dt;
-        float intervaloEfectivo = Mathf.Max(0.35f, intervaloEscombrosBase / Mathf.Max(0.5f, intensidadActualNormalizada + 0.5f));
+        float intervaloEfectivo = Mathf.Max(0.35f, intervaloEscombroBase / Mathf.Max(0.5f, intensidadActualNormalizada + 0.5f));
 
         if (temporizadorEscombros < intervaloEfectivo) return;
         temporizadorEscombros = 0f;
@@ -817,7 +817,7 @@ public class SistemaSismos : MonoBehaviour
 
     protected void EjecutarImpactoEscombro(EscombroPendiente escombro)
     {
-        if (escombro.objetivoAlertaVisual != null)
+        if (escombro.objetoAlertaVisual != null)
         {
             Destroy(escombro.objetoAlertaVisual);
         }
