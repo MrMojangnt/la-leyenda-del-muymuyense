@@ -12,13 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6d2524c787c7412b2a0be7f8ad3fcf88, type: 3}
   m_Name: Slime_1
   m_EditorClassIdentifier: Assembly-CSharp::EnemieData
-  enemieSprite: {fileID: 8399666604731756659, guid: 275b83792ae40115890cc5e69976ab15, type: 3}
-  idle: {fileID: 2800000, guid: 275b83792ae40115890cc5e69976ab15, type: 3}
-  walk: {fileID: 2800000, guid: 7f8246701c65518b6959aad29cbd3ab1, type: 3}
-  run: {fileID: 2800000, guid: 9fbdb730a60edc0dba6a9185e548d1ad, type: 3}
-  attack: {fileID: 2800000, guid: 3bb550e6fc2833be6ac45cbd8732b824, type: 3}
-  hurt: {fileID: 2800000, guid: 79421b4203787da7faf880b793bb00a3, type: 3}
-  death: {fileID: 2800000, guid: 95037160eafe5417c993010854a5b9b9, type: 3}
   raza: 6
   arma: {fileID: 0}
   strenght: 10
@@ -28,3 +21,4 @@ MonoBehaviour:
   xp_otorged: 20
   rangoDeteccion: 8
   rangoAtaque: 5
+  cooldownAtaque: 2
