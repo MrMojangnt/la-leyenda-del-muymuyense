@@ -23,4 +23,5 @@ public class WeaponData: ScriptableObject
     public _tipoAlcance tipoAlcance;  
     [Range(0,10)]
     public int peso;
+    public GameObject proyectilPrefab;
 }

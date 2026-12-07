@@ -1,6 +1,7 @@
+using System;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.Localization.SmartFormat.PersistentVariables;
 
 public class mainCharacter : Characters
 {
@@ -20,7 +21,7 @@ public class mainCharacter : Characters
     public float TemporizadorPotencia;//para determinar la potencia segun cuanto presione
     //se está pensando en eliminar cooldown ataque para que dependa del arma y no del personaje
     
-    private bool IsPressing;
+    public bool IsPressing;
 
     public GameObject personajeVisual;
     private Vector2 pointerPos;
@@ -56,10 +57,7 @@ public class mainCharacter : Characters
             IsPressing = true;
             TemporizadorPotencia = 0;
             TemporizadorPotencia += Time.deltaTime;
-            if(tipoAlcance999 == _tipoAlcance.puno || tipoAlcance999 == _tipoAlcance.CuerpoACuerpo)
-            {
-                AtacarCuerpoACuerpo();  
-            }
+            InvocarAtaquesCuerpoACuerpo();
         }
 
         if (Mouse.current != null && Mouse.current.leftButton.isPressed == true)
@@ -75,7 +73,7 @@ public class mainCharacter : Characters
         {
             if(IsPressing == true && tipoAlcance999 == _tipoAlcance.ADistancia)
             {
-                AtacarADistancia();
+                weaponInUse.AtacarADistancia();
                 TemporizadorPotencia = 0f;
                 IsPressing = false;
             }
@@ -84,6 +82,18 @@ public class mainCharacter : Characters
         
     }
 
+    private void InvocarAtaquesCuerpoACuerpo()
+    {
+        switch (tipoAlcance999)
+        {
+            case _tipoAlcance.puno:
+                AtacarConPuno();
+                break;
+            case _tipoAlcance.CuerpoACuerpo:
+                weaponInUse.AtacarADistancia();
+                break;
+        }
+    }
     public bool ConsultarCooldown(int casito, float cooldownParametro = 0)
     {
         float cooldownPorSiAcaso;
@@ -134,7 +144,7 @@ public class mainCharacter : Characters
         }
     }   
     
-  
+    
     public Vector2 GetPointerInput()
     {
         if(Mouse.current == null) return Vector2.zero;
@@ -158,7 +168,7 @@ public class mainCharacter : Characters
     }
 
     //metodos par atacar
-    private Collider2D BuscarCollider()
+    public Collider2D BuscarCollider()
     {
 
         var punto = Physics2D.OverlapPoint(pointerPos);
@@ -172,14 +182,8 @@ public class mainCharacter : Characters
 
     }
 
-    
-    void AtacarCuerpoACuerpo()
+    private void AtacarConPuno()
     {
-        if(weaponInUse == null)
-        {
-            weaponInUse = GetComponentInChildren<WeaponController>();
-        }
-
         var targetCollider = BuscarCollider();
         if(targetCollider == null) return;
         var target = targetCollider.GetComponentInParent<Enemies>();
@@ -189,11 +193,10 @@ public class mainCharacter : Characters
         {
             target.RecibirDano(this, damageType.PlayertoEnemy, enemigo : target);
         }
-
     }
     
 
-    private bool CanAttack()
+    public bool CanAttack()
     {
         if(this == null) return false;
         var targetCollider = BuscarCollider();
@@ -217,63 +220,4 @@ public class mainCharacter : Characters
         }
     }
 
-    void AtacarADistancia()
-    {
-        if(proyectilPrefab == null) return;
-        if(!ConsultarCooldown(2, weaponInUse.weapon.cooldownAtaque - 0.5f)) return;
-
-        float potencia = SacarPotencia();
-
-
-        Vector2 puntoOrigen = firePoint !=null? 
-        (Vector2)firePoint.position: (weaponInUse != null ?(Vector2)weaponInUse.transform.position :(Vector2)transform.position);
-        
-        Vector2 target = weaponInUse != null ? weaponInUse.pointerPosition : pointerPos;
-        Vector2 direccion = target - puntoOrigen;
-
-        if(direccion.sqrMagnitude < 0.0001f)
-        {
-            direccion = weaponInUse != null ? (Vector2)weaponInUse.transform.right : Vector2.right;
-        }
-
-        GameObject instancia = Instantiate(proyectilPrefab, puntoOrigen, Quaternion.identity);
-        if(instancia.TryGetComponent(out Proyectil proyectil))
-        {
-            int danoArma = weaponInUse != null ? weaponInUse.damageActual : 0;
-            proyectil.Configurar(this, direccion, potencia, danoAdicional : danoArma);
-        }
-
-    }
-
-    private float SacarPotencia()
-    {
-        float potencia = 0;
-
-        if(IsPressing == true)
-        {
-            TemporizadorPotencia += Time.deltaTime;
-
-            if(TemporizadorPotencia > 5f)
-            {
-                TemporizadorPotencia = 5f;
-                potencia = TemporizadorPotencia;
-                return potencia;
-            }
-            else if (TemporizadorPotencia < 1)
-            {
-                potencia = 1f;
-                return potencia;
-            }
-            else
-            {
-                potencia = TemporizadorPotencia;
-                return potencia;
-            }
-        }
-        else
-        {
-            return potencia;
-        }
-        
-    }
 }

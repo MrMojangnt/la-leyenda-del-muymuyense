@@ -1,11 +1,16 @@
 using UnityEngine;
 using System;
 
+
 public class WeaponController: MonoBehaviour
 {
     [Header("Character")]
     [SerializeField] protected Characters portadorArma;
+    private mainCharacter portadorJugador;
+    private Enemies portadorEnemigo;
     
+    public GameObject proyectilPrefabActual;
+    public Transform firePoint;
 
     public WeaponData weapon;
     private SpriteRenderer weaponRenderer;
@@ -17,6 +22,9 @@ public class WeaponController: MonoBehaviour
     [Range(0,10)]
     public int pesoActual;
     
+    
+    //los cooldown
+
 
     //propiedades
     public Vector2 pointerPosition  {get; set;}
@@ -28,6 +36,13 @@ public class WeaponController: MonoBehaviour
     {
         SetearArma();
         AplicarPeso();
+        if(portadorArma is mainCharacter player)
+        {
+            portadorJugador = player;
+        }else if(portadorArma is Enemies enemigo)
+        {
+            portadorEnemigo = enemigo;
+        }
     }
 
     void Update()
@@ -66,6 +81,7 @@ public class WeaponController: MonoBehaviour
             alcanceActual = weapon.alcance;
             tipoAlcance = weapon.tipoAlcance;
             pesoActual = weapon.peso;
+            proyectilPrefabActual = weapon.proyectilPrefab;
             
             weaponRenderer = GetComponentInChildren<SpriteRenderer>();
             weaponRenderer.sprite = weapon.weaponImage;
@@ -74,7 +90,7 @@ public class WeaponController: MonoBehaviour
         else
         {
             nombreActual = "super_punch";
-            damageActual = portadorArma.Strenght;
+            damageActual = portadorArma._strenght;
             durabilidadActual = int.MaxValue;
             pesoActual = 0;
             alcanceActual = 5;
@@ -94,6 +110,82 @@ public class WeaponController: MonoBehaviour
         return danio;
     }
 
+    //funciones para atacar
+    public void AtacarCuerpoACuerpo()
+    {
+        if(portadorJugador == null) return;
 
+        var targetCollider = portadorJugador.BuscarCollider();
+        if(targetCollider == null) return;
+        var target = targetCollider.GetComponentInParent<Enemies>();
+        if(target == null) return;
 
+        if(portadorJugador.CanAttack() && portadorJugador.ConsultarCooldown(1))
+        {
+            target.RecibirDano(portadorJugador, damageType.PlayertoEnemy, enemigo : target);
+        }
+    }
+
+    public void AtacarADistancia()
+    {
+        if(portadorJugador == null) return;
+        if(proyectilPrefabActual == null) return;
+        if(weapon == null) return;
+
+        if(!portadorJugador.ConsultarCooldown(2, weapon.cooldownAtaque -0.2f)) return;
+
+        float potencia = SacarPotencia();
+
+        Vector2 puntoOrigen = firePoint != null?
+        (Vector2)firePoint.position : (portadorJugador != null ? (Vector2)portadorJugador.transform.position : (Vector2)transform.position);
+
+        Vector2 target = pointerPosition;
+        Vector2 direccion = target - puntoOrigen;
+
+        if(direccion.sqrMagnitude < 0.0001f)
+        {
+            direccion = (Vector2)transform.right;
+        }
+
+        GameObject instancia = Instantiate(proyectilPrefabActual, puntoOrigen, Quaternion.identity);
+        if(instancia.TryGetComponent<Proyectil>(out Proyectil proyectil))
+        {
+            int danoArma = damageActual + Convert.ToInt32(potencia * 2f);
+            proyectil.Configurar(portadorJugador, direccion, potencia, danoAdicional : danoArma);
+        }
+    }
+
+    public float SacarPotencia()
+    {
+        if(portadorJugador == null) return 0f;
+        float potencia = 0f;
+        var j = portadorJugador; //solo para no escribir tanto xddd
+
+        if(j.IsPressing == true)
+        {
+            j.TemporizadorPotencia = j.TemporizadorPotencia + Time.deltaTime;
+
+            switch (j.TemporizadorPotencia)
+            {
+                case float when j.TemporizadorPotencia <= 0.4f && j.TemporizadorPotencia > 0:
+                    potencia = 2f;
+                    return potencia;
+                case float when j.TemporizadorPotencia <= 0.8f && j.TemporizadorPotencia > 0.4f:
+                    potencia = 4f;
+                    return potencia;
+                case float when j.TemporizadorPotencia <= 1.2f && j.TemporizadorPotencia > 0.8f:
+                    potencia = 6f;
+                    return potencia;
+                case float when j.TemporizadorPotencia > 1.2f:
+                    potencia = 7f;
+                    return potencia;
+                default:
+                    return potencia;
+            }
+        }
+        else
+        {
+            return potencia;
+        }
+    }
 }

@@ -39,7 +39,7 @@ public class HealthBar: MonoBehaviour
 
         if(Lifefill != null&& vidaMaxima > 0)
         {
-            Lifefill.fillAmount = HealthCharacter.CurrentHP / vidaMaxima;
+            Lifefill.fillAmount = HealthCharacter._currentHP / vidaMaxima;
         }
         
         
