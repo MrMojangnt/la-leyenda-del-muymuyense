@@ -31,7 +31,7 @@ public class TransicionEscena : MonoBehaviour
 
         while (tiempo < duracion)
         {
-            tiempo += Time.fixedUnscaledDeltaTime; 
+            tiempo += Time.unscaledDeltaTime; 
             pantalla.alpha = Mathf.Lerp(0f, 1f, tiempo / duracion );
             yield return null;
         }

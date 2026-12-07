@@ -19,6 +19,10 @@ MonoBehaviour:
     m_Key: menu_jugar
     m_Metadata:
       m_Items: []
+  - m_Id: 5287619010166784
+    m_Key: menu_creditos
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
