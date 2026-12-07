@@ -126,8 +126,9 @@ public class EscombroPendiente
     {
         this.posicionImpacto = posicionImpacto;
         this.radioImpacto = Mathf.Max(0.5f, radioImpacto);
-        this.tiempoCaidaRestante = Mathf.Max(0.2f, danoEntidades);
-        this.danoEntidades = Math.Max(0f, danoEstructuras);
+        this.tiempoCaidaRestante = Mathf.Max(0.2f, tiempoAviso);
+        this.danoEntidades = Math.Max(0f, danoEntidades);
+        this.danoEstructuras = Mathf.Max(0f, danoEstructuras);
         this.objetoAlertaVisual = null;
     }
 }
@@ -203,6 +204,19 @@ public class SistemaSismos : MonoBehaviour
     [Min(1f)] public float danoEscombroEstructuras = 15f;
     [Min(0.5f)] public float tiempoVidaFxEscombro = 2.0f;
 
+    //replicas automaticas y chispas sismicas
+    public bool habilitarReplicas = true;
+    [Range(3f, 9f)] public float magnitudMinParaReplicas = 5.5f;
+    [Min(1)] public int maxReplicasPorSismo = 3;
+    [Min(2f)] public float intervaloMinEntreReplicas = 4f;
+    [Min(3f)] public float intervaloMaxEntreReplicas = 9f;
+    [Range(0.2f, 0.8f)] public float factorIntensidadReplica = 0.55f;
+
+    public bool generarChhispasSismicas = true;
+    [Range(0.3f, 0.95f)] public float umbralIntensidadChispas = 0.6f;
+    [Min(0.5f)] public float intervaloChispasSismicas = 2.2f;
+
+
 
     //el estado actual (solo lectura)
     public EstadoSismo estadoActual = EstadoSismo.Inactivo;
@@ -226,6 +240,10 @@ public class SistemaSismos : MonoBehaviour
 
     public int escombrosPendientesCount = 0;
     public int totalEscombrosCaidos = 0;
+
+    public int replicasRestantes = 0;
+    public int totalReplicasOcurridas = 0;
+    public int totalChispasGeneradas = 0;
 
 
 
@@ -251,6 +269,9 @@ public class SistemaSismos : MonoBehaviour
     public event Action<Vector2, float, float> OnImpactoEscombro; // pos radio dano
     public event Action<Collider2D, float> OnEntidadGolpeadaPorEscombro;
 
+    public event Action<DatosSismo, int, float> OnReplicaEjecutada; // sismo, replicas restante e intensidad
+    public event Action<Vector2, bool> OnChispaSismicaGenerada;
+
     protected int siguienteIdSismo = 1;
 
     protected List<OndaSismica>  ondasActivas = new List<OndaSismica>();
@@ -270,6 +291,9 @@ public class SistemaSismos : MonoBehaviour
 
     protected List<EscombroPendiente> escombrosPendientes = new List<EscombroPendiente>();
     protected float temporizadorEscombros = 0f;
+
+    protected float temporizadorProximaReplica = 0f;
+    protected float temporizadorChispas = 0f;
 
     private void Awake()
     {
@@ -366,6 +390,10 @@ public class SistemaSismos : MonoBehaviour
 
         temporizadorEscombros = 0f;
 
+        replicasRestantes = 0;
+        temporizadorProximaReplica = 0f;
+        temporizadorChispas = 0f;
+
         totalSismosOcurridos++;
         CambiarEstado(EstadoSismo.Precursor);
         OnSismoPrecursor?.Invoke(sismoActual);
@@ -411,10 +439,23 @@ public class SistemaSismos : MonoBehaviour
 
             EvaluarGeneracionEscombros(dt);
 
+            EvaluarChispasSismicas(dt);
+
             if (sismoActual.tiempoTranscurrido >= sismoActual.duracionPico)
             {
-                FinalizarSismoActual();
+                if (habilitarReplicas && sismoActual.magnitud >= magnitudMinParaReplicas)
+                {
+                    IniciarFaseReplicas();
+                }
+                else
+                {
+                    FinalizarSismoActual();
+                }
             }
+        }
+        else if (estadoActual == EstadoSismo.Replicas)
+        {
+            ActualizarFaseReplicas(dt);
         }
     }
 
@@ -804,7 +845,7 @@ public class SistemaSismos : MonoBehaviour
         for (int i = escombrosPendientes.Count - 1; i >= 0; i--)
         {
             EscombroPendiente escombro = escombrosPendientes[i];
-            escombro.tiempoCaidaRestante += dt;
+            escombro.tiempoCaidaRestante -= dt;
 
             if (escombro.tiempoCaidaRestante <= 0f)
             {
@@ -872,6 +913,93 @@ public class SistemaSismos : MonoBehaviour
         }
 
         return false;
+    }
+
+    protected void IniciarFaseReplicas()
+    {
+        if (sismoActual == null)
+        {
+            FinalizarSismoActual();
+            return;
+        }
+
+
+        float factorMag =Mathf.InverseLerp(magnitudMinParaReplicas, 10f, sismoActual.magnitud);
+        replicasRestantes = Mathf.Clamp(Mathf.RoundToInt(Mathf.Lerp(1f, maxReplicasPorSismo, factorMag)), 1, maxReplicasPorSismo);
+
+        float min = Mathf.Min(intervaloMinEntreReplicas, intervaloMaxEntreReplicas);
+        float max = Mathf.Max(intervaloMinEntreReplicas, intervaloMaxEntreReplicas);
+        temporizadorProximaReplica = UnityEngine.Random.Range(min, max);
+
+        intensidadActualNormalizada = 0.08f;
+        CambiarEstado(EstadoSismo.Replicas);
+    }
+
+    protected void ActualizarFaseReplicas(float dt)
+    {
+        if (sismoActual == null || replicasRestantes <= 0)
+        {
+            
+            FinalizarSismoActual();
+            return;
+        }
+        intensidadActualNormalizada = Mathf.MoveTowards(intensidadActualNormalizada, 0.04f, 0.35f * dt);
+        temporizadorProximaReplica -= dt;
+
+        if (temporizadorProximaReplica <= 0f)
+        {
+            EjecutarReplica();
+        }
+
+        
+    }
+
+    protected void EjecutarReplica()
+    {
+        if (sismoActual == null) return;
+
+        replicasRestantes--;
+        totalReplicasOcurridas++;
+
+        float intensidadReplica = Mathf.Clamp01((sismoActual.magnitud / 10f) * factorIntensidadReplica);
+        intensidadActualNormalizada = intensidadReplica;
+
+        Vector2 epicentroReplica = sismoActual.epicentro + (UnityEngine.Random.insideUnitCircle * (sismoActual.radioMaximo * 0.25f));
+        EmitirOndaSismica(
+            epicentroReplica,
+            sismoActual.radioMaximo * 0.8f,
+            velocidadOndaBase * 1.1f,
+            intensidadReplica,
+            false
+        );
+        OnReplicaEjecutada?.Invoke(sismoActual, replicasRestantes, intensidadReplica);
+
+        if (replicasRestantes <= 0)
+        {
+            FinalizarSismoActual();
+            return;
+        }
+
+        float min = Mathf.Min(intervaloMinEntreReplicas, intervaloMaxEntreReplicas);
+        float max = Mathf.Max(intervaloMinEntreReplicas, intervaloMaxEntreReplicas);
+
+        temporizadorProximaReplica = UnityEngine.Random.Range(min, max);
+    }
+
+    protected void EvaluarChispasSismicas(float dt)
+    {
+        if (!generarChhispasSismicas || sismoActual == null) return;
+        if (intensidadActualNormalizada < umbralIntensidadChispas) return;
+
+        temporizadorChispas += dt;
+        if (temporizadorChispas < intervaloChispasSismicas) return;
+        temporizadorChispas = 0f;
+
+        Vector2 puntoChispa = sismoActual.epicentro + (UnityEngine.Random.insideUnitCircle * (sismoActual.radioMaximo * 0.65f));
+        bool esInfernal = sismoActual.tipoSismo == TipoSismo.Infernal || sismoActual.tipoSismo == TipoSismo.Volcanico;
+
+        totalChispasGeneradas++;
+        OnChispaSismicaGenerada?.Invoke(puntoChispa, esInfernal);
     }
 }
 
