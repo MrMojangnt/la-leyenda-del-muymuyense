@@ -1,5 +1,3 @@
-using JetBrains.Annotations;
-using UnityEditor.ShaderGraph.Internal;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -10,10 +8,14 @@ public class ReflejoAgua2D : MonoBehaviour
     [SerializeField] private Tilemap agua;
     [SerializeField] private string nombreTilemapAgua = "Agua";
 
+    [Header("Posicion de los pies")]
+    [Tooltip("Distancia desde el borde inferior del frame hasta los pies del muneco")]
+    [SerializeField] private float alturaPies = 2f;
+    [SerializeField] private float separacion = 0.02f;
+
     [Header("Aspecto del reflejo")]
     [SerializeField] private Color tinte = new Color(0.55f, 0.7f, 0.9f);
-    [SerializeField, Range(0f, 1f)] private float opacidad = 0.4f;
-    [SerializeField] private float separacion = 0.05f;
+    [SerializeField, Range(0f, 1f)] private float opacidad = 0.5f;
 
 
     [Header("Ondulacion")]
@@ -52,45 +54,38 @@ public class ReflejoAgua2D : MonoBehaviour
             reflejo.enabled = false;
             return;
         }
-        Vector3 pies = new Vector3(
-            origen.transform.position.x,
-            origen.bounds.min.y,
-            0f
-        );
+        float escalaY = Mathf.Abs(origen.transform. lossyScale.y);
+        float lineaPies = origen.bounds.min.y + alturaPies * escalaY;
+
+        Vector3 pies = new Vector3(origen.transform.position.x, lineaPies, 0f);
         bool sobreAgua = agua.HasTile(agua.WorldToCell(pies));
 
         float objetivo = sobreAgua ? opacidad : 0f;
         opacidadActual = Mathf.MoveTowards(
-            opacidadActual,
-            objetivo,
-            velocidadFundido * Time.deltaTime
-        );
-
+            opacidadActual, objetivo, velocidadFundido * Time.deltaTime);
+        
         if (opacidadActual <= 0.001f)
         {
             reflejo.enabled = false;
             return;
         }
-        
         reflejo.enabled = true;
         reflejo.sprite = origen.sprite;
         reflejo.flipX = origen.flipX;
-        reflejo.flipY = !origen.flipY;
+        reflejo.flipX = origen.flipY;
         reflejo.sortingLayerID = origen.sortingLayerID;
         reflejo.sortingOrder = origen.sortingOrder - 1;
 
-        Color c  = tinte;
+        Color c = tinte;
         c.a = opacidadActual;
         reflejo.color = c;
 
-        float temblor  = Mathf.Sin(Time.time * velocidad) * amplitud;
         Vector3 pos = origen.transform.position;
-        pos.x += temblor;
-
+        pos.x += Mathf.Sin(Time.time * velocidad) * amplitud;
         reflejo.transform.position = pos;
         reflejo.transform.localScale = origen.transform.lossyScale;
 
-        float ajuste = (origen.bounds.min.y - separacion) - reflejo.bounds.max.y;
+        float ajuste = (lineaPies - separacion) - (reflejo.bounds.max.y - alturaPies * escalaY);
         pos.y += ajuste;
         reflejo.transform.position = pos;
     }
