@@ -1,5 +1,4 @@
 using UnityEngine;
-using System.Collections;
 
 public class Oleadas : MonoBehaviour
 {
@@ -21,6 +20,8 @@ public class Oleadas : MonoBehaviour
     private float temporizador;
     private float intervalo = 3f;
     private bool spawneando = false;
+
+    private int enemigosVivos;
     
 
     void OnTriggerEnter2D(Collider2D other)
@@ -62,7 +63,6 @@ public class Oleadas : MonoBehaviour
             if(temporizador < intervalo) return;
 
             temporizador = 0f;
-            cantidadEnemiesActual = ActualizarCantidadEnemigos();
 
             if(cantidadEnemiesActual > 0) return;
 
@@ -116,17 +116,21 @@ public class Oleadas : MonoBehaviour
 
         temporizador = 0f;
         Vector3 posJugador = jugador.transform.position;
-
         Vector3 posEnemy = MyUtilities.RandomRangeInCircle2D(posJugador, 3f, 6f);
-        Instantiate(enemigoPrefab[0], posEnemy, Quaternion.identity);
 
+        GameObject instancia = Instantiate(enemigoPrefab[0], posEnemy, Quaternion.identity);
         cantidadEnemiesPorInstanciar = cantidadEnemiesPorInstanciar - 1;
+
+        if(instancia.TryGetComponent<Enemies>(out Enemies enemigo))
+        {
+            enemigosVivos++;
+            enemigo.OnEnemyDied += ActualizarCantidadEnemigos;
+        }
 
         if(cantidadEnemiesPorInstanciar <= 0)
         {
             spawneando = false;
-            cantidadEnemiesActual = ActualizarCantidadEnemigos();
-
+            cantidadEnemiesActual = enemigosVivos;
         }
 
     }
@@ -143,12 +147,11 @@ public class Oleadas : MonoBehaviour
         
     }
 
-    private int ActualizarCantidadEnemigos()
+    private void ActualizarCantidadEnemigos(Enemies enemigo)
     {
-        GameObject[] enemigo = GameObject.FindGameObjectsWithTag("Enemy");
-        int cantidad = enemigo.Length;
-        
-        return cantidad;
+        enemigo.OnEnemyDied -= ActualizarCantidadEnemigos;
+        enemigosVivos = Mathf.Max(0, enemigosVivos-1);
+        cantidadEnemiesActual = enemigosVivos;
     }
     
 }

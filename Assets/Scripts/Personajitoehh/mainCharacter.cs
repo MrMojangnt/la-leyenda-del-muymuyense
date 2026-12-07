@@ -1,5 +1,3 @@
-using System;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -90,7 +88,7 @@ public class mainCharacter : Characters
                 AtacarConPuno();
                 break;
             case _tipoAlcance.CuerpoACuerpo:
-                weaponInUse.AtacarADistancia();
+                weaponInUse.AtacarCuerpoACuerpo();
                 break;
         }
     }

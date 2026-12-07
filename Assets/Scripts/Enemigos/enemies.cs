@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public class Enemies : Characters
@@ -19,6 +20,9 @@ public class Enemies : Characters
     [SerializeField] private Transform DistanciaController; 
     public float distanciaLinea;
     public bool moviendoDerecha;
+
+    public bool IsDead;
+    public event Action<Enemies> OnEnemyDied;
 
     public enum estadosdelEnemigo
     {
@@ -135,7 +139,10 @@ public class Enemies : Characters
 
     public override void Morir(Characters victima)
     {
+        if(IsDead == true) return;
+        IsDead = true;
 
+        OnEnemyDied?.Invoke(this);
         Destroy(gameObject);
     }
 

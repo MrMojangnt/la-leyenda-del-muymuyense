@@ -1,6 +1,3 @@
-using UnityEngine;
-using System;
-
     //razas
     public enum race
     {

@@ -22,9 +22,6 @@ public class Proyectil : MonoBehaviour
         if(lanzador.weaponInUse == null) return;
         if(lanzador.weaponInUse.weapon == null) return;
         
-
-        
-        if(lanzador.weaponInUse.weapon == null) return;
         velocidad = potencia + 1.5f;
         
         direccion = dir.sqrMagnitude > 0.0001f ? dir.normalized : Vector2.right;
