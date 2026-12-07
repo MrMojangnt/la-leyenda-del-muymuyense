@@ -121,7 +121,7 @@ public class WeaponController: MonoBehaviour
         var target = targetCollider.GetComponentInParent<Enemies>();
         if(target == null) return;
 
-        if(portadorJugador.CanAttack() && portadorJugador.ConsultarCooldown())
+        if(portadorJugador.CanAttack(targetCollider) && portadorJugador.ConsultarCooldown())
         {
             target.RecibirDano(portadorJugador, damageType.PlayertoEnemy, enemigo : target);
         }

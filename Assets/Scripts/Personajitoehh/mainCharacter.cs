@@ -104,7 +104,6 @@ public class mainCharacter : Characters
         }
         if(TimeCooldown <= 0)
             {
-                if(weaponInUse.weapon == null)
                 TimeCooldown = cooldownPorSiAcaso;
                 return true;
             }
@@ -173,17 +172,16 @@ public class mainCharacter : Characters
         var target = targetCollider.GetComponentInParent<Enemies>();
         if(target == null) return;
 
-        if(CanAttack() && ConsultarCooldown())
+        if(CanAttack(targetCollider) && ConsultarCooldown())
         {
             target.RecibirDano(this, damageType.PlayertoEnemy, enemigo : target);
         }
     }
     
 
-    public bool CanAttack()
+    public bool CanAttack(Collider2D targetCollider)
     {
         if(this == null) return false;
-        var targetCollider = BuscarCollider();
         if(targetCollider == null) return false;
 
         var targetObject = targetCollider.transform.root;

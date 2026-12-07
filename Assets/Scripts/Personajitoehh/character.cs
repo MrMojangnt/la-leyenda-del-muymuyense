@@ -12,9 +12,6 @@ public class Characters : MonoBehaviour
     [SerializeField] public int _speed; 
     [SerializeField] public int _defense; //puntos de defensa que representa el porcentaje de daño que bloquea
     
-    //armas a distancia
-    [Header("Para armas")]
-    [SerializeField] protected int _precision; 
 
     //ataque
     [SerializeField] protected int _criticalPoint; //posibilidad de tener un ataque crítico
