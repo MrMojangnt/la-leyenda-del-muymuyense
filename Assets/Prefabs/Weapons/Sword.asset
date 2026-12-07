@@ -21,3 +21,4 @@ MonoBehaviour:
   cooldownAtaque: 1.5
   tipoAlcance: 1
   peso: 1
+  proyectilPrefab: {fileID: 0}

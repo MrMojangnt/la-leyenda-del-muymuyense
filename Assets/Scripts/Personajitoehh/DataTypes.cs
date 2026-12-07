@@ -7,6 +7,7 @@
         hada,
         demonio,
         fantasma,
+        slime
     };
 
     //estados
