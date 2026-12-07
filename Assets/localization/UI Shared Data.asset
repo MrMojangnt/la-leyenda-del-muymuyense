@@ -23,6 +23,14 @@ MonoBehaviour:
     m_Key: menu_creditos
     m_Metadata:
       m_Items: []
+  - m_Id: 5304583019495424
+    m_Key: ' menu_opciones'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5305520714874880
+    m_Key: menu_salir
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

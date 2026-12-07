@@ -26,6 +26,14 @@ MonoBehaviour:
     m_Localized: Credits
     m_Metadata:
       m_Items: []
+  - m_Id: 5304583019495424
+    m_Localized: 'Option '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5305520714874880
+    m_Localized: Exit
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
