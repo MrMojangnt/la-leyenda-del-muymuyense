@@ -174,7 +174,7 @@ public class ValidadorLuzSolNoche : MonoBehaviour
             {
                 string nombre = luz.gameObject.name.ToLower();
                 
-                if (nombre.Contains("Sol") ||
+                if (nombre.Contains("sol") ||
                     nombre.Contains("sun"))
                 {
                     luzSol = luz;
