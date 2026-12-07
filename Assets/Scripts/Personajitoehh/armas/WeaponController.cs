@@ -34,8 +34,6 @@ public class WeaponController: MonoBehaviour
 
     void Start()
     {
-        SetearArma();
-        AplicarPeso();
         if(portadorArma is mainCharacter player)
         {
             portadorJugador = player;
@@ -43,6 +41,9 @@ public class WeaponController: MonoBehaviour
         {
             portadorEnemigo = enemigo;
         }
+
+        SetearArma();
+        AplicarPeso();
     }
 
     void Update()
@@ -120,7 +121,7 @@ public class WeaponController: MonoBehaviour
         var target = targetCollider.GetComponentInParent<Enemies>();
         if(target == null) return;
 
-        if(portadorJugador.CanAttack() && portadorJugador.ConsultarCooldown(1))
+        if(portadorJugador.CanAttack() && portadorJugador.ConsultarCooldown())
         {
             target.RecibirDano(portadorJugador, damageType.PlayertoEnemy, enemigo : target);
         }
@@ -132,7 +133,7 @@ public class WeaponController: MonoBehaviour
         if(proyectilPrefabActual == null) return;
         if(weapon == null) return;
 
-        if(!portadorJugador.ConsultarCooldown(2, weapon.cooldownAtaque -0.2f)) return;
+        if(!portadorJugador.ConsultarCooldown()) return;
 
         float potencia = SacarPotencia();
 
