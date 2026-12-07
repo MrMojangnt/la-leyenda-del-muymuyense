@@ -216,6 +216,16 @@ public class SistemaSismos : MonoBehaviour
     [Range(0.3f, 0.95f)] public float umbralIntensidadChispas = 0.6f;
     [Min(0.5f)] public float intervaloChispasSismicas = 2.2f;
 
+    //audio sismico y depuracion
+    public AudioSource fuenteAudioSismo;
+    public AudioClip clipRetumboLoop;
+    public AudioClip clipGrieta;
+    public AudioClip clipImpactoEscombro;
+     public float volumenMaxAudio = 0.85f;
+     public float pitchMinAudio = 0.8f;
+     public float pitchMaxAudio = 1.25f;
+    public bool mostrarGizmos = true;
+
 
 
     //el estado actual (solo lectura)
@@ -328,6 +338,8 @@ public class SistemaSismos : MonoBehaviour
 
         ActualizarOndasSismicas(dt);
         ActualizarVibracionCamara(dt);
+
+        ActualizarAudioSismico(dt);
 
         ActualizarGrietasActivas(dt);
 
@@ -741,6 +753,8 @@ public class SistemaSismos : MonoBehaviour
         grietasActivasCount = grietasActivas.Count;
         totalGrietasGeneradas++;
 
+        ReproducirEfectoSismico(clipGrieta, 0.75f);
+
         OnGrietaGenerada?.Invoke(nuevaGrieta);
         return nuevaGrieta;
     }
@@ -900,6 +914,8 @@ public class SistemaSismos : MonoBehaviour
             }
         }
 
+        ReproducirEfectoSismico(clipImpactoEscombro, 0.85f);
+
         totalEscombrosCaidos++;
         OnImpactoEscombro?.Invoke(escombro.posicionImpacto, escombro.radioImpacto, escombro.danoEntidades);
     }
@@ -1001,6 +1017,91 @@ public class SistemaSismos : MonoBehaviour
         totalChispasGeneradas++;
         OnChispaSismicaGenerada?.Invoke(puntoChispa, esInfernal);
     }
+    protected void ActualizarAudioSismico(float dt)
+    {
+        if (fuenteAudioSismo == null || clipRetumboLoop == null) return;
+        
+        float intensidad = Mathf.Max(intensidadVibracionActual, intensidadActualNormalizada * 0.5f);
+
+        if (intensidad > 0.02f)
+        {
+            if (fuenteAudioSismo.clip != clipRetumboLoop)
+            {
+                fuenteAudioSismo.clip = clipRetumboLoop;
+                fuenteAudioSismo.loop = true;
+            }
+
+            if (!fuenteAudioSismo.isPlaying)
+            {
+                fuenteAudioSismo.Play();
+            }
+            float volumenObjetivo = intensidad * volumenMaxAudio;
+            fuenteAudioSismo.volume = Mathf.MoveTowards(fuenteAudioSismo.volume, volumenObjetivo, 2.5f * dt);
+            fuenteAudioSismo.pitch = Mathf.Lerp(pitchMinAudio, pitchMaxAudio, intensidad);
+
+        }
+        else if (fuenteAudioSismo.isPlaying)
+        {
+            fuenteAudioSismo.volume = Mathf.MoveTowards(fuenteAudioSismo.volume, 0f, 3f * dt);
+            if (fuenteAudioSismo.volume <= 0.01f)
+            {
+                fuenteAudioSismo.Stop();
+            }
+        }
+        
+    }
+
+    protected void ReproducirEfectoSismico(AudioClip clip, float volumen = 0.75f)
+    {
+        if (fuenteAudioSismo == null || clip == null) return;
+        fuenteAudioSismo.PlayOneShot(clip, Mathf.Clamp01(volumen * volumenMaxAudio));
+    }
+
+    // consultas espaciales
+    public bool HaySismoActivo()
+    {
+        return estadoActual != EstadoSismo.Inactivo && sismoActual != null;
+    }
+
+    public bool EstaEnZonaPeligroSismico(Vector2 posicion, float umbral = 0.2f)
+    {
+        return ObtenerIntensidadEnPosicion(posicion) >= umbral;
+    }
+
+    public bool EstaSobreGrieta(Vector2 posicion)
+    {
+        foreach (GrientaSismica grieta in grietasActivas)
+        {
+            if (Vector2.Distance(posicion, grieta.posicion) <= grieta.radio)
+                return true;
+        }
+        return false;
+    }
+
+    public bool HayEscombroPorCaerEn(Vector2 posicion, float margenExtra = 0.5f)
+    {
+        foreach (EscombroPendiente escombro in escombrosPendientes)
+        {
+            if (Vector2.Distance(posicion, escombro.posicionImpacto) <= escombro.radioImpacto + margenExtra)
+                return true;
+        }
+        return false;
+    }
+    public Vector2 ObtenerDireccionEscapeEpicentro(Vector2 posicion)
+    {
+        if (sismoActual == null) return Vector2.zero;
+        Vector2 dir = posicion - sismoActual.epicentro;
+        return dir.sqrMagnitude > 0.01f ? dir.normalized : Vector2.right;
+    }
+    public string ObtenerResumenestado()
+    {
+        if (sismoActual == null)
+        {
+            return $"Estado: {estadoActual} | Proxximo en: {tiempoHastaProximoSismo:F1}s | Grietas; {grietasActivasCount}";
+        }
+        return $"Estado: {estadoActual} | Mag: {sismoActual.magnitud:F1}({sismoActual.tipoSismo}) | Intensidad: {intensidadActualNormalizada:P0} | Ondas: {ondasActivasCount} | Grietas: {grietasActivasCount}";
+    }
+
 }
 
 
