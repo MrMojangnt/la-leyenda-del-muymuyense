@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.PlayerLoop;
 
 
 public enum CategoriaEventoAtmosferico
@@ -35,7 +36,7 @@ public enum MotivoCancelacionEvento
     ExpiracionNatural,
     CanceladoManualmente,
     ReemplazadoPorExclusividad,
-    LimpuezaEscena
+    LimpiezaEscena
 }
 
 [Serializable]
@@ -124,7 +125,7 @@ public class EventoAtmosfericoActivo
 }
 
 [Serializable]
-public class ModificadorExxternoProbabilidad
+public class ModificadorExternoProbabilidad
 {
     public string idOrigen;
     public CategoriaEventoAtmosferico categoriaObjetivo;
@@ -132,7 +133,7 @@ public class ModificadorExxternoProbabilidad
     public float duracionRestante;
     public bool esPermanente;
 
-    public ModificadorExxternoProbabilidad(
+    public ModificadorExternoProbabilidad(
         string idOrigen,
         CategoriaEventoAtmosferico categoriaObjetivo,
         float multiplicadorPeso,
@@ -193,8 +194,11 @@ public class CicloAtmosfera : MonoBehaviour
     [Range(0f, 1f)] public float probabilidadBaseOcurrencia = 0.65f;
     [Min(1)] public int maxEventosSimultaneos = 3;
 
+    public bool cargaCatalogoPorDefectosSiVacio = true;
+    public bool validarCatalogoAlIniciar = true;
+
     // catalogo de def
-    public List<DefinicionEventoAtmosferico> catalogoEvento = new List<DefinicionEventoAtmosferico>();
+    public List<DefinicionEventoAtmosferico> catalogoEventos = new List<DefinicionEventoAtmosferico>();
 
     //estado gen, solo lect
 
@@ -203,8 +207,17 @@ public class CicloAtmosfera : MonoBehaviour
     public int totalTiradasRealizadas = 0;
     public int totalEventosDisparados = 0;
 
+    //eventos del sistema
+    public event Action<EventoAtmosfericoActivo> OnEventoIniciado;
+    public event Action<EventoAtmosfericoActivo, FaseEventoAtmosferico> OnEventoCambioFase;
+    public event Action<EventoAtmosfericoActivo, MotivoCancelacionEvento> OnEventoFinalizado;
+    public event Action<ResultadoEvaluacionTirada> OnTiradaEvaluada;
+    public event Action<int> OnCatalogoActualizado;
+
+    protected Dictionary<String, DefinicionEventoAtmosferico> indiceCatalogoPorId = new Dictionary<string, DefinicionEventoAtmosferico>(); 
+
     protected List<EventoAtmosfericoActivo> eventosActivos = new List<EventoAtmosfericoActivo>();
-    protected int siguienteInstaciaId = 1;
+    protected int siguienteInstanciaId = 1;
 
     private void Awake()
     {
@@ -215,11 +228,88 @@ public class CicloAtmosfera : MonoBehaviour
         }
         Instancia = this;
     }
+
+    private void Start()
+    {
+        if (cargarCatalogoPorDefectoSiVacio && catalogoEventos.Count == 0)
+        {
+            InicializarCatalogoPorDefecto();
+        }
+        if (validarCatalogoAlIniciar)
+        {
+            ValidarIntegridadCatalogo();
+        }
+        ReconstruirIndiceCatalogo();
+    }
     private void OnDestroy()
     {
         if (Instancia == this)
         {
             Instancia = null;
         }
+    }
+    public void InicializaeCatalogoPorDefecto()
+    {
+        catalogoEventos.Clear();
+
+        var brisaFertil = new DefinicionEventoAtmosferico(
+            "brisa_fertil", "Brisa Fertil",
+            CategoriaEventoAtmosferico.BeneficioRecursos, RarezaEventoAtmosferico.Comun,
+            24f, 35f, 65f)
+        {
+            descripcion = "Aire templado y humedo que acelera el crecimiento y mejora la recoleccion,",
+            multiplicadorCosecha = 1.45f,
+            multiplicadorViento = 1.1f,
+            multiplicadorPropagacionFuego = 0.85f,
+            cooldownTrasFinalizar = 40f
+        };
+
+        brisaFertil.idsIncompatibles.Add("sequia_abrasadora");
+        brisaFertil.idssinergia.Add("rocio_abundante");
+
+        var rocioAbundante = new DefinicionEventoAtmosferico(
+            "rocio_abundante", "Rocio Abundante",
+            CategoriaEventoAtmosferico.BeneficioRecursos, RarezaEventoAtmosferico.PocoComun,
+            16f, 30f, 55f)
+        {
+            descripcion = "Condensacion intensa que hidrata el terreno y frena focos de fuego.",
+            multiplicadorCosecha = 1.35f,
+            multiplicadorPropagacionFuego = 0.6f,
+            multiplicadorVisibilidad = 0.9f,
+            cooldownTrasFinalizar = 55f
+        };
+
+        rocioAbundante.idsIncompatibles.Add("sequia_abrasadora");
+        rocioAbundante.idssinergia.Add("brisa_fertil");
+
+        var rafagasCruzadas = new DefinicionEventoAtmosferico(
+            "rafagas_cruzadas" , "Rafagas Cruzadas",
+            CategoriaEventoAtmosferico.VientoYCorrientes, RarezaEventoAtmosferico.Comun,
+            22f, 35f, 50f)
+        {
+            descripcion = "Corrientes de aire cambiantes que aumentan la fuerza del viento",
+            multiplicadorViento = 1.65f,
+            multiplicadorPropagacionFuego = 1.25f,
+            cooldownTrasFinalizar = 35f,
+            idEventoEncadenado = "vendaval_intenso",
+            probabilidadEncadenado = 0.2f
+        };
+
+        var vendavalintenso = new DefinicionEventoAtmosferico(
+            "vendaval_intenso", "Ventabval Intenso",
+            CategoriaEventoAtmosferico.VientoYCorrientes,RarezaEventoAtmosferico.Raro,
+            10f, 20f, 45f)
+        {
+            descripcion = "Vientos sostenidos de alta intensidad que elevan el riesgo climatico.",
+            multiplicadorCosecha = 0.8f,
+            multiplicadorViento = 2.2f,
+            multiplicadorRiesgoDesastre = 1.4f,
+            multiplicadorPropagacionFuego = 1.5f,
+            multiplicadorVisibilidad = 0.85f,
+            cooldownTrasFinalizar = 75f
+        };
+        vendavalintenso.idsIncompatibles.Add("calma_chita");
+
+        
     }
 }
