@@ -12,6 +12,15 @@ public enum CategoriaEventoAtmosferico
     VisibilidadYAtmosfera
 }
 
+public enum RarezaEventoAtmosferico
+{
+    Comun,
+    PocoComun,
+    Raro,
+    Epico,
+    Catastrofico
+}
+
 public enum FaseEventoAtmosferico
 {
     Entrada,
@@ -35,7 +44,7 @@ public class DefinicionEventoAtmosferico
     public string idEvento;
     public string nombreVisible;
     [TextArea(2, 4)] public string descripcion;
-    public categoriaEventoAtmosferico categoria = CategoriaEventoAtmosferico.BeneficioRecursos;
+    public CategoriaEventoAtmosferico categoria = CategoriaEventoAtmosferico.BeneficioRecursos;
     public RarezaEventoAtmosferico rareza = RarezaEventoAtmosferico.Comun;
 
     [Min(0f)] public float pesoBase = 10f;
@@ -95,7 +104,7 @@ public class EventoAtmosfericoActivo
     public bool tieneSinergiaActiva;
 
     public EventoAtmosfericoActivo(
-        int instaciaId,
+        int instanciaId,
         DefinicionEventoAtmosferico definicion,
         float duracionTotal,
         float pesoAlMomentoDeTirada)
@@ -110,7 +119,7 @@ public class EventoAtmosfericoActivo
         this.tieneSinergiaActiva = false;
     }
     public float ProgresoNormalizado => duracionTotal > 0f ? Mathf.Clamp01(tiempoTranscurrido / duracionTotal) : 1f;
-    public float TiempoRestante => Mathf.Max(0f, duracionTotal - tiempoTranscurrrido);
+    public float TiempoRestante => Mathf.Max(0f, duracionTotal - tiempoTranscurrido);
 
 }
 
@@ -138,7 +147,7 @@ public class ModificadorExxternoProbabilidad
     }
 }
 [Serializable]
-public class RegistroHisotiralEvento
+public class RegistroHistorialEvento
 {
     public int instanciaId;
     public string idEvento;
@@ -206,7 +215,7 @@ public class CicloAtmosfera : MonoBehaviour
         }
         Instancia = this;
     }
-    private void Ondestroy()
+    private void OnDestroy()
     {
         if (Instancia == this)
         {
