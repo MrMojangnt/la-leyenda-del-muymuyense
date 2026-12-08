@@ -20,6 +20,7 @@ public static class MyUtilities
     public static Vector3 RandomRangeInCircle2D(Vector2 center, float radioMin, float radioMax)
     {
         float newRadio = 0;
+        int intentos = 0; 
         if(radioMin > radioMax) return center;
 
         if(radioMin<=1 && radioMax <=3)
@@ -41,7 +42,8 @@ public static class MyUtilities
             valor = Random.insideUnitCircle * newRadio;
             randomPosition = new Vector3(center.x + valor.x, center.y + valor.y, 0f);
             EstaFueradelRango = VerificarCircleRange(center, randomPosition, radioMin);
-        }while(!EstaFueradelRango);
+            intentos ++;
+        }while(!EstaFueradelRango && intentos<20);
 
         
        

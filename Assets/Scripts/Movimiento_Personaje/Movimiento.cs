@@ -55,10 +55,14 @@ public class Movimiento: mainCharacter
         float movX = 0f;
         float movY = 0f;
 
-        if(teclado.leftArrowKey.isPressed || teclado.aKey.isPressed) movX -= 1f;
-        if(teclado.rightArrowKey.isPressed || teclado.dKey.isPressed) movX += 1f;
-        if(teclado.downArrowKey.isPressed || teclado.sKey.isPressed) movY -= 1f;
-        if(teclado.upArrowKey.isPressed || teclado.wKey.isPressed) movY += 1f;
+        float valor = 1f;
+
+        if(_status == statusEffect.ebrio) valor = valor * -1f;
+
+        if(teclado.leftArrowKey.isPressed || teclado.aKey.isPressed) movX -= valor;
+        if(teclado.rightArrowKey.isPressed || teclado.dKey.isPressed) movX += valor;
+        if(teclado.downArrowKey.isPressed || teclado.sKey.isPressed) movY -= valor;
+        if(teclado.upArrowKey.isPressed || teclado.wKey.isPressed) movY += valor;
 
         direccion = new Vector2(movX, movY).normalized;
     }

@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using System.Collections.Generic;
+using UnityEditor;
 
 
 public enum EstadoSismo
@@ -122,12 +123,13 @@ public class EscombroPendiente
         float radioImpacto,
         float tiempoAviso,
         float danoEntidades,
-        float danoestructuras)
+        float danoEstructuras)
     {
         this.posicionImpacto = posicionImpacto;
         this.radioImpacto = Mathf.Max(0.5f, radioImpacto);
-        this.tiempoCaidaRestante = Mathf.Max(0.2f, danoEntidades);
-        this.danoEntidades = Math.Max(0f, danoEstructuras);
+        this.tiempoCaidaRestante = Mathf.Max(0.2f, tiempoAviso);
+        this.danoEntidades = Math.Max(0f, danoEntidades);
+        this.danoEstructuras = Mathf.Max(0f, danoEstructuras);
         this.objetoAlertaVisual = null;
     }
 }
@@ -203,6 +205,32 @@ public class SistemaSismos : MonoBehaviour
     [Min(1f)] public float danoEscombroEstructuras = 15f;
     [Min(0.5f)] public float tiempoVidaFxEscombro = 2.0f;
 
+    //replicas automaticas y chispas sismicas
+    public bool habilitarReplicas = true;
+    [Range(3f, 9f)] public float magnitudMinParaReplicas = 5.5f;
+    [Min(1)] public int maxReplicasPorSismo = 3;
+    [Min(2f)] public float intervaloMinEntreReplicas = 4f;
+    [Min(3f)] public float intervaloMaxEntreReplicas = 9f;
+    [Range(0.2f, 0.8f)] public float factorIntensidadReplica = 0.55f;
+
+    public bool generarChhispasSismicas = true;
+    [Range(0.3f, 0.95f)] public float umbralIntensidadChispas = 0.6f;
+    [Min(0.5f)] public float intervaloChispasSismicas = 2.2f;
+
+    //audio sismico y depuracion
+    public AudioSource fuenteAudioSismo;
+    public AudioClip clipRetumboLoop;
+    public AudioClip clipGrieta;
+    public AudioClip clipImpactoEscombro;
+     public float volumenMaxAudio = 0.85f;
+     public float pitchMinAudio = 0.8f;
+     public float pitchMaxAudio = 1.25f;
+    public bool mostrarGizmos = true;
+
+    //obtimizacion y rendimiento
+    [Min(16)] public int tamanoBufferColisiones = 64;
+
+
 
     //el estado actual (solo lectura)
     public EstadoSismo estadoActual = EstadoSismo.Inactivo;
@@ -226,6 +254,10 @@ public class SistemaSismos : MonoBehaviour
 
     public int escombrosPendientesCount = 0;
     public int totalEscombrosCaidos = 0;
+
+    public int replicasRestantes = 0;
+    public int totalReplicasOcurridas = 0;
+    public int totalChispasGeneradas = 0;
 
 
 
@@ -251,6 +283,9 @@ public class SistemaSismos : MonoBehaviour
     public event Action<Vector2, float, float> OnImpactoEscombro; // pos radio dano
     public event Action<Collider2D, float> OnEntidadGolpeadaPorEscombro;
 
+    public event Action<DatosSismo, int, float> OnReplicaEjecutada; // sismo, replicas restante e intensidad
+    public event Action<Vector2, bool> OnChispaSismicaGenerada;
+
     protected int siguienteIdSismo = 1;
 
     protected List<OndaSismica>  ondasActivas = new List<OndaSismica>();
@@ -271,6 +306,15 @@ public class SistemaSismos : MonoBehaviour
     protected List<EscombroPendiente> escombrosPendientes = new List<EscombroPendiente>();
     protected float temporizadorEscombros = 0f;
 
+    protected float temporizadorProximaReplica = 0f;
+    protected float temporizadorChispas = 0f;
+
+    protected Collider2D[] bufferColisiones;
+    protected ContactFilter2D filtroColisiones;
+
+    protected Queue<GameObject> poolGrietas = new Queue<GameObject>();
+    protected Queue<GameObject> poolGrietasinfernales = new Queue<GameObject>();
+    protected Queue<GameObject> poolAlertasEscombro = new Queue<GameObject>();
     private void Awake()
     {
         if (Instancia != null && Instancia != this)
@@ -279,6 +323,10 @@ public class SistemaSismos : MonoBehaviour
             return;
         }
         Instancia = this;
+
+        bufferColisiones = new Collider2D[Mathf.Max(16, tamanoBufferColisiones)];
+        filtroColisiones = new ContactFilter2D();
+        filtroColisiones.useTriggers = true;
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -289,6 +337,7 @@ public class SistemaSismos : MonoBehaviour
 
     private void OnDestroy()
     {
+        LimpiarEfectosActivos();
         if (Instancia == this)
         {
             Instancia = null;
@@ -304,6 +353,8 @@ public class SistemaSismos : MonoBehaviour
 
         ActualizarOndasSismicas(dt);
         ActualizarVibracionCamara(dt);
+
+        ActualizarAudioSismico(dt);
 
         ActualizarGrietasActivas(dt);
 
@@ -322,7 +373,7 @@ public class SistemaSismos : MonoBehaviour
     protected void ProgramarProximoSismo()
     {
 
-        float min = Mathf.Max(intervaloMinEntreSismos, intervaloMaxEntreSismos);
+        float min = Mathf.Min(intervaloMinEntreSismos, intervaloMaxEntreSismos);
         float max = Mathf.Max(intervaloMinEntreSismos, intervaloMaxEntreSismos);
         tiempoHastaProximoSismo = UnityEngine.Random.Range(min, max);
     }
@@ -365,6 +416,10 @@ public class SistemaSismos : MonoBehaviour
         temporizadorGrietas = 0f;
 
         temporizadorEscombros = 0f;
+
+        replicasRestantes = 0;
+        temporizadorProximaReplica = 0f;
+        temporizadorChispas = 0f;
 
         totalSismosOcurridos++;
         CambiarEstado(EstadoSismo.Precursor);
@@ -411,10 +466,23 @@ public class SistemaSismos : MonoBehaviour
 
             EvaluarGeneracionEscombros(dt);
 
+            EvaluarChispasSismicas(dt);
+
             if (sismoActual.tiempoTranscurrido >= sismoActual.duracionPico)
             {
-                FinalizarSismoActual();
+                if (habilitarReplicas && sismoActual.magnitud >= magnitudMinParaReplicas)
+                {
+                    IniciarFaseReplicas();
+                }
+                else
+                {
+                    FinalizarSismoActual();
+                }
             }
+        }
+        else if (estadoActual == EstadoSismo.Replicas)
+        {
+            ActualizarFaseReplicas(dt);
         }
     }
 
@@ -582,6 +650,9 @@ public class SistemaSismos : MonoBehaviour
         if (sismoActual == null) return;
 
         temporizadorAlertaPrecursora += dt;
+        if (temporizadorAlertaPrecursora < intervaloAlertaPrecursora) return;
+
+        temporizadorAlertaPrecursora = 0f;
         alertasPrecursorasEmitidas++;
         OnPulsoPrecursor?.Invoke(sismoActual, progresoPrecursor);
 
@@ -608,15 +679,13 @@ public class SistemaSismos : MonoBehaviour
     {
         if (capaEstructuras.value == 0 || sismoActual == null) return;
 
-        Collider2D[] estructuras = Physics2D.OverlapCircleAll(
-            sismoActual.epicentro,
-            sismoActual.radioMaximo,
-            capaEstructuras
-        );
-        float multiTipo = sismoActual.tipoSismo == TipoSismo.Infernal ? multiplicadorDanoInfernal : 1f;
+        int cantidad = ObtenerColisionadoresEnRadio(sismoActual.epicentro, sismoActual.radioMaximo, capaEstructuras);
+        float multiTipo =sismoActual.tipoSismo ==  TipoSismo.Infernal ? multiplicadorDanoInfernal : 1f;
 
-        foreach (Collider2D col in estructuras)
+        for (int i = 0; i < cantidad; i++)
         {
+            Collider2D col = bufferColisiones[i];
+
             if (col == null) continue;
 
             float intensidadLocal = ObtenerIntensidadEnPosicion(col.transform.position);
@@ -632,14 +701,12 @@ public class SistemaSismos : MonoBehaviour
     {
         if (capaEntidades.value == 0 || sismoActual == null) return;
 
-        Collider2D[] entidades = Physics2D.OverlapCircleAll(
-            sismoActual.epicentro,
-            sismoActual.radioMaximo,
-            capaEntidades
-        );
+        int cantidad = ObtenerColisionadoresEnRadio(sismoActual.epicentro, sismoActual.radioMaximo, capaEntidades);
 
-        foreach (Collider2D col in entidades)
+        for (int i = 0; i < cantidad; i++)
         {
+            Collider2D col = bufferColisiones [i];
+
             if (col == null) continue;
 
             Vector2 posEntidad = col.transform.position;
@@ -689,16 +756,21 @@ public class SistemaSismos : MonoBehaviour
 
         GrientaSismica nuevaGrieta = new GrientaSismica(siguienteIdGrieta++, posicion, radio, duracion, esInfernal);
 
-        GameObject prefabUsar = (esInfernal && prefabGrietaInfernal != null) ? prefabGrietaInfernal : prefabGrieta;
-        if(prefabUsar != null)
+        bool usarInfernal = esInfernal && prefabGrietaInfernal != null;
+        GameObject prefabUsar = usarInfernal ? prefabGrietaInfernal : prefabGrieta;
+        Queue<GameObject> poolUsar = usarInfernal ? poolGrietasinfernales : poolGrietas;
+
+        if (prefabUsar != null)
         {
-            nuevaGrieta.objetoVisual = Instantiate(prefabUsar, posicion, Quaternion.identity, transform);
+            nuevaGrieta.objetoVisual = ObtenerDelPool (poolUsar, prefabUsar, posicion);
             nuevaGrieta.objetoVisual.transform.localScale = Vector3.one * Mathf.Clamp(radio * 0.6f, 0.5f, 2.5f);
         }
 
         grietasActivas.Add(nuevaGrieta);
         grietasActivasCount = grietasActivas.Count;
         totalGrietasGeneradas++;
+
+        ReproducirEfectoSismico(clipGrieta, 0.75f);
 
         OnGrietaGenerada?.Invoke(nuevaGrieta);
         return nuevaGrieta;
@@ -719,7 +791,9 @@ public class SistemaSismos : MonoBehaviour
 
             if (grieta.duracionRestante <= 0f)
             {
-                if (grieta.objetoVisual != null) Destroy(grieta.objetoVisual);
+                Queue<GameObject> poolUsar = (grieta.esInfernal && prefabGrietaInfernal != null) ? poolGrietasinfernales : poolGrietas;
+                DevolverAlPool(poolUsar, grieta.objetoVisual);
+
                 grietasActivas.RemoveAt(i);
                 OnGrietaCerrada?.Invoke(grieta);
             }
@@ -735,9 +809,10 @@ public class SistemaSismos : MonoBehaviour
 
         foreach (GrientaSismica grieta in grietasActivas)
         {
-            Collider2D[] entidades = Physics2D.OverlapCircleAll(grieta.posicion, grieta.radio, capaEntidades);
-            foreach (Collider2D col in entidades)
+            int cantidad = ObtenerColisionadoresEnRadio(grieta.posicion, grieta.radio, capaEntidades);
+            for (int i = 0; i < cantidad; i++)
             {
+                Collider2D col = bufferColisiones[i];
                 if (col == null) continue;
                 OnEntidadEnGrieta?.Invoke(col, grieta);
             }
@@ -783,7 +858,9 @@ public class SistemaSismos : MonoBehaviour
 
         if (prefabAlertaEscombro != null)
         {
-            nuevo.objetoAlertaVisual = Instantiate(prefabAlertaEscombro, posicion, Quaternion.identity, transform);
+            
+            nuevo.objetoAlertaVisual = ObtenerDelPool(poolAlertasEscombro, prefabAlertaEscombro, posicion);
+
             nuevo.objetoAlertaVisual.transform.localScale = Vector3.one * Mathf.Clamp(radio, 0.5f, 3f);
         }
         escombrosPendientes.Add(nuevo);
@@ -804,7 +881,7 @@ public class SistemaSismos : MonoBehaviour
         for (int i = escombrosPendientes.Count - 1; i >= 0; i--)
         {
             EscombroPendiente escombro = escombrosPendientes[i];
-            escombro.tiempoCaidaRestante += dt;
+            escombro.tiempoCaidaRestante -= dt;
 
             if (escombro.tiempoCaidaRestante <= 0f)
             {
@@ -819,45 +896,39 @@ public class SistemaSismos : MonoBehaviour
     {
         if (escombro.objetoAlertaVisual != null)
         {
-            Destroy(escombro.objetoAlertaVisual);
+            DevolverAlPool(poolAlertasEscombro ,  escombro.objetoAlertaVisual);
         }
-
         if (prefabImpactoEscombro != null)
         {
             GameObject fx = Instantiate(prefabImpactoEscombro, escombro.posicionImpacto, Quaternion.identity);
             Destroy(fx, tiempoVidaFxEscombro);
         }
 
-        if(capaEntidades.value != 0)
+        if (capaEntidades.value != 0)
         {
-            Collider2D[] entidades = Physics2D.OverlapCircleAll(
-                escombro.posicionImpacto,
-                escombro.radioImpacto,
-                capaEntidades
-            );
-            foreach (Collider2D col in entidades)
+            int cantidad = ObtenerColisionadoresEnRadio(escombro.posicionImpacto, escombro.radioImpacto, capaEntidades);
+            for (int i = 0; i < cantidad; i++)
             {
+                Collider2D col = bufferColisiones[i];
                 if (col == null) continue;
-                OnEntidadGolpeadaPorEscombro?.Invoke(col,escombro.danoEntidades);
+                OnEntidadGolpeadaPorEscombro?.Invoke(col, escombro.danoEntidades);
             }
-        }
 
+        }
         if (capaEstructuras.value != 0)
         {
-            Collider2D[] estructuras = Physics2D.OverlapCircleAll(
-                escombro.posicionImpacto,
-                escombro.radioImpacto,
-                capaEstructuras
-            );
-
+            int cantidad = ObtenerColisionadoresEnRadio(escombro.posicionImpacto, escombro.radioImpacto, capaEstructuras);
             TipoSismo tipo = sismoActual != null ? sismoActual.tipoSismo : TipoSismo.Tectonico;
-            foreach (Collider2D col in estructuras)
+            for (int i = 0; i < cantidad; i++)
             {
+                Collider2D col = bufferColisiones[i];
                 if (col == null) continue;
                 estructurasAfectadasTotal++;
                 OnEstructuraDanadaPorSismo?.Invoke(col, escombro.danoEstructuras, tipo);
             }
         }
+
+        ReproducirEfectoSismico(clipImpactoEscombro, 0.85f);
 
         totalEscombrosCaidos++;
         OnImpactoEscombro?.Invoke(escombro.posicionImpacto, escombro.radioImpacto, escombro.danoEntidades);
@@ -872,6 +943,272 @@ public class SistemaSismos : MonoBehaviour
         }
 
         return false;
+    }
+
+    protected void IniciarFaseReplicas()
+    {
+        if (sismoActual == null)
+        {
+            FinalizarSismoActual();
+            return;
+        }
+
+
+        float factorMag =Mathf.InverseLerp(magnitudMinParaReplicas, 10f, sismoActual.magnitud);
+        replicasRestantes = Mathf.Clamp(Mathf.RoundToInt(Mathf.Lerp(1f, maxReplicasPorSismo, factorMag)), 1, maxReplicasPorSismo);
+
+        float min = Mathf.Min(intervaloMinEntreReplicas, intervaloMaxEntreReplicas);
+        float max = Mathf.Max(intervaloMinEntreReplicas, intervaloMaxEntreReplicas);
+        temporizadorProximaReplica = UnityEngine.Random.Range(min, max);
+
+        intensidadActualNormalizada = 0.08f;
+        CambiarEstado(EstadoSismo.Replicas);
+    }
+
+    protected void ActualizarFaseReplicas(float dt)
+    {
+        if (sismoActual == null || replicasRestantes <= 0)
+        {
+            
+            FinalizarSismoActual();
+            return;
+        }
+        intensidadActualNormalizada = Mathf.MoveTowards(intensidadActualNormalizada, 0.04f, 0.35f * dt);
+        temporizadorProximaReplica -= dt;
+
+        if (temporizadorProximaReplica <= 0f)
+        {
+            EjecutarReplica();
+        }
+
+        
+    }
+
+    protected void EjecutarReplica()
+    {
+        if (sismoActual == null) return;
+
+        replicasRestantes--;
+        totalReplicasOcurridas++;
+
+        float intensidadReplica = Mathf.Clamp01((sismoActual.magnitud / 10f) * factorIntensidadReplica);
+        intensidadActualNormalizada = intensidadReplica;
+
+        Vector2 epicentroReplica = sismoActual.epicentro + (UnityEngine.Random.insideUnitCircle * (sismoActual.radioMaximo * 0.25f));
+        EmitirOndaSismica(
+            epicentroReplica,
+            sismoActual.radioMaximo * 0.8f,
+            velocidadOndaBase * 1.1f,
+            intensidadReplica,
+            false
+        );
+        OnReplicaEjecutada?.Invoke(sismoActual, replicasRestantes, intensidadReplica);
+
+        if (replicasRestantes <= 0)
+        {
+            FinalizarSismoActual();
+            return;
+        }
+
+        float min = Mathf.Min(intervaloMinEntreReplicas, intervaloMaxEntreReplicas);
+        float max = Mathf.Max(intervaloMinEntreReplicas, intervaloMaxEntreReplicas);
+
+        temporizadorProximaReplica = UnityEngine.Random.Range(min, max);
+    }
+
+    protected void EvaluarChispasSismicas(float dt)
+    {
+        if (!generarChhispasSismicas || sismoActual == null) return;
+        if (intensidadActualNormalizada < umbralIntensidadChispas) return;
+
+        temporizadorChispas += dt;
+        if (temporizadorChispas < intervaloChispasSismicas) return;
+        temporizadorChispas = 0f;
+
+        Vector2 puntoChispa = sismoActual.epicentro + (UnityEngine.Random.insideUnitCircle * (sismoActual.radioMaximo * 0.65f));
+        bool esInfernal = sismoActual.tipoSismo == TipoSismo.Infernal || sismoActual.tipoSismo == TipoSismo.Volcanico;
+
+        totalChispasGeneradas++;
+        OnChispaSismicaGenerada?.Invoke(puntoChispa, esInfernal);
+    }
+    protected void ActualizarAudioSismico(float dt)
+    {
+        if (fuenteAudioSismo == null || clipRetumboLoop == null) return;
+        
+        float intensidad = Mathf.Max(intensidadVibracionActual, intensidadActualNormalizada * 0.5f);
+
+        if (intensidad > 0.02f)
+        {
+            if (fuenteAudioSismo.clip != clipRetumboLoop)
+            {
+                fuenteAudioSismo.clip = clipRetumboLoop;
+                fuenteAudioSismo.loop = true;
+            }
+
+            if (!fuenteAudioSismo.isPlaying)
+            {
+                fuenteAudioSismo.Play();
+            }
+            float volumenObjetivo = intensidad * volumenMaxAudio;
+            fuenteAudioSismo.volume = Mathf.MoveTowards(fuenteAudioSismo.volume, volumenObjetivo, 2.5f * dt);
+            fuenteAudioSismo.pitch = Mathf.Lerp(pitchMinAudio, pitchMaxAudio, intensidad);
+
+        }
+        else if (fuenteAudioSismo.isPlaying)
+        {
+            fuenteAudioSismo.volume = Mathf.MoveTowards(fuenteAudioSismo.volume, 0f, 3f * dt);
+            if (fuenteAudioSismo.volume <= 0.01f)
+            {
+                fuenteAudioSismo.Stop();
+            }
+        }
+        
+    }
+
+    protected void ReproducirEfectoSismico(AudioClip clip, float volumen = 0.75f)
+    {
+        if (fuenteAudioSismo == null || clip == null) return;
+        fuenteAudioSismo.PlayOneShot(clip, Mathf.Clamp01(volumen * volumenMaxAudio));
+    }
+
+    // consultas espaciales
+    public bool HaySismoActivo()
+    {
+        return estadoActual != EstadoSismo.Inactivo && sismoActual != null;
+    }
+
+    public bool EstaEnZonaPeligroSismico(Vector2 posicion, float umbral = 0.2f)
+    {
+        return ObtenerIntensidadEnPosicion(posicion) >= umbral;
+    }
+
+    public bool EstaSobreGrieta(Vector2 posicion)
+    {
+        foreach (GrientaSismica grieta in grietasActivas)
+        {
+            if (Vector2.Distance(posicion, grieta.posicion) <= grieta.radio)
+                return true;
+        }
+        return false;
+    }
+
+    public bool HayEscombroPorCaerEn(Vector2 posicion, float margenExtra = 0.5f)
+    {
+        foreach (EscombroPendiente escombro in escombrosPendientes)
+        {
+            if (Vector2.Distance(posicion, escombro.posicionImpacto) <= escombro.radioImpacto + margenExtra)
+                return true;
+        }
+        return false;
+    }
+    public Vector2 ObtenerDireccionEscapeEpicentro(Vector2 posicion)
+    {
+        if (sismoActual == null) return Vector2.zero;
+        Vector2 dir = posicion - sismoActual.epicentro;
+        return dir.sqrMagnitude > 0.01f ? dir.normalized : Vector2.right;
+    }
+    public string ObtenerResumenestado()
+    {
+        if (sismoActual == null)
+        {
+            return $"Estado: {estadoActual} | Proxximo en: {tiempoHastaProximoSismo:F1}s | Grietas; {grietasActivasCount}";
+        }
+        return $"Estado: {estadoActual} | Mag: {sismoActual.magnitud:F1}({sismoActual.tipoSismo}) | Intensidad: {intensidadActualNormalizada:P0} | Ondas: {ondasActivasCount} | Grietas: {grietasActivasCount}";
+    }
+
+    public void DetenerSismoActual(bool limpiarTerreno = false)
+    {
+        if (sismoActual != null)
+        {
+            FinalizarSismoActual();
+        }
+        else
+        {
+            CambiarEstado(EstadoSismo.Inactivo);
+            intensidadActualNormalizada = 0f;
+        }
+
+        replicasRestantes = 0;
+        offsetVibracionActual = Vector2.zero;
+        intensidadActualNormalizada = 0f;
+
+        if (fuenteAudioSismo != null && fuenteAudioSismo.isPlaying)
+        {
+            fuenteAudioSismo.Stop();
+        }
+
+        if (limpiarTerreno)
+        {
+            LimpiarEfectosActivos();
+        }
+    }
+
+    public void LimpiarEfectosActivos()
+    {
+        ondasActivas.Clear();
+        ondasActivasCount = 0;
+
+        foreach (GrientaSismica grieta in grietasActivas)
+        {
+            Queue<GameObject> poolUsar = (grieta.esInfernal && prefabGrietaInfernal != null ) ? poolGrietasinfernales : poolGrietas;
+            DevolverAlPool(poolUsar, grieta.objetoVisual);
+        }
+        grietasActivas.Clear();
+        grietasActivasCount = 0;
+
+        foreach (EscombroPendiente esocmbro in escombrosPendientes)
+        {
+            DevolverAlPool(poolAlertasEscombro, esocmbro.objetoAlertaVisual);
+        }
+        escombrosPendientes.Clear();
+        escombrosPendientesCount = 0;
+    }
+
+    protected int ObtenerColisionadoresEnRadio(Vector2 centro, float radio, LayerMask capa)
+    {
+        if (bufferColisiones == null || bufferColisiones.Length != tamanoBufferColisiones)
+        {
+            bufferColisiones = new Collider2D[Mathf.Max(16, tamanoBufferColisiones)];
+        }
+
+        filtroColisiones.SetLayerMask(capa);
+        return Physics2D.OverlapCircle(centro, radio, filtroColisiones, bufferColisiones);
+    }
+
+    protected GameObject ObtenerDelPool(Queue<GameObject> pool, GameObject prefab, Vector2 posicion)
+    {
+        if (prefab == null) return null;
+
+        while (pool.Count > 0)
+        {
+            GameObject reciclado = pool.Dequeue();
+            if (reciclado != null)
+            {
+                reciclado.transform.SetPositionAndRotation(posicion, Quaternion.identity);
+                reciclado.SetActive(true);
+                return reciclado;
+            }
+        }
+        return Instantiate(prefab, posicion, Quaternion.identity, transform);
+    }
+
+    protected void DevolverAlPool(Queue<GameObject> pool, GameObject objeto)
+    {
+        if (objeto == null) return;
+        objeto.SetActive(false);
+        pool.Enqueue(objeto);
+    }
+
+    [ContextMenu("Debug/Inicar Sismo Tectonico (Mag 6.5)")]
+    private void DebugIniciarSismoTectonico()
+    {
+        IniciarSismo(centroZonalSismica, 6.5f, TipoSismo.Tectonico);
+    }
+
+    [ContextMenu("Debug/Detener Limpiar Todo")]
+    private void DebugDetenerYLimpiar()
+    {
+        DetenerSismoActual(true);
     }
 }
 

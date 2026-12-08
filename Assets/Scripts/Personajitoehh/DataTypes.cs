@@ -1,6 +1,3 @@
-using UnityEngine;
-using System;
-
     //razas
     public enum race
     {
@@ -10,15 +7,17 @@ using System;
         hada,
         demonio,
         fantasma,
+        slime
     };
 
     //estados
-    public enum healthState
+    public enum statusEffect
     {
         normal,
         poisoned,
         boosted,
         flow,
+        ebrio,
     }
 
     //tipos de daño

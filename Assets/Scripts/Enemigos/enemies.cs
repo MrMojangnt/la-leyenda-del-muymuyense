@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public class Enemies : Characters
@@ -10,15 +11,18 @@ public class Enemies : Characters
 
     [Header("Rangos")]
 
-    public float rangoDeteccion;
-    public float rangoAtaque;
-    public float cooldownAtaque;
+    public float rangoDeteccionActual;
+    public float rangoAtaqueActual;
+    public float cooldownAtaqueActual;
     public estadosdelEnemigo states;
 
     [Header("Patrullaje")]
     [SerializeField] private Transform DistanciaController; 
     public float distanciaLinea;
     public bool moviendoDerecha;
+
+    public bool IsDead;
+    public event Action<Enemies> OnEnemyDied;
 
     public enum estadosdelEnemigo
     {
@@ -31,6 +35,7 @@ public class Enemies : Characters
 
     void Awake()
     {
+        if(enemieDataInstancia != null) SetearAtributos();
         if (player == null)
         {
             player = GameObject.FindGameObjectWithTag("Player");
@@ -48,7 +53,7 @@ public class Enemies : Characters
 
         DistanciaPlayerEnemy = Vector3.Distance(playerPos, enemyPos);
 
-        if(DistanciaPlayerEnemy <= rangoDeteccion)
+        if(DistanciaPlayerEnemy <= rangoDeteccionActual)
         {
             Perseguir();
         }
@@ -76,6 +81,25 @@ public class Enemies : Characters
             //metodo girar
             Girar();
         }*/
+
+    }
+
+    private void SetearAtributos()
+    {
+        if(enemieDataInstancia == null) return;
+        _maxHP = enemieDataInstancia.maxHP;
+        _currentHP = _maxHP;
+
+        _strenght = enemieDataInstancia.strenght;
+        _speed = enemieDataInstancia.speed;
+        _defense = enemieDataInstancia.defense;
+        
+        _Race = enemieDataInstancia.raza;
+
+        //para el ataque
+        rangoDeteccionActual = enemieDataInstancia.rangoDeteccion;
+        rangoAtaqueActual = enemieDataInstancia.rangoAtaque;
+        cooldownAtaqueActual = enemieDataInstancia.cooldownAtaque;
 
     }
 
@@ -118,7 +142,7 @@ public class Enemies : Characters
         var targetScript = targetCollider.GetComponentInParent<mainCharacter>();
         if(targetScript == null) return;
 
-        if(DistanciaPlayerEnemy <= rangoAtaque)
+        if(DistanciaPlayerEnemy <= rangoAtaqueActual)
         {
             targetScript.RecibirDano(targetScript, damageType.Enemy, enemigo: this);
         }
@@ -135,13 +159,16 @@ public class Enemies : Characters
 
     public override void Morir(Characters victima)
     {
+        if(IsDead == true) return;
+        IsDead = true;
 
+        OnEnemyDied?.Invoke(this);
         Destroy(gameObject);
     }
 
     void OnCollisionEnter2D(Collision2D collision)
     {
-        if(collision.gameObject.TryGetComponent(out Characters target))
+        if(collision.gameObject.TryGetComponent(out mainCharacter target))
         {
             target.RecibirDano(target, damageType.Enemy, enemigo: this);
         }

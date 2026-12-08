@@ -1,5 +1,3 @@
-using System;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -54,9 +52,6 @@ public class mainCharacter : Characters
 
         if(Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame == true)
         {
-            IsPressing = true;
-            TemporizadorPotencia = 0;
-            TemporizadorPotencia += Time.deltaTime;
             InvocarAtaquesCuerpoACuerpo();
         }
 
@@ -90,45 +85,33 @@ public class mainCharacter : Characters
                 AtacarConPuno();
                 break;
             case _tipoAlcance.CuerpoACuerpo:
-                weaponInUse.AtacarADistancia();
+                weaponInUse.AtacarCuerpoACuerpo();
+                break;
+            case _tipoAlcance.ADistancia:
+                IsPressing = true;
+                TemporizadorPotencia = 0;
+                TemporizadorPotencia += Time.deltaTime;
                 break;
         }
     }
-    public bool ConsultarCooldown(int casito, float cooldownParametro = 0)
+    public bool ConsultarCooldown()
     {
         float cooldownPorSiAcaso;
-        if(weaponInUse.weapon== null) cooldownPorSiAcaso = 2f;
+        if(weaponInUse == null || weaponInUse.weapon== null) cooldownPorSiAcaso = 2f;
         else
         {
             cooldownPorSiAcaso = weaponInUse.weapon.cooldownAtaque;
         }
-        switch (casito)
-        {
-            case 1:
-                if(TimeCooldown <= 0)
-                {
-                    if(weaponInUse.weapon == null)
-                    TimeCooldown = cooldownPorSiAcaso;
-                    return true;
-                }
-                else
-                {
-                    return false;
-                }
-            case 2:
-                if(TimeCooldown <= cooldownParametro)
-                {
-                    TimeCooldown = cooldownPorSiAcaso;
-                    return true;
-                }
-                else
-                {
-                    return false;
-                }
-            default:
+        if(TimeCooldown <= 0)
+            {
+                TimeCooldown = cooldownPorSiAcaso;
+                return true;
+            }
+            else
+            {
                 return false;
-
-        }
+            }
+            
     }
     public override void Morir(Characters cadaver)
     {
@@ -189,17 +172,16 @@ public class mainCharacter : Characters
         var target = targetCollider.GetComponentInParent<Enemies>();
         if(target == null) return;
 
-        if(CanAttack() && ConsultarCooldown(1))
+        if(CanAttack(targetCollider) && ConsultarCooldown())
         {
             target.RecibirDano(this, damageType.PlayertoEnemy, enemigo : target);
         }
     }
     
 
-    public bool CanAttack()
+    public bool CanAttack(Collider2D targetCollider)
     {
         if(this == null) return false;
-        var targetCollider = BuscarCollider();
         if(targetCollider == null) return false;
 
         var targetObject = targetCollider.transform.root;

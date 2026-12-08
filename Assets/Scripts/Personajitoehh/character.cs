@@ -5,16 +5,13 @@ using System;
 public class Characters : MonoBehaviour
 {
     [Header("Vida")]
-    [SerializeField] protected int _currentHP; 
+    [SerializeField] public int _currentHP; 
     [SerializeField] protected int _maxHP; 
     [Header("Estadísticas")]
     [SerializeField] public int _strenght; //puntos de fuerza, determina cuanto hace de daño a otra criatura sin tener en cuenta la defensa de la criatura
     [SerializeField] public int _speed; 
-    [SerializeField] protected int _defense; //puntos de defensa que representa el porcentaje de daño que bloquea
+    [SerializeField] public int _defense; //puntos de defensa que representa el porcentaje de daño que bloquea
     
-    //armas a distancia
-    [Header("Para armas")]
-    [SerializeField] protected int _precision; 
 
     //ataque
     [SerializeField] protected int _criticalPoint; //posibilidad de tener un ataque crítico
@@ -22,8 +19,8 @@ public class Characters : MonoBehaviour
     //varios
     [Header("Varios")]
     [SerializeField] protected int _XP;
-    [SerializeField] protected race _Race;
-    [SerializeField] protected healthState _HealthState; 
+    [SerializeField] public race _Race;
+    [SerializeField] public statusEffect _status; //si está bajo algún efecto
 
     protected Rigidbody2D rb;
 
@@ -34,10 +31,8 @@ public class Characters : MonoBehaviour
 
 
     //Variable solo lectura
-    public int Strenght => _strenght;
-    public int Defense => _defense;
-    public int MaxHP => _maxHP;
-    public int CurrentHP => _currentHP;
+     public int MaxHP => _maxHP;
+
 
 
     void Start()
@@ -66,10 +61,10 @@ public class Characters : MonoBehaviour
         {
             case damageType.PlayertoEnemy:
                 if(jugador == null || enemigo == null) return;
-                if(weaponInUse!= null)
+                if(jugador.weaponInUse!= null)
                 {
-                    weaponInUse.Usar(dano_float);
-                    dano_float = dano_float - enemigo._defense * 0.05f;
+                    dano_float = weaponInUse.Usar(dano_float);
+                    dano_float -= enemigo._defense * 0.05f;
                 }
                 else
                 {
@@ -84,17 +79,18 @@ public class Characters : MonoBehaviour
 
                 if(enemigo == null || jugador == null) return;
 
-                if(weaponInUse != null)
+                if(enemigo.weaponInUse != null)
                 {
-                    weaponInUse.Usar(dano_float);
-                    dano_float = dano_float - enemigo._defense * 0.05f;
+                    dano_float = weaponInUse.Usar(dano_float);
+                    dano_float -= jugador._defense * 0.05f;
                 }
                 else
                 {
                     dano_float = enemigo._strenght - (jugador._defense * 0.05f);
                 }
                 
-                if(dano_float == 0) dano_float = 5f;
+                if(dano_float <= 0) dano_float = 5f;
+                    
                 damage = Convert.ToInt32(dano_float);
                 ValidarDanio(damage, jugador);
                 break;
