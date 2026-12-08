@@ -61,10 +61,10 @@ public class Characters : MonoBehaviour
         {
             case damageType.PlayertoEnemy:
                 if(jugador == null || enemigo == null) return;
-                if(weaponInUse!= null)
+                if(jugador.weaponInUse!= null)
                 {
-                    weaponInUse.Usar(dano_float);
-                    dano_float = dano_float - enemigo._defense * 0.05f;
+                    dano_float = weaponInUse.Usar(dano_float);
+                    dano_float -= enemigo._defense * 0.05f;
                 }
                 else
                 {
@@ -79,17 +79,18 @@ public class Characters : MonoBehaviour
 
                 if(enemigo == null || jugador == null) return;
 
-                if(weaponInUse != null)
+                if(enemigo.weaponInUse != null)
                 {
-                    weaponInUse.Usar(dano_float);
-                    dano_float = dano_float - enemigo._defense * 0.05f;
+                    dano_float = weaponInUse.Usar(dano_float);
+                    dano_float -= jugador._defense * 0.05f;
                 }
                 else
                 {
                     dano_float = enemigo._strenght - (jugador._defense * 0.05f);
                 }
                 
-                if(dano_float == 0) dano_float = 5f;
+                if(dano_float <= 0) dano_float = 5f;
+                    
                 damage = Convert.ToInt32(dano_float);
                 ValidarDanio(damage, jugador);
                 break;

@@ -168,7 +168,7 @@ public class Enemies : Characters
 
     void OnCollisionEnter2D(Collision2D collision)
     {
-        if(collision.gameObject.TryGetComponent(out Characters target))
+        if(collision.gameObject.TryGetComponent(out mainCharacter target))
         {
             target.RecibirDano(target, damageType.Enemy, enemigo: this);
         }

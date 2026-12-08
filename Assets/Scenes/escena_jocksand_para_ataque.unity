@@ -4995,7 +4995,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1529418286}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f620a61ac44d79f4ebe94c955e83f902, type: 3}
   m_Name: 
@@ -16429,6 +16429,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2336292261341301807, guid: 459698edaef6dcce18d277c178934526, type: 3}
+      propertyPath: player
+      value: 
+      objectReference: {fileID: 1529418286}
+    - target: {fileID: 2336292261341301807, guid: 459698edaef6dcce18d277c178934526, type: 3}
       propertyPath: enemieDataInstancia
       value: 
       objectReference: {fileID: 11400000, guid: 361bdbf5be9614fb19e12465c9814bd9, type: 2}
@@ -16542,6 +16546,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1913909728800619510, guid: 6aa2beeb4090c11f69dd043ef3582477, type: 3}
+      propertyPath: player
+      value: 
+      objectReference: {fileID: 1529418286}
     - target: {fileID: 5320121035818708102, guid: 6aa2beeb4090c11f69dd043ef3582477, type: 3}
       propertyPath: m_LocalPosition.x
       value: -191.51
