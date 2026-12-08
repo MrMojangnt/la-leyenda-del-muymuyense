@@ -1,11 +1,13 @@
-using UnityEditor.U2D.Aseprite;
+
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
 public class AguaTilesAnimados : MonoBehaviour
 {
     [Header("Referencias")]
-    [Tooltip("Tus sprites de agua, en orden")]
+    [SerializeField] private Tilemap agua;
+    
+    [Header("Animacion")]
     [SerializeField] private Sprite[] frames;
     [SerializeField] private float fps = 3f;
 
@@ -34,11 +36,11 @@ public class AguaTilesAnimados : MonoBehaviour
             tiles[i] = t;
         }
 
-        BoundsInt limites = Agua.cellBounds;
+        BoundsInt limites = agua.cellBounds;
         foreach (Vector3Int pos in limites.allPositionsWithin)
         {
             if (agua.HasTile(pos))
-            agua.SetTile(pos, tiles[0]));
+            agua.SetTile(pos, tiles[0]);
         }
         actual = 0;
     }
@@ -63,4 +65,3 @@ public class AguaTilesAnimados : MonoBehaviour
            if (t != null) Destroy(t);
     }
 }
-
