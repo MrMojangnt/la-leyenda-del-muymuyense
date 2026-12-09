@@ -109,6 +109,8 @@ MonoBehaviour:
   velocidad: 8
   tiempoDeExistencia: 5
   direccion: {x: 0, y: 0}
+  timering: 0
+  FlechaIncrustada: {fileID: 6773657092754442454, guid: 84bf06bc5c6314211ae97b3bd530c857, type: 3}
 --- !u!60 &4738036758330475463
 PolygonCollider2D:
   m_ObjectHideFlags: 0

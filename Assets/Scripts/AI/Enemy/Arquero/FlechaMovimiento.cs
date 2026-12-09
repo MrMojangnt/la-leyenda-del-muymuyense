@@ -5,17 +5,18 @@ using UnityEngine.Rendering;
 public class FlechaMovimiento : MonoBehaviour
 {
     public float velocidad = 8f;
-    public float tiempoDeExistencia = 5f;
+    public float tiempoDeExistencia = 2f;
 
-    public Vector2 direccion;
+    public Vector3 direccion;
+    public float timering = 0f;
+    public GameObject FlechaIncrustada;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     public void Lanzar(Vector2 dir)
     {
         direccion = dir;
 
         transform.rotation = Quaternion.FromToRotation(new Vector3(1f,1f,0f), dir);
-
-        Destroy(gameObject,tiempoDeExistencia);
+        
     }
     void Start()
     {
@@ -26,6 +27,13 @@ public class FlechaMovimiento : MonoBehaviour
     void Update()
     {
         transform.position += (Vector3)(direccion * velocidad * Time.deltaTime);
+        timering += Time.deltaTime;
+        if (timering >= tiempoDeExistencia)
+        {
+            timering = 0;
+            GameObject Incrustada = Instantiate(FlechaIncrustada,transform.position, Quaternion.FromToRotation(new Vector3(-1f,-1f,0f), direccion));
+            Destroy(gameObject);
+        }
     }
     void OnTriggerEnter2D(Collider2D collision)
     {

@@ -8,7 +8,6 @@ public class EmpujarPlayer : MonoBehaviour
     public float fuerza =8f;
     public float duracionEmpuje= 0.2f;
     public Movimiento movement;
-    public GameObject Flecha;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
