@@ -196,6 +196,9 @@ public class CicloAtmosfera : MonoBehaviour
     public bool cargarCatalogoPorDefectoSiVacio = true;
     public bool validarCatalogoAlIniciar = true;
 
+    [Min(5)] public int maxRegistroHistorial = 50;
+    public bool usarCurvaSuaveIntensidad = true;
+
     //factores de peso por rareza
     [Min(0f)] public float multiplicadorPEsoComun = 1.0f;
     [Min(0f)] public float multiplicadorPesoPocoComun = 0.8f;
@@ -216,6 +219,9 @@ public class CicloAtmosfera : MonoBehaviour
     public int tiradasFallidasConsecutivas = 0;
     public ResultadoEvaluacionTirada ultimaTirada = null;
 
+    public int totalEventosFinalizados = 0;
+    public int totalEventosCancelados = 0;
+
     //eventos del sistema
     public event Action<EventoAtmosfericoActivo> OnEventoIniciado;
     public event Action<EventoAtmosfericoActivo, FaseEventoAtmosferico> OnEventoCambioFase;
@@ -231,6 +237,8 @@ public class CicloAtmosfera : MonoBehaviour
     protected List<DefinicionEventoAtmosferico> candidatosTemp = new List<DefinicionEventoAtmosferico>();
 
     protected List<float> pesosTemp = new List<float>();
+
+    protected List<RegistroHistorialEvento> historialEvento = new List<RegistroHistorialEvento>();
 
     private void Awake()
     {
@@ -257,6 +265,7 @@ public class CicloAtmosfera : MonoBehaviour
     }
     private void OnDestroy()
     {
+        CancelarTodosLosEventos(MotivoCancelacionEvento.LimpiezaEscena);
         if (Instancia == this)
         {
             Instancia = null;
@@ -269,6 +278,8 @@ public class CicloAtmosfera : MonoBehaviour
         if (DirectorClima.Instancia != null && DirectorClima.Instancia.climaPausado) return;
 
         float dt = Time.deltaTime;
+
+        ActualizarEventosActivos(dt);
         tiempoHastaProximaEvaluacion -= dt;
 
         if (tiempoHastaProximaEvaluacion <= 0f)
@@ -661,5 +672,69 @@ public class CicloAtmosfera : MonoBehaviour
             }
         }
         return false;
+    }
+
+    protected void ActualizarEventosActivos(float dt)
+    {
+        if (eventosActivos.Count == 0)
+        {
+            eventosActivosCount = 0;
+            return;
+        }
+
+        for (int i = eventosActivos.Count - 1; i >= 0; i--)
+        {
+            EventoAtmosfericoActivo evento = eventosActivos[i];
+            if (evento == null || evento.definicion == null)
+            {
+                eventosActivos.RemoveAt(i);
+                continue;
+            }
+
+            evento.tiempoTranscurrido += dt;
+            ActualizarFaseEIntensidadEvento(evento);
+
+            if (evento.tiempoTranscurrido >= evento.duracionTotal)
+            {
+                FinalizarEventoEnIndice(i, MotivoCalcelacionEvento.ExpiracionNatural);
+            }
+        }
+        eventosActivosCount = eventosActivos.Count;
+    }
+
+    protected void ActualizarFaseEIntensidadEvento(EventoAtmosfericoActivo evento)
+    {
+        DefinicionEventoAtmosferico def = evento.definicion;
+        float tiempoEntrada = Mathf.Min(def.tiempoEntrada, evento.duracionTotal * 0.4f);
+        float tiempoSalida = Mathf.Min(def.tiempoSalida, evento.duracionTotal * 0.4f);
+        float inicioSalida = Mathf.Max(tiempoEntrada, evento.duracionTotal - tiempoSalida);
+
+        FaseEventoAtmosferico nuevaFase;
+        float intensidadCalculada;
+
+        if (evento.tiempoTranscurrido < tiempoEntrada)
+        {
+            nuevaFase = FaseEventoAtmosferico.Entrada;
+            float t = tiempoEntrada > 0f ? Mathf.Clamp01(evento.tiempoTranscurrido / tiempoEntrada) : 1f;
+            intensidadCalculada = usarCurvaSuaveIntensidad ? Mathf.SmoothStep(0f, 1f, t) : t;
+        }
+
+        else if (evento.tiempoTranscurrido < inicioSalida)
+        {
+            nuevaFase = FaseEventoAtmosferico.Pico;
+            intensidadCalculada = 1f;
+        }
+        else
+        {
+            nuevaFase = FaseEventoAtmosferico.Salida;
+            OnEventoCambioFase?.Invoke(evento, nuevaFase);
+        }
+    }
+    protected virtual void FinalizarEventoEnIndice(int indice, MotivoCancelacionEvento motivo)
+    {
+        if (indice < 0 || indice >= eventosActivos.Count) return;
+
+        EventoAtmosfericoActivo evento = eventosActivos[indice];
+        eventosActivos.RemoveAt
     }
 }
