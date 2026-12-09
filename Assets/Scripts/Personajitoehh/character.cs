@@ -122,6 +122,13 @@ public class Characters : MonoBehaviour
         }
     }
 
+    public void RecibirDanioPorTemperatura(int cantidad)
+    {
+        if(cantidad <= 0 || _currentHP <= 0) return;
+
+        ValidarDanio(cantidad, this);
+    }
+
         void OnDrawGizmos()
     {
         Gizmos.color = Color.yellow;

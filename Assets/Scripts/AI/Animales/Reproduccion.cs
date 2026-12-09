@@ -1,3 +1,4 @@
+using Unity.Mathematics;
 using UnityEngine;
 
 public class Reproduccion : MonoBehaviour
@@ -8,6 +9,7 @@ public class Reproduccion : MonoBehaviour
     public float TiempoEnElQueSePodranReproducir;
     public Reproduccion OtroAnimal;
     public AnimalesIA AnimalPath;
+    public GameObject prefabAnimalito;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -20,7 +22,7 @@ public class Reproduccion : MonoBehaviour
         timerForReproduction += Time.deltaTime;
         if (timerForReproduction >= TiempoEnElQueSePodranReproducir)
         {
-            rnd = Random.Range(0,5);
+            rnd = UnityEngine.Random.Range(0,5);
             if (rnd >= 3)
             {
                 isReproduccion = true;
@@ -36,7 +38,9 @@ public class Reproduccion : MonoBehaviour
             if (transform.parent.position == OtroAnimal.transform.parent.position)
             {
                 //Instanciar otro animalito
+                Instantiate(prefabAnimalito,transform.parent.position,quaternion.identity, transform.parent.parent);
                 isReproduccion = false;
+                OtroAnimal.isReproduccion = false;
             }
         }
     }

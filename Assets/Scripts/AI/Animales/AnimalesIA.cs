@@ -14,7 +14,7 @@ public class AnimalesIA : MonoBehaviour
     public float radio = 0.3f;
     public int intentos = 10;
     public RadarComida radarcomida;
-
+    public Reproduccion rp;
     private Vector2 destino;
     public bool moviendo;
     public float esperaHasta;
@@ -58,14 +58,14 @@ public class AnimalesIA : MonoBehaviour
             Esperar(0.3f);
             return;
         }
-        if (radarcomida.ObtenerComida == null)
+        if (radarcomida.ObtenerComida == null || rp.OtroAnimal == false && rp.OtroAnimal.isReproduccion == true && rp.OtroAnimal.isReproduccion == true)
         {
             Mover(nueva);
         }
         
     }
     //Movimiento
-    void ElegirDestino()
+    void ElegirDestino() 
     {
         Vector2 pos = transform.position;
         Bounds b = AreaDeSpawn.bounds;
