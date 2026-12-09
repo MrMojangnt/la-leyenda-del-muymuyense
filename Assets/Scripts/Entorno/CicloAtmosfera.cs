@@ -1,4 +1,4 @@
- using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -196,7 +196,7 @@ public class CicloAtmosfera : MonoBehaviour
     public bool cargarCatalogoPorDefectoSiVacio = true;
     public bool validarCatalogoAlIniciar = true;
 
-    [Min(5)] public int maxRegistroHistorial = 50;
+    [Min(5)] public int maxRegistrosHistorial = 50;
     public bool usarCurvaSuaveIntensidad = true;
 
 
@@ -208,7 +208,7 @@ public class CicloAtmosfera : MonoBehaviour
     // penalizacion por rep reciente
     public bool habilitarPenalizacionRepeticion = true;
     [Range(0.05f, 1f)] public float factorPenalizacionUltimoEvento = 0.35f;
-    [Range(0.1f, 1f)] public float factorPenalizacionHistoria = 0.65f;
+    [Range(0.1f, 1f)] public float factorPenalizacionHistorialReciente = 0.65f;
     [Min(1)] public int ventanaHistorialPenalizacion = 4;
 
     //factores de peso por rareza
@@ -257,7 +257,7 @@ public class CicloAtmosfera : MonoBehaviour
 
     protected List<float> pesosTemp = new List<float>();
 
-    protected List<RegistroHistorialEvento> historialEvento = new List<RegistroHistorialEvento>();
+    protected List<RegistroHistorialEvento> historialEventos = new List<RegistroHistorialEvento>();
 
     protected List<ModificadorExternoProbabilidad> modificadoresExternos = new List<ModificadorExternoProbabilidad>();
 
@@ -581,7 +581,7 @@ public class CicloAtmosfera : MonoBehaviour
         DefinicionEventoAtmosferico elegido = candidatosTemp[indiceElegido];
         float pesoElegido = pesosTemp[indiceElegido];
 
-        EventoAtmosfericoActivo activado = ActivarEventoDesDedefinicion(elegido, pesoElegido);
+        EventoAtmosfericoActivo activado = ActivarEventoDesdeDefinicion(elegido, pesoElegido);
         if (activado != null)
         {
             tiradasFallidasConsecutivas = 0;
@@ -632,7 +632,7 @@ public class CicloAtmosfera : MonoBehaviour
         if (def == null) return 0f;
 
         float factorRareza = ObtenerFactorRareza(def.rareza);
-        float factorExterno = obtenerMultiplicadorCategoriaExterno(def.categoria);
+        float factorExterno = ObtenerMultiplicadorCategoriaExterno(def.categoria);
         float factorRepeticion = CalcularFactorPenalizacionRepeticion(def.idEvento);
 
         return Mathf.Max(0f, def.pesoBase * factorRareza * factorExterno * factorRepeticion);
@@ -727,7 +727,7 @@ public class CicloAtmosfera : MonoBehaviour
 
             if (evento.tiempoTranscurrido >= evento.duracionTotal)
             {
-                FinalizarEventoEnIndice(i, MotivoCalcelacionEvento.ExpiracionNatural);
+                FinalizarEventoEnIndice(i, MotivoCancelacionEvento.ExpiracionNatural);
             }
         }
         eventosActivosCount = eventosActivos.Count;
@@ -766,7 +766,7 @@ public class CicloAtmosfera : MonoBehaviour
         if (indice < 0 || indice >= eventosActivos.Count) return;
 
         EventoAtmosfericoActivo evento = eventosActivos[indice];
-        eventosActivos.RemoveAt(inidce);
+        eventosActivos.RemoveAt(indice);
         eventosActivosCount = eventosActivos.Count;
 
         if (evento == null) return;
@@ -839,7 +839,7 @@ public class CicloAtmosfera : MonoBehaviour
         int limite = Mathf.Max(5, maxRegistrosHistorial);
         while (historialEventos.Count > limite)
         {
-            historialEvento.RemoveAt(0);
+            historialEventos.RemoveAt(0);
         }
 
     }
@@ -850,7 +850,7 @@ public class CicloAtmosfera : MonoBehaviour
 
     public IReadOnlyList<RegistroHistorialEvento> ObtenerHistorialEventos()
     {
-        return historialEvento;
+        return historialEventos;
     }
 
     public float CalcularProbabilidadOcurrenciaEfectiva()
@@ -874,12 +874,12 @@ public class CicloAtmosfera : MonoBehaviour
         {
             return factorPenalizacionUltimoEvento;
         }
-        if (ObtenerHistorialEventos.Count == 0) return 1f;
+        if (historialEventos.Count == 0) return 1f;
 
-        int limiteInicio = Mathf.Max(0, ObtenerHistorialEventos.Count - ventanaHistorialPenalizacion);
-        for (int i = ObtenerHistorialEventos.Count - 1; i >= limiteInicio; i--)
+        int limiteInicio = Mathf.Max(0, historialEventos.Count - ventanaHistorialPenalizacion);
+        for (int i = historialEventos.Count - 1; i >= limiteInicio; i--)
         {
-            RegistroHistorialEvento reg = ObtenerHistorialEventos[i];
+            RegistroHistorialEvento reg = historialEventos[i];
             if (reg != null && reg.idEvento == clave)
             {
                 return factorPenalizacionHistorialReciente;
@@ -896,12 +896,12 @@ public class CicloAtmosfera : MonoBehaviour
         if (string.IsNullOrWhiteSpace(idOrigen)) return;
         string claveOrigen = idOrigen.Trim().ToLowerInvariant();
 
-        for (int i = 0; modificadoresExternos.Count; i++)
+        for (int i = 0;i < modificadoresExternos.Count; i++)
         {
             ModificadorExternoProbabilidad existente = modificadoresExternos[i];
             if (existente != null && existente.idOrigen == claveOrigen && existente.categoriaObjetivo == categoriaObjetivo)
             {
-                existente.multiplicadorPeso = MathF.Clamp(multiplicadorPeso, 0f, 10f);
+                existente.multiplicadorPeso = Mathf.Clamp(multiplicadorPeso, 0f, 10f);
                 existente.duracionRestante = Mathf.Max(0f, duracion);
                 existente.esPermanente = duracion <= 0f;
                 OnModificadorExternoAplicado?.Invoke(existente);
@@ -962,8 +962,41 @@ public class CicloAtmosfera : MonoBehaviour
 
         for (int i = modificadoresExternos.Count - 1; i >= 0; i--)
         {
-            ModificadorExternoProbabilidad mod modificadoresExternos[i];
-            if
+            ModificadorExternoProbabilidad mod = modificadoresExternos[i];
+            if (mod == null)
+            {
+                modificadoresExternos.RemoveAt(i);
+                continue;
+            }
+            if (mod.esPermanente) continue;
+
+            mod.duracionRestante -= dt;
+
+            if (mod.duracionRestante <= 0f)
+            {
+                string origenExpirado = mod.idOrigen;
+                modificadoresExternos.RemoveAt(i);
+                OnModificadorExternoExpirado?.Invoke(origenExpirado);
+            }
+
+
         }
+
+    
+    }
+
+    public float ObtenerMultiplicadorCategoriaExterno(CategoriaEventoAtmosferico categoria)
+    {
+        float acumulado = 1f;
+
+        for(int i = 0; i < modificadoresExternos.Count; i++)
+        {
+            ModificadorExternoProbabilidad mod = modificadoresExternos[i];
+            if (mod != null && mod.categoriaObjetivo == categoria)
+            {
+                acumulado *= mod.multiplicadorPeso;
+            }
+        }
+        return Math.Clamp(acumulado, 0f, 10f);
     }
 }
