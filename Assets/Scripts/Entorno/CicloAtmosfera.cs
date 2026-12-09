@@ -852,4 +852,118 @@ public class CicloAtmosfera : MonoBehaviour
     {
         return historialEvento;
     }
+
+    public float CalcularProbabilidadOcurrenciaEfectiva()
+    {
+        if (!habilitarSistemaPity)
+        {
+            bonoPityActual = 0f;
+            return Mathf.Clamp01(probabilidadBaseOcurrencia);
+        }
+
+        bonoPityActual = Mathf.Min(pityMaximoAcumulado, tiradasFallidasConsecutivas * incrementoPityPorFallo);
+        return Mathf.Clamp01(probabilidadBaseOcurrencia + bonoPityActual);
+    }
+
+    public float CalcularFactorPenalizacionRepeticion(string idEvento)
+    {
+        if (!habilitarPenalizacionRepeticion || string.IsNullOrWhiteSpace(idEvento)) return 1f;
+
+        string clave = idEvento.Trim().ToLowerInvariant();
+        if (!string.IsNullOrEmpty(ultimoIdEventoDisparado) && ultimoIdEventoDisparado == clave)
+        {
+            return factorPenalizacionUltimoEvento;
+        }
+        if (ObtenerHistorialEventos.Count == 0) return 1f;
+
+        int limiteInicio = Mathf.Max(0, ObtenerHistorialEventos.Count - ventanaHistorialPenalizacion);
+        for (int i = ObtenerHistorialEventos.Count - 1; i >= limiteInicio; i--)
+        {
+            RegistroHistorialEvento reg = ObtenerHistorialEventos[i];
+            if (reg != null && reg.idEvento == clave)
+            {
+                return factorPenalizacionHistorialReciente;
+            }
+        }
+        return 1f;
+    }
+    public void RegistrarModificadorProbabilidad(
+        string idOrigen,
+        CategoriaEventoAtmosferico categoriaObjetivo,
+        float multiplicadorPeso,
+        float duracion = 0f)
+    {
+        if (string.IsNullOrWhiteSpace(idOrigen)) return;
+        string claveOrigen = idOrigen.Trim().ToLowerInvariant();
+
+        for (int i = 0; modificadoresExternos.Count; i++)
+        {
+            ModificadorExternoProbabilidad existente = modificadoresExternos[i];
+            if (existente != null && existente.idOrigen == claveOrigen && existente.categoriaObjetivo == categoriaObjetivo)
+            {
+                existente.multiplicadorPeso = MathF.Clamp(multiplicadorPeso, 0f, 10f);
+                existente.duracionRestante = Mathf.Max(0f, duracion);
+                existente.esPermanente = duracion <= 0f;
+                OnModificadorExternoAplicado?.Invoke(existente);
+                return;
+            }
+        }
+
+        ModificadorExternoProbabilidad nuevo = new ModificadorExternoProbabilidad(
+            claveOrigen,
+            categoriaObjetivo,
+            multiplicadorPeso,
+            duracion
+        );
+
+        modificadoresExternos.Add(nuevo);
+        modificadoresExternosCount = modificadoresExternos.Count;
+        OnModificadorExternoAplicado?.Invoke(nuevo);
+    }
+
+    public int RemoverModificadoresPorOrigen(string idOrigen)
+    {
+        if (string.IsNullOrWhiteSpace(idOrigen)) return 0;
+        string claveOrigen = idOrigen.Trim().ToLowerInvariant();
+        int removidos = 0;
+
+        for (int i = modificadoresExternos.Count - 1; i >= 0; i--)
+        {
+            ModificadorExternoProbabilidad mod = modificadoresExternos[i];
+            if (mod != null && mod.idOrigen == claveOrigen)
+            {
+
+                modificadoresExternos.RemoveAt(i);
+                removidos++;
+            }
+        }
+
+        modificadoresExternosCount = modificadoresExternos.Count;
+        if (removidos > 0)
+        {
+            OnModificadorExternoExpirado?.Invoke(claveOrigen);
+        }
+        return removidos;
+    }
+
+    public void LimpiarModificadoresExternos()
+    {
+        modificadoresExternos.Clear();
+        modificadoresExternosCount = 0;
+    }
+
+    protected void ActualizarModificadoresExternos(float dt)
+    {
+        if (modificadoresExternos.Count == 0)
+        {
+            modificadoresExternosCount = 0;
+            return;
+        }
+
+        for (int i = modificadoresExternos.Count - 1; i >= 0; i--)
+        {
+            ModificadorExternoProbabilidad mod modificadoresExternos[i];
+            if
+        }
+    }
 }
