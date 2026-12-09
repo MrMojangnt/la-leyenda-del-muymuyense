@@ -1,4 +1,4 @@
-using System;
+ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -35,7 +35,7 @@ public enum MotivoCancelacionEvento
     ExpiracionNatural,
     CanceladoManualmente,
     ReemplazadoPorExclusividad,
-    LimpuezaEscena
+    LimpiezaEscena
 }
 
 [Serializable]
@@ -124,7 +124,7 @@ public class EventoAtmosfericoActivo
 }
 
 [Serializable]
-public class ModificadorExxternoProbabilidad
+public class ModificadorExternoProbabilidad
 {
     public string idOrigen;
     public CategoriaEventoAtmosferico categoriaObjetivo;
@@ -132,7 +132,7 @@ public class ModificadorExxternoProbabilidad
     public float duracionRestante;
     public bool esPermanente;
 
-    public ModificadorExxternoProbabilidad(
+    public ModificadorExternoProbabilidad(
         string idOrigen,
         CategoriaEventoAtmosferico categoriaObjetivo,
         float multiplicadorPeso,
@@ -193,8 +193,11 @@ public class CicloAtmosfera : MonoBehaviour
     [Range(0f, 1f)] public float probabilidadBaseOcurrencia = 0.65f;
     [Min(1)] public int maxEventosSimultaneos = 3;
 
+    public bool cargarCatalogoPorDefectoSiVacio = true;
+    public bool validarCatalogoAlIniciar = true;
+
     // catalogo de def
-    public List<DefinicionEventoAtmosferico> catalogoEvento = new List<DefinicionEventoAtmosferico>();
+    public List<DefinicionEventoAtmosferico> catalogoEventos = new List<DefinicionEventoAtmosferico>();
 
     //estado gen, solo lect
 
@@ -203,8 +206,17 @@ public class CicloAtmosfera : MonoBehaviour
     public int totalTiradasRealizadas = 0;
     public int totalEventosDisparados = 0;
 
+    //eventos del sistema
+    public event Action<EventoAtmosfericoActivo> OnEventoIniciado;
+    public event Action<EventoAtmosfericoActivo, FaseEventoAtmosferico> OnEventoCambioFase;
+    public event Action<EventoAtmosfericoActivo, MotivoCancelacionEvento> OnEventoFinalizado;
+    public event Action<ResultadoEvaluacionTirada> OnTiradaEvaluada;
+    public event Action<int> OnCatalogoActualizado;
+
+    protected Dictionary<String, DefinicionEventoAtmosferico> indiceCatalogoPorId = new Dictionary<string, DefinicionEventoAtmosferico>(); 
+
     protected List<EventoAtmosfericoActivo> eventosActivos = new List<EventoAtmosfericoActivo>();
-    protected int siguienteInstaciaId = 1;
+    protected int siguienteInstanciaId = 1;
 
     private void Awake()
     {
@@ -215,11 +227,227 @@ public class CicloAtmosfera : MonoBehaviour
         }
         Instancia = this;
     }
+
+    private void Start()
+    {
+        if (cargarCatalogoPorDefectoSiVacio && catalogoEventos.Count == 0)
+        {
+            InicializarCatalogoPorDefecto();
+        }
+        if (validarCatalogoAlIniciar)
+        {
+            ValidarIntegridadCatalogo();
+        }
+        ReconstruirIndiceCatalogo();
+    }
     private void OnDestroy()
     {
         if (Instancia == this)
         {
             Instancia = null;
         }
+    }
+    public void InicializarCatalogoPorDefecto()
+    {
+        catalogoEventos.Clear();
+
+        var brisaFertil = new DefinicionEventoAtmosferico(
+            "brisa_fertil", "Brisa Fertil",
+            CategoriaEventoAtmosferico.BeneficioRecursos, RarezaEventoAtmosferico.Comun,
+            24f, 35f, 65f)
+        {
+            descripcion = "Aire templado y humedo que acelera el crecimiento y mejora la recoleccion,",
+            multiplicadorCosecha = 1.45f,
+            multiplicadorViento = 1.1f,
+            multiplicadorPropagacionFuego = 0.85f,
+            cooldownTrasFinalizar = 40f
+        };
+
+        brisaFertil.idsIncompatibles.Add("sequia_abrasadora");
+        brisaFertil.idssinergia.Add("rocio_abundante");
+
+        var rocioAbundante = new DefinicionEventoAtmosferico(
+            "rocio_abundante", "Rocio Abundante",
+            CategoriaEventoAtmosferico.BeneficioRecursos, RarezaEventoAtmosferico.PocoComun,
+            16f, 30f, 55f)
+        {
+            descripcion = "Condensacion intensa que hidrata el terreno y frena focos de fuego.",
+            multiplicadorCosecha = 1.35f,
+            multiplicadorPropagacionFuego = 0.6f,
+            multiplicadorVisibilidad = 0.9f,
+            cooldownTrasFinalizar = 55f
+        };
+
+        rocioAbundante.idsIncompatibles.Add("sequia_abrasadora");
+        rocioAbundante.idssinergia.Add("brisa_fertil");
+
+        var rafagasCruzadas = new DefinicionEventoAtmosferico(
+            "rafagas_cruzadas" , "Rafagas Cruzadas",
+            CategoriaEventoAtmosferico.VientoYCorrientes, RarezaEventoAtmosferico.Comun,
+            22f, 35f, 50f)
+        {
+            descripcion = "Corrientes de aire cambiantes que aumentan la fuerza del viento",
+            multiplicadorViento = 1.65f,
+            multiplicadorPropagacionFuego = 1.25f,
+            cooldownTrasFinalizar = 35f,
+            idEventoEncadenado = "vendaval_intenso",
+            probabilidadEncadenado = 0.2f
+        };
+
+        var vendavalintenso = new DefinicionEventoAtmosferico(
+            "vendaval_intenso", "Ventabval Intenso",
+            CategoriaEventoAtmosferico.VientoYCorrientes,RarezaEventoAtmosferico.Raro,
+            10f, 20f, 45f)
+        {
+            descripcion = "Vientos sostenidos de alta intensidad que elevan el riesgo climatico.",
+            multiplicadorCosecha = 0.8f,
+            multiplicadorViento = 2.2f,
+            multiplicadorRiesgoDesastre = 1.4f,
+            multiplicadorPropagacionFuego = 1.5f,
+            multiplicadorVisibilidad = 0.85f,
+            cooldownTrasFinalizar = 75f
+        };
+        vendavalintenso.idsIncompatibles.Add("calma_chicha");
+
+        var calmaChicha = new DefinicionEventoAtmosferico(
+            "calma_Chicha", "Calma Chicha",
+            CategoriaEventoAtmosferico.VientoYCorrientes, RarezaEventoAtmosferico.PocoComun,
+            14f, 30f, 55f)
+        {
+            descripcion = "Ausencia casi total de viento. reduce la dsiperson del fuegp pero estanca el aire",
+            multiplicadorViento = 0.35f,
+            multiplicadorPropagacionFuego = 0.7f,
+            multiplicadorVisibilidad = 1.1f,
+            cooldownTrasFinalizar = 50f
+        };
+        calmaChicha.idsIncompatibles.Add("vendaval_intenso");
+
+        var presionInestable = new DefinicionEventoAtmosferico(
+            "presion_inestable", "Presion Inestable",
+            CategoriaEventoAtmosferico.RiesgoDesastre, RarezaEventoAtmosferico.PocoComun,
+            15f, 25f, 50f)
+        {
+            descripcion = "Caida barometrica abrupta que incrementa la probabilidad de desastres.",
+            multiplicadorViento = 1.3f,
+            multiplicadorRiesgoDesastre = 1.75f,
+            cooldownTrasFinalizar = 65f,
+            idEventoEncadenado = "tension_tectonica",
+            probabilidadEncadenado = 0.25f
+        };
+        var tensionTectonica = new DefinicionEventoAtmosferico(
+            "tension_tectonica", "Tension Tectonica",
+            CategoriaEventoAtmosferico.RiesgoDesastre, RarezaEventoAtmosferico.Epico,
+            6f, 20f, 40f)
+        {
+            descripcion = "Actividad subterranea y atmosferica critica que dispara el riesgo de desastres.",
+            multiplicadorCosecha = 0.85f,
+            multiplicadorRiesgoDesastre = 2.3f,
+            cooldownTrasFinalizar = 110f
+        };
+
+        var sequiaAbrasadora = new DefinicionEventoAtmosferico(
+            "sequia_abrasadora", "Sequia Abrasadora",
+            CategoriaEventoAtmosferico.AnomaliaTermica, RarezaEventoAtmosferico.Raro,
+            9f, 35f, 70f)
+        {
+            descripcion = "Calor seco extremo que castiga cultivos y vuelve muy agresivo al fuego.",
+            multiplicadorCosecha = 0.55f,
+            multiplicadorRiesgoDesastre = 1.35f,
+            multiplicadorPropagacionFuego = 2.1f,
+            cooldownTrasFinalizar = 95f
+        };
+        sequiaAbrasadora.idsIncompatibles.Add("brisa_fertil");
+        sequiaAbrasadora.idsIncompatibles.Add("rocio_abundante");
+
+        catalogoEventos.Add(brisaFertil);
+        catalogoEventos.Add(rocioAbundante);
+        catalogoEventos.Add(rafagasCruzadas);
+        catalogoEventos.Add(vendavalintenso);
+        catalogoEventos.Add(calmaChicha);
+        catalogoEventos.Add(presionInestable);
+        catalogoEventos.Add(tensionTectonica);
+        catalogoEventos.Add(sequiaAbrasadora);
+
+    }
+    
+    public void ValidarIntegridadCatalogo()
+    {
+        HashSet<string> idsVistos = new HashSet<string>();
+
+        for (int  i = catalogoEventos.Count - 1; i >= 0; i--)
+        {
+            DefinicionEventoAtmosferico def = catalogoEventos[i];
+            if (def == null)
+            {
+                catalogoEventos.RemoveAt(i);
+                continue;
+            }
+
+            if (string.IsNullOrWhiteSpace(def.idEvento))
+            {
+                def.idEvento = $"evento_auto_{i}";
+            }
+            else
+            {
+                def.idEvento = def.idEvento.Trim().ToLowerInvariant();
+            }
+
+            if (idsVistos.Contains(def.idEvento))
+            {
+                catalogoEventos.RemoveAt(i);
+                continue;
+            }
+            idsVistos.Add(def.idEvento);
+
+            if (string.IsNullOrWhiteSpace(def.nombreVisible))
+            {
+                def.nombreVisible = def.idEvento;
+            }
+
+            def.pesoBase = Mathf.Max(0f, def.pesoBase);
+            def.duracionMinima = Mathf.Max(2f, def.duracionMinima);
+            def.duracionMaxima = Mathf.Max(def.duracionMinima, def.duracionMaxima);
+            def.tiempoEntrada = Mathf.Max(0.5f, def.tiempoEntrada);
+            def.tiempoSalida = Mathf.Max(0.5f, def.tiempoSalida);
+            def.cooldownTrasFinalizar = Mathf.Max(0f, def.cooldownTrasFinalizar);
+
+            if (def.idsIncompatibles == null) def.idsIncompatibles = new List<string>();
+            if (def.idssinergia == null) def.idssinergia = new List<string>();
+        }
+    }
+
+    public void ReconstruirIndiceCatalogo()
+    {
+        indiceCatalogoPorId.Clear();
+
+        foreach (DefinicionEventoAtmosferico def in catalogoEventos)
+        {
+            if (def == null || string.IsNullOrWhiteSpace(def.idEvento)) continue;
+            indiceCatalogoPorId[def.idEvento] = def;
+        }
+
+        OnCatalogoActualizado?.Invoke(indiceCatalogoPorId.Count);
+    }
+
+    public DefinicionEventoAtmosferico ObtenerDefinicionPorId(string idEvento)
+    {
+        if (string.IsNullOrWhiteSpace(idEvento)) return null;
+        string clave = idEvento.Trim().ToLowerInvariant();
+        indiceCatalogoPorId.TryGetValue(clave, out DefinicionEventoAtmosferico def);
+        return def; 
+    }
+
+    public bool RegistrarDefinicionEvento(DefinicionEventoAtmosferico nuevaDefinicion)
+    {
+        if (nuevaDefinicion == null || string.IsNullOrWhiteSpace(nuevaDefinicion.idEvento)) return false;
+
+        string clave = nuevaDefinicion.idEvento.Trim().ToLowerInvariant();
+        nuevaDefinicion.idEvento = clave;
+
+        if (indiceCatalogoPorId.ContainsKey(clave)) return false;
+
+        catalogoEventos.Add(nuevaDefinicion);
+        OnCatalogoActualizado?.Invoke(catalogoEventos.Count);
+        return true;
     }
 }
