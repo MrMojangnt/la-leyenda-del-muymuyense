@@ -7,8 +7,7 @@ public class Arquero : MonoBehaviour
     public Movimiento Jugador;
     public float velocidad;
     public bool Huyendo= false;
-    public bool AlreadyHuyendo = false;
-    public Vector3 Direccionhuida;
+    public Vector2 Direccionhuida;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -19,15 +18,10 @@ public class Arquero : MonoBehaviour
     void Update()
     {
         if (Huyendo == true){
-            if (AlreadyHuyendo == false){
-                Direccionhuida = transform.parent.position - Jugador.transform.position;
-                AlreadyHuyendo = true;
-                transform.parent.position = Vector3.MoveTowards(transform.parent.position,Direccionhuida.normalized,velocidad*Time.deltaTime);
-            }
-            if(transform.parent.position == Direccionhuida)
-            {
-                AlreadyHuyendo = false;
-            }
+            
+            Direccionhuida = ((Vector2)(transform.position - Jugador.transform.position)).normalized;
+            transform.parent.position += (Vector3)(Direccionhuida * velocidad * Time.deltaTime);
+            
         }
         
     }
@@ -43,7 +37,7 @@ public class Arquero : MonoBehaviour
     }
     void OnTriggerExit2D(Collider2D other)
     {
-        if (other.CompareTag("Player"))
+        if (other.TryGetComponent(out Movimiento player))
         {
             Huyendo = false;
         }

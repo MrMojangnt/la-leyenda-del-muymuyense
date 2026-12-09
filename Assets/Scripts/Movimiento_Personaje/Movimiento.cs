@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
 
 [RequireComponent(typeof(Rigidbody2D))]
 public class Movimiento: mainCharacter
@@ -7,6 +8,8 @@ public class Movimiento: mainCharacter
     [Header("Referencias")]
     [SerializeField] private Animaciones animaciones;
     private Vector2 direccion;
+    private float tiempoAturdido;
+    public void Aturdir(float duracion) => tiempoAturdido = duracion;
 
     private void Awake()
     {
@@ -41,6 +44,11 @@ public class Movimiento: mainCharacter
             return;
         }
 
+        if (tiempoAturdido > 0f)
+        {
+            tiempoAturdido -= Time.fixedDeltaTime;
+            return;
+        }
         rb.linearVelocity = direccion * _speed;
     }
 
