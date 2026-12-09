@@ -1,10 +1,6 @@
-using Unity.VisualScripting;
-using UnityEditor;
 using UnityEngine;
-using UnityEngine.Analytics;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.Tilemaps;
-using UnityEngine.UIElements;
 
 public class Luciernagas : MonoBehaviour
 {
@@ -15,7 +11,7 @@ public class Luciernagas : MonoBehaviour
         public Vector2 centro;
         public float semilla;
         public float fase;
-        public float velPapadeo;
+        public float velParpadeo;
         public bool activa;
     }
     [Header( "Referencias")]
@@ -27,7 +23,7 @@ public class Luciernagas : MonoBehaviour
     [Header("Cantidad y zona")]
     [SerializeField] private int cantidad = 40;
     [SerializeField] private float margenCamara = 2f;
-    [SerializeField] private float radioArbolesCeldas = 3;
+    [SerializeField] private int radioArbolesCeldas = 3;
 
     [Header("Movimientos")]
     [SerializeField] private float velocidad = 0.4f;
@@ -48,7 +44,7 @@ public class Luciernagas : MonoBehaviour
     private void Start()
     {
         if (camara == null)
-        camara = Camara.main;
+        camara = Camera.main;
 
         if (luzGlobal == null)
         {
@@ -88,10 +84,10 @@ public class Luciernagas : MonoBehaviour
             l.velParpadeo = Random.Range(parpadeo.x, parpadeo.y); 
             lista[i] = l;
 
-            Reubicar[l];
+            Reubicar(l);
         }
     }
-    private void Udpate()
+    private void Update()
     {
         if (lista == null)
         return;
@@ -112,22 +108,110 @@ public class Luciernagas : MonoBehaviour
             }
             if (!l.activa)
             {
-                l.sr.enabled = false;
-                continue;
+                Reubicar(l);
+                if (!l.activa)
+                {
+                    l.sr.enabled = false;
+                    continue;
+                }
             }
-        }
-        if (Mathf.Abs(l.centro.x - c.x) > ancho + margenCamara ||
-        Mathf.Abs(l.centro.y - c.y) > alto + margenCamara)
-        {
-            Reubicar(l);
-            if (!l.activa)
+        
+            if (Mathf.Abs(l.centro.x - c.x) > ancho + margenCamara ||
+            Mathf.Abs(l.centro.y - c.y) > alto + margenCamara)
             {
-                l.sr.enabled = false;
-                continue;
+            Reubicar(l);
+             if (!l.activa)
+             {
+                 l.sr.enabled = false;
+                 continue;
+             }
+            }
+         if (Mathf.Abs(l.centro.x - c.x) > ancho + margenCamara ||
+             Mathf.Abs(l.centro.y - c.y) > alto + margenCamara)
+         {
+             Reubicar(l);
+             if (!l.activa)
+             {
+                 l.sr.enabled = false;
+                 continue;
+             }
+         }
+         float nx = Mathf.PerlinNoise(l.semilla, Time.time * velocidad) - 0.5f;
+         float ny = Mathf.PerlinNoise(l.semilla + 50f, Time.time * velocidad) - 0.5f;
+         Vector2 pos = l.centro + new Vector2(nx, ny) * 2f * radioVuelo;
+         l.t.position = new Vector3(pos.x, pos.y, 0f);
+
+         float b = 0.5f * 0.5f * Mathf.Sin(Time.time * l.velParpadeo + l.fase);
+         float alfa = b * b * factor;
+
+         l.sr.enabled = true;
+         l.sr.color = new Color(color.r, color.g, color.b, alfa);
+        }
+    }
+    private float FactorNoche()
+    {
+        if (luzGlobal == null)
+        return 1f;
+
+        float dia = Mathf.InverseLerp(globalNoche, globalDia, luzGlobal.intensity);
+        return 1f - dia;
+    }
+    private void Reubicar(Luciernaga l)
+    {
+        float alto = camara.orthographicSize;
+        float ancho = alto * camara.aspect;
+        Vector3 c = camara.transform.position;
+        
+        l.activa = false;
+
+        for (int n = 0; n < 15; n++)
+        {
+            Vector2 p = new Vector2(
+                c.x + Random.Range(-ancho, ancho),
+                c.y + Random.Range(-alto, alto));
+            if (arboles != null && !CercaDeArboles(p))
+            continue;
+
+            l.centro = p;
+            l.t.position = new Vector3(p.x, p.y, 0f);
+            l.activa = true;
+            return;
+        }
+    }
+    private bool CercaDeArboles(Vector2 pos)
+    {
+        Vector3Int celda = arboles.WorldToCell(new Vector3(pos.x, pos.y, 0f));
+
+        for (int dx = -radioArbolesCeldas; dx <= radioArbolesCeldas; dx++)
+        {
+            for (int dy = -radioArbolesCeldas; dy <= radioArbolesCeldas; dy++)
+            {
+                if (arboles.HasTile(new Vector3Int(celda.x + dx, celda.y + dy, 0)))
+                return true;
             }
         }
-        if (Mathf.Abs(l.centro.x - c.x) > ancho + margenCamara ||
-            Mathf.Abs(l.centro))
+        return false;
+    }
+    private Sprite CrearSprite()
+    {
+        Texture2D tex = new Texture2D(3, 3, TextureFormat.RGBA32, false);
+        tex.filterMode = FilterMode.Point;
+        tex.wrapMode = TextureWrapMode.Clamp;
+
+        Color32 vacio = new Color32(255, 255, 255, 0);
+        Color32 suave = new Color32(255, 255, 255, 110);
+        Color32 centro = new Color32(255, 255, 255, 255);
+
+        Color32[] datos = new Color32[]
+        {
+            vacio, suave, vacio,
+            suave, centro, suave,
+            vacio, suave, vacio
+        };
+        tex.SetPixels32(datos);
+        tex.Apply();
+
+        return Sprite.Create(tex, new Rect(0, 0, 3, 3), new Vector2(0.5f, 0.5f), 16f);
     }
 }
 
