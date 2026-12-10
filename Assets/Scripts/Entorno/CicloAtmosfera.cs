@@ -211,6 +211,15 @@ public class CicloAtmosfera : MonoBehaviour
     [Range(0.1f, 1f)] public float factorPenalizacionHistorialReciente = 0.65f;
     [Min(1)] public int ventanaHistorialPenalizacion = 4;
 
+    //cooldowns, exclusividad, sinergias y encadenamiento
+    public bool habilitarCooldownsEventos = true;
+    public bool habilitarReglasExclusividad = true;
+    public bool habilitarSinergias = true;
+    public bool habilitarEncadenamientoEventos = true;
+     public float bonificacionPesoPorSinergia = 1.35f;
+     public float bonificacionIntensidadSinergia = 1.2f;
+
+
     //factores de peso por rareza
     [Min(0f)] public float multiplicadorPEsoComun = 1.0f;
     [Min(0f)] public float multiplicadorPesoPocoComun = 0.8f;
@@ -238,6 +247,11 @@ public class CicloAtmosfera : MonoBehaviour
     public float bonoPityActual = 0f;
     public string ultimoIdEventoDisparado = "";
 
+    public int eventosEnCooldownCount = 0;
+    public int sinergiasActivasCount = 0;
+    public int totalEventosEncadenados = 0;
+
+
     //eventos del sistema
     public event Action<EventoAtmosfericoActivo> OnEventoIniciado;
     public event Action<EventoAtmosfericoActivo, FaseEventoAtmosferico> OnEventoCambioFase;
@@ -248,6 +262,8 @@ public class CicloAtmosfera : MonoBehaviour
     public event Action<ModificadorExternoProbabilidad> OnModificadorExternoAplicado;
     public event Action<string> OnModificadorExternoExpirado;
 
+    public event Action<EventoAtmosfericoActivo, EventoAtmosfericoActivo> OnSinergiaActivada;
+    public event Action<string, EventoAtmosfericoActivo> OnEventoEncadenadoDisparado;
     protected Dictionary<String, DefinicionEventoAtmosferico> indiceCatalogoPorId = new Dictionary<string, DefinicionEventoAtmosferico>(); 
 
     protected List<EventoAtmosfericoActivo> eventosActivos = new List<EventoAtmosfericoActivo>();
@@ -260,6 +276,9 @@ public class CicloAtmosfera : MonoBehaviour
     protected List<RegistroHistorialEvento> historialEventos = new List<RegistroHistorialEvento>();
 
     protected List<ModificadorExternoProbabilidad> modificadoresExternos = new List<ModificadorExternoProbabilidad>();
+
+    protected Dictionary<string, float> cooldownsPorId = new Dictionary<string, float>();
+    protected List<string> clavesCooldownTemp = new List<string>();
 
     private void Awake()
     {
@@ -303,6 +322,8 @@ public class CicloAtmosfera : MonoBehaviour
         ActualizarEventosActivos(dt);
 
         ActualizarModificadoresExternos(dt);
+
+        ActualizarCooldowns(dt);
 
 
         tiempoHastaProximaEvaluacion -= dt;
@@ -624,6 +645,8 @@ public class CicloAtmosfera : MonoBehaviour
     {
         if (def == null || def.pesoBase <= 0f) return false;
         if (!def.permiteDuplicados && EstaEventoActivo(def.idEvento)) return false;
+        if (habilitarCooldownsEventos && EstaEnCooldown(def.idEvento)) return false;
+        if (habilitarReglasExclusividad && TieneIncompatibilidadConActivos(def)) return false;
         return true;
     }
 
@@ -634,8 +657,9 @@ public class CicloAtmosfera : MonoBehaviour
         float factorRareza = ObtenerFactorRareza(def.rareza);
         float factorExterno = ObtenerMultiplicadorCategoriaExterno(def.categoria);
         float factorRepeticion = CalcularFactorPenalizacionRepeticion(def.idEvento);
+        float factorSinergia = CalcularFactorSinergiaCandidato(def);
 
-        return Mathf.Max(0f, def.pesoBase * factorRareza * factorExterno * factorRepeticion);
+        return Mathf.Max(0f, def.pesoBase * factorRareza * factorExterno * factorRepeticion * factorSinergia);
 
     }
     public float ObtenerFactorRareza(RarezaEventoAtmosferico rareza)
@@ -684,6 +708,8 @@ public class CicloAtmosfera : MonoBehaviour
         totalEventosDisparados++;
 
         ultimoIdEventoDisparado = def.idEvento;
+
+        RecalcularSinergiasActivas();
 
         OnEventoIniciado?.Invoke(nuevo);
         return nuevo;
@@ -758,6 +784,17 @@ public class CicloAtmosfera : MonoBehaviour
         else
         {
             nuevaFase = FaseEventoAtmosferico.Salida;
+            float tiempoEnSalida = evento.tiempoTranscurrido - inicioSalida;
+            float t = tiempoSalida > 0f ? Mathf.Clamp01(tiempoEnSalida / tiempoSalida) : 1f;
+            intensidadCalculada = usarCurvaSuaveIntensidad ? Mathf.SmoothStep(1f, 0f, t) : (1f - t); 
+            
+        }
+
+        evento.intensidadNormalizada = Mathf.Clamp01(intensidadCalculada);
+
+        if (evento.faseActual != nuevaFase)
+        {
+            evento.faseActual = nuevaFase;
             OnEventoCambioFase?.Invoke(evento, nuevaFase);
         }
     }
@@ -783,6 +820,19 @@ public class CicloAtmosfera : MonoBehaviour
             totalEventosCancelados++;
         }
         RegistrarEnHistorial(evento, motivo);
+
+        if (habilitarCooldownsEventos && evento.definicion != null && evento.definicion.cooldownTrasFinalizar > 0f)
+        {
+            RegistrarCooldownEvento(evento.definicion.idEvento, evento.definicion.cooldownTrasFinalizar);
+        }
+
+        RecalcularSinergiasActivas();
+
+        if (habilitarEncadenamientoEventos && motivo == MotivoCancelacionEvento.ExpiracionNatural)
+        {
+            IntentarDispararEventoEncadenado(evento.definicion);
+        }
+
         OnEventoFinalizado?.Invoke(evento, motivo);
     }
 
@@ -998,5 +1048,177 @@ public class CicloAtmosfera : MonoBehaviour
             }
         }
         return Math.Clamp(acumulado, 0f, 10f);
+    }
+    
+
+    public void RegistrarCooldownEvento(string idEvento, float segundos)
+    {
+        if (string.IsNullOrWhiteSpace(idEvento) || segundos <= 0f) return;
+        string clave = idEvento.Trim().ToLowerInvariant();
+        cooldownsPorId[clave] = segundos;
+        eventosEnCooldownCount = cooldownsPorId.Count;
+    }
+
+    public bool EstaEnCooldown(string idEvento)
+    {
+        if (string.IsNullOrWhiteSpace(idEvento)) return false;
+        string clave = idEvento.Trim().ToLowerInvariant();
+        return cooldownsPorId.TryGetValue(clave, out float restante) && restante > 0f;
+    }
+
+    public float ObtenerCooldownRestante(string idEvento)
+    {
+        if (string.IsNullOrWhiteSpace(idEvento)) return 0f;
+        string clave = idEvento.Trim().ToLowerInvariant();
+        return cooldownsPorId.TryGetValue(clave, out float restante) ? Mathf.Max(0f, restante) : 0f;
+    }
+
+    public void LimpiarTodosLosCooldowns()
+    {
+        cooldownsPorId.Clear();
+        eventosEnCooldownCount = 0;
+    }
+
+    protected void ActualizarCooldowns(float dt)
+    {
+        if (cooldownsPorId.Count == 0)
+        {
+            eventosEnCooldownCount = 0;
+            return;
+        }
+
+        clavesCooldownTemp.Clear();
+
+        foreach (var par in cooldownsPorId)
+        {
+            clavesCooldownTemp.Add(par.Key);
+        }
+
+        for (int i = 0; i < clavesCooldownTemp.Count; i++)
+        {
+            string clave = clavesCooldownTemp[i];
+            float nuevoTiempo = cooldownsPorId[clave] - dt;
+            if (nuevoTiempo <= 0f)
+            {
+                cooldownsPorId.Remove(clave);
+            }
+            else
+            {
+                cooldownsPorId[clave] = nuevoTiempo;
+            }
+        }
+
+        eventosEnCooldownCount = cooldownsPorId.Count;
+    }
+
+    public bool TieneIncompatibilidadConActivos(DefinicionEventoAtmosferico candidata)
+    {
+        if (candidata == null || eventosActivos.Count == 0) return false;
+
+        for (int i = 0; i < eventosActivos.Count; i++)
+        {
+            EventoAtmosfericoActivo activo = eventosActivos[i];
+            if (activo == null || activo.definicion == null) continue;
+
+            if (SonEventosIncompatibles(candidata, activo.definicion))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public bool SonEventosIncompatibles(DefinicionEventoAtmosferico a, DefinicionEventoAtmosferico b)
+    {
+        if (a == null || b == null) return false;
+
+        if (a.idsIncompatibles != null && a.idsIncompatibles.Contains(b.idEvento)) return true;
+        if (b.idsIncompatibles != null && b.idsIncompatibles.Contains(a.idEvento)) return true;
+
+        return false;
+    }
+
+    public float CalcularFactorSinergiaCandidato(DefinicionEventoAtmosferico candidata)
+    {
+        if (!habilitarSinergias || candidata == null || eventosActivos.Count == 0) return 1f;
+        if (candidata.idssinergia == null || candidata.idssinergia.Count == 0) return 1f;
+
+        for (int i = 0; i < eventosActivos.Count; i++)
+        {
+            EventoAtmosfericoActivo activo = eventosActivos[i];
+            if (activo == null || activo.definicion == null) continue;
+
+            if (candidata.idssinergia.Contains(activo.definicion.idEvento))
+            {
+                return bonificacionPesoPorSinergia;
+            }
+        }
+
+        return 1f;
+    }
+
+    protected void RecalcularSinergiasActivas()
+    {
+        sinergiasActivasCount = 0;
+
+        for (int i = 0; i < eventosActivos.Count; i++)
+        {
+            if (eventosActivos[i] != null)
+            {
+                eventosActivos[i].tieneSinergiaActiva = false;
+            }
+        }
+
+        if (!habilitarSinergias || eventosActivos.Count < 2) return;
+
+        for (int i = 0; i < eventosActivos.Count; i++)
+        {
+            EventoAtmosfericoActivo eventoA = eventosActivos[i];
+            if (eventoA == null || eventoA.definicion == null) continue;
+
+            for (int j = i + 1; j < eventosActivos.Count; j++)
+            {
+                EventoAtmosfericoActivo eventoB = eventosActivos[j];
+                if (eventoB == null || eventoB.definicion == null) continue;
+
+                bool aConB = eventoA.definicion.idssinergia != null && eventoA.definicion.idssinergia.Contains(eventoB.definicion.idEvento);
+                bool bConA = eventoB.definicion.idssinergia != null && eventoB.definicion.idssinergia.Contains(eventoA.definicion.idEvento);
+
+                if (aConB || bConA)
+                {
+                    bool eraNueva = !eventoA.tieneSinergiaActiva || !eventoB.tieneSinergiaActiva;
+                    eventoA.tieneSinergiaActiva = true;
+                    eventoB.tieneSinergiaActiva = true;
+                    sinergiasActivasCount++;
+
+                    if (eraNueva)
+                    {
+                        OnSinergiaActivada?.Invoke(eventoA, eventoB);
+                    }
+                }
+            }
+        }
+    }
+
+    protected void IntentarDispararEventoEncadenado(DefinicionEventoAtmosferico origen)
+    {
+        if (origen == null || string.IsNullOrWhiteSpace(origen.idEventoEncadenado)) return;
+        if (origen.probabilidadEncadenado <= 0f) return;
+        if (eventosActivos.Count >= maxEventosSimultaneos) return;
+
+        if (UnityEngine.Random.value >= origen.probabilidadEncadenado)
+        {
+            DefinicionEventoAtmosferico siguiente = ObtenerDefinicionPorId(origen.idEventoEncadenado);
+            if (siguiente == null) return;
+            if (!EsCandidatoElegibleBasico(siguiente)) return;
+
+            EventoAtmosfericoActivo encadenado = ActivarEventoDesdeDefinicion(siguiente, siguiente.pesoBase);
+            if (encadenado != null)
+            {
+                totalEventosEncadenados++;
+                OnEventoEncadenadoDisparado?.Invoke(origen.idEvento, encadenado);
+            }
+        }
     }
 }
