@@ -1,4 +1,4 @@
- using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -196,6 +196,21 @@ public class CicloAtmosfera : MonoBehaviour
     public bool cargarCatalogoPorDefectoSiVacio = true;
     public bool validarCatalogoAlIniciar = true;
 
+    [Min(5)] public int maxRegistrosHistorial = 50;
+    public bool usarCurvaSuaveIntensidad = true;
+
+
+    //sistema de proteccion tra las rachas vacias
+    public bool habilitarSistemaPity = true;
+    [Range(0f, 0.25f)] public float incrementoPityPorFallo = 0.08f;
+    [Range(0f, 0.6f)] public float pityMaximoAcumulado = 0.35f;
+
+    // penalizacion por rep reciente
+    public bool habilitarPenalizacionRepeticion = true;
+    [Range(0.05f, 1f)] public float factorPenalizacionUltimoEvento = 0.35f;
+    [Range(0.1f, 1f)] public float factorPenalizacionHistorialReciente = 0.65f;
+    [Min(1)] public int ventanaHistorialPenalizacion = 4;
+
     //factores de peso por rareza
     [Min(0f)] public float multiplicadorPEsoComun = 1.0f;
     [Min(0f)] public float multiplicadorPesoPocoComun = 0.8f;
@@ -216,12 +231,22 @@ public class CicloAtmosfera : MonoBehaviour
     public int tiradasFallidasConsecutivas = 0;
     public ResultadoEvaluacionTirada ultimaTirada = null;
 
+    public int totalEventosFinalizados = 0;
+    public int totalEventosCancelados = 0;
+
+    public int modificadoresExternosCount = 0;
+    public float bonoPityActual = 0f;
+    public string ultimoIdEventoDisparado = "";
+
     //eventos del sistema
     public event Action<EventoAtmosfericoActivo> OnEventoIniciado;
     public event Action<EventoAtmosfericoActivo, FaseEventoAtmosferico> OnEventoCambioFase;
     public event Action<EventoAtmosfericoActivo, MotivoCancelacionEvento> OnEventoFinalizado;
     public event Action<ResultadoEvaluacionTirada> OnTiradaEvaluada;
     public event Action<int> OnCatalogoActualizado;
+
+    public event Action<ModificadorExternoProbabilidad> OnModificadorExternoAplicado;
+    public event Action<string> OnModificadorExternoExpirado;
 
     protected Dictionary<String, DefinicionEventoAtmosferico> indiceCatalogoPorId = new Dictionary<string, DefinicionEventoAtmosferico>(); 
 
@@ -231,6 +256,10 @@ public class CicloAtmosfera : MonoBehaviour
     protected List<DefinicionEventoAtmosferico> candidatosTemp = new List<DefinicionEventoAtmosferico>();
 
     protected List<float> pesosTemp = new List<float>();
+
+    protected List<RegistroHistorialEvento> historialEventos = new List<RegistroHistorialEvento>();
+
+    protected List<ModificadorExternoProbabilidad> modificadoresExternos = new List<ModificadorExternoProbabilidad>();
 
     private void Awake()
     {
@@ -257,6 +286,7 @@ public class CicloAtmosfera : MonoBehaviour
     }
     private void OnDestroy()
     {
+        CancelarTodosLosEventos(MotivoCancelacionEvento.LimpiezaEscena);
         if (Instancia == this)
         {
             Instancia = null;
@@ -269,6 +299,12 @@ public class CicloAtmosfera : MonoBehaviour
         if (DirectorClima.Instancia != null && DirectorClima.Instancia.climaPausado) return;
 
         float dt = Time.deltaTime;
+
+        ActualizarEventosActivos(dt);
+
+        ActualizarModificadoresExternos(dt);
+
+
         tiempoHastaProximaEvaluacion -= dt;
 
         if (tiempoHastaProximaEvaluacion <= 0f)
@@ -508,8 +544,8 @@ public class CicloAtmosfera : MonoBehaviour
             return resultado;
         }
         
-
-        if (!forzarOcurrencia && UnityEngine.Random.value > probabilidadBaseOcurrencia)
+        float probabilidadEfectiva = CalcularProbabilidadOcurrenciaEfectiva();
+        if (!forzarOcurrencia && UnityEngine.Random.value > probabilidadEfectiva)
         {
             tiradasFallidasConsecutivas++;
             resultado.motivoFallo = "No supero la probabilidad base ocurrencia";
@@ -545,7 +581,7 @@ public class CicloAtmosfera : MonoBehaviour
         DefinicionEventoAtmosferico elegido = candidatosTemp[indiceElegido];
         float pesoElegido = pesosTemp[indiceElegido];
 
-        EventoAtmosfericoActivo activado = ActivarEventoDesDedefinicion(elegido, pesoElegido);
+        EventoAtmosfericoActivo activado = ActivarEventoDesdeDefinicion(elegido, pesoElegido);
         if (activado != null)
         {
             tiradasFallidasConsecutivas = 0;
@@ -594,8 +630,12 @@ public class CicloAtmosfera : MonoBehaviour
     protected virtual float CalcularPesoEfectivoCandidato(DefinicionEventoAtmosferico def)
     {
         if (def == null) return 0f;
+
         float factorRareza = ObtenerFactorRareza(def.rareza);
-        return Mathf.Max(0f, def.pesoBase * factorRareza);
+        float factorExterno = ObtenerMultiplicadorCategoriaExterno(def.categoria);
+        float factorRepeticion = CalcularFactorPenalizacionRepeticion(def.idEvento);
+
+        return Mathf.Max(0f, def.pesoBase * factorRareza * factorExterno * factorRepeticion);
 
     }
     public float ObtenerFactorRareza(RarezaEventoAtmosferico rareza)
@@ -628,7 +668,7 @@ public class CicloAtmosfera : MonoBehaviour
         return pesosTemp.Count - 1;
     }
 
-    public EventoAtmosfericoActivo ActivarEventoDesDedefinicion(DefinicionEventoAtmosferico def, float pesoEnTirada = 0f)
+    public EventoAtmosfericoActivo ActivarEventoDesdeDefinicion(DefinicionEventoAtmosferico def, float pesoEnTirada = 0f)
     {
         if (def == null) return null;
 
@@ -642,6 +682,8 @@ public class CicloAtmosfera : MonoBehaviour
         eventosActivos.Add(nuevo);
         eventosActivosCount = eventosActivos.Count;
         totalEventosDisparados++;
+
+        ultimoIdEventoDisparado = def.idEvento;
 
         OnEventoIniciado?.Invoke(nuevo);
         return nuevo;
@@ -661,5 +703,300 @@ public class CicloAtmosfera : MonoBehaviour
             }
         }
         return false;
+    }
+
+    protected void ActualizarEventosActivos(float dt)
+    {
+        if (eventosActivos.Count == 0)
+        {
+            eventosActivosCount = 0;
+            return;
+        }
+
+        for (int i = eventosActivos.Count - 1; i >= 0; i--)
+        {
+            EventoAtmosfericoActivo evento = eventosActivos[i];
+            if (evento == null || evento.definicion == null)
+            {
+                eventosActivos.RemoveAt(i);
+                continue;
+            }
+
+            evento.tiempoTranscurrido += dt;
+            ActualizarFaseEIntensidadEvento(evento);
+
+            if (evento.tiempoTranscurrido >= evento.duracionTotal)
+            {
+                FinalizarEventoEnIndice(i, MotivoCancelacionEvento.ExpiracionNatural);
+            }
+        }
+        eventosActivosCount = eventosActivos.Count;
+    }
+
+    protected void ActualizarFaseEIntensidadEvento(EventoAtmosfericoActivo evento)
+    {
+        DefinicionEventoAtmosferico def = evento.definicion;
+        float tiempoEntrada = Mathf.Min(def.tiempoEntrada, evento.duracionTotal * 0.4f);
+        float tiempoSalida = Mathf.Min(def.tiempoSalida, evento.duracionTotal * 0.4f);
+        float inicioSalida = Mathf.Max(tiempoEntrada, evento.duracionTotal - tiempoSalida);
+
+        FaseEventoAtmosferico nuevaFase;
+        float intensidadCalculada;
+
+        if (evento.tiempoTranscurrido < tiempoEntrada)
+        {
+            nuevaFase = FaseEventoAtmosferico.Entrada;
+            float t = tiempoEntrada > 0f ? Mathf.Clamp01(evento.tiempoTranscurrido / tiempoEntrada) : 1f;
+            intensidadCalculada = usarCurvaSuaveIntensidad ? Mathf.SmoothStep(0f, 1f, t) : t;
+        }
+
+        else if (evento.tiempoTranscurrido < inicioSalida)
+        {
+            nuevaFase = FaseEventoAtmosferico.Pico;
+            intensidadCalculada = 1f;
+        }
+        else
+        {
+            nuevaFase = FaseEventoAtmosferico.Salida;
+            OnEventoCambioFase?.Invoke(evento, nuevaFase);
+        }
+    }
+    protected virtual void FinalizarEventoEnIndice(int indice, MotivoCancelacionEvento motivo)
+    {
+        if (indice < 0 || indice >= eventosActivos.Count) return;
+
+        EventoAtmosfericoActivo evento = eventosActivos[indice];
+        eventosActivos.RemoveAt(indice);
+        eventosActivosCount = eventosActivos.Count;
+
+        if (evento == null) return;
+
+        evento.faseActual = FaseEventoAtmosferico.Finalizado;
+        evento.intensidadNormalizada = 0f;
+
+        if (motivo == MotivoCancelacionEvento.ExpiracionNatural)
+        {
+            totalEventosFinalizados++;
+        }
+        else
+        {
+            totalEventosCancelados++;
+        }
+        RegistrarEnHistorial(evento, motivo);
+        OnEventoFinalizado?.Invoke(evento, motivo);
+    }
+
+    public int CancelarEventoPorId(string idEvento, MotivoCancelacionEvento motivo = MotivoCancelacionEvento.CanceladoManualmente)
+    {
+        if(string.IsNullOrWhiteSpace(idEvento)) return 0;
+        string clave = idEvento.Trim().ToLowerInvariant();
+        int cancelados = 0;
+
+        for (int i = eventosActivos.Count - 1; i >= 0; i--)
+        {
+            EventoAtmosfericoActivo activo = eventosActivos[i];
+            if (activo != null && activo.definicion != null && activo.definicion.idEvento == clave)
+            {
+                FinalizarEventoEnIndice(i, motivo);
+                cancelados++;
+            }
+        }
+
+        return cancelados;
+    
+    }
+
+    public bool CancelarEventoPorInstancia(int instanciaId, MotivoCancelacionEvento motivo = MotivoCancelacionEvento.CanceladoManualmente)
+    {
+        for (int i = eventosActivos.Count - 1; i >= 0; i--)
+        {
+            EventoAtmosfericoActivo activo = eventosActivos[i];
+            if (activo != null && activo.instanciaId == instanciaId)
+            {
+                FinalizarEventoEnIndice(i, motivo);
+                return true;
+            }
+        }
+        return false;
+    }
+    public void CancelarTodosLosEventos(MotivoCancelacionEvento motivo = MotivoCancelacionEvento.LimpiezaEscena)
+    {
+        for (int i = eventosActivos.Count - 1; i >= 0; i--)
+        {
+            FinalizarEventoEnIndice(i, motivo);
+        }
+        eventosActivos.Clear();
+        eventosActivosCount = 0;
+    }
+
+    protected void RegistrarEnHistorial(EventoAtmosfericoActivo activo, MotivoCancelacionEvento motivo)
+    {
+        if (activo == null) return;
+
+        RegistroHistorialEvento registro = new RegistroHistorialEvento(activo, Time.time, motivo);
+        historialEventos.Add(registro);
+
+        int limite = Mathf.Max(5, maxRegistrosHistorial);
+        while (historialEventos.Count > limite)
+        {
+            historialEventos.RemoveAt(0);
+        }
+
+    }
+    public IReadOnlyList<EventoAtmosfericoActivo> ObtenerEventosActivos()
+    {
+        return eventosActivos;
+    }
+
+    public IReadOnlyList<RegistroHistorialEvento> ObtenerHistorialEventos()
+    {
+        return historialEventos;
+    }
+
+    public float CalcularProbabilidadOcurrenciaEfectiva()
+    {
+        if (!habilitarSistemaPity)
+        {
+            bonoPityActual = 0f;
+            return Mathf.Clamp01(probabilidadBaseOcurrencia);
+        }
+
+        bonoPityActual = Mathf.Min(pityMaximoAcumulado, tiradasFallidasConsecutivas * incrementoPityPorFallo);
+        return Mathf.Clamp01(probabilidadBaseOcurrencia + bonoPityActual);
+    }
+
+    public float CalcularFactorPenalizacionRepeticion(string idEvento)
+    {
+        if (!habilitarPenalizacionRepeticion || string.IsNullOrWhiteSpace(idEvento)) return 1f;
+
+        string clave = idEvento.Trim().ToLowerInvariant();
+        if (!string.IsNullOrEmpty(ultimoIdEventoDisparado) && ultimoIdEventoDisparado == clave)
+        {
+            return factorPenalizacionUltimoEvento;
+        }
+        if (historialEventos.Count == 0) return 1f;
+
+        int limiteInicio = Mathf.Max(0, historialEventos.Count - ventanaHistorialPenalizacion);
+        for (int i = historialEventos.Count - 1; i >= limiteInicio; i--)
+        {
+            RegistroHistorialEvento reg = historialEventos[i];
+            if (reg != null && reg.idEvento == clave)
+            {
+                return factorPenalizacionHistorialReciente;
+            }
+        }
+        return 1f;
+    }
+    public void RegistrarModificadorProbabilidad(
+        string idOrigen,
+        CategoriaEventoAtmosferico categoriaObjetivo,
+        float multiplicadorPeso,
+        float duracion = 0f)
+    {
+        if (string.IsNullOrWhiteSpace(idOrigen)) return;
+        string claveOrigen = idOrigen.Trim().ToLowerInvariant();
+
+        for (int i = 0;i < modificadoresExternos.Count; i++)
+        {
+            ModificadorExternoProbabilidad existente = modificadoresExternos[i];
+            if (existente != null && existente.idOrigen == claveOrigen && existente.categoriaObjetivo == categoriaObjetivo)
+            {
+                existente.multiplicadorPeso = Mathf.Clamp(multiplicadorPeso, 0f, 10f);
+                existente.duracionRestante = Mathf.Max(0f, duracion);
+                existente.esPermanente = duracion <= 0f;
+                OnModificadorExternoAplicado?.Invoke(existente);
+                return;
+            }
+        }
+
+        ModificadorExternoProbabilidad nuevo = new ModificadorExternoProbabilidad(
+            claveOrigen,
+            categoriaObjetivo,
+            multiplicadorPeso,
+            duracion
+        );
+
+        modificadoresExternos.Add(nuevo);
+        modificadoresExternosCount = modificadoresExternos.Count;
+        OnModificadorExternoAplicado?.Invoke(nuevo);
+    }
+
+    public int RemoverModificadoresPorOrigen(string idOrigen)
+    {
+        if (string.IsNullOrWhiteSpace(idOrigen)) return 0;
+        string claveOrigen = idOrigen.Trim().ToLowerInvariant();
+        int removidos = 0;
+
+        for (int i = modificadoresExternos.Count - 1; i >= 0; i--)
+        {
+            ModificadorExternoProbabilidad mod = modificadoresExternos[i];
+            if (mod != null && mod.idOrigen == claveOrigen)
+            {
+
+                modificadoresExternos.RemoveAt(i);
+                removidos++;
+            }
+        }
+
+        modificadoresExternosCount = modificadoresExternos.Count;
+        if (removidos > 0)
+        {
+            OnModificadorExternoExpirado?.Invoke(claveOrigen);
+        }
+        return removidos;
+    }
+
+    public void LimpiarModificadoresExternos()
+    {
+        modificadoresExternos.Clear();
+        modificadoresExternosCount = 0;
+    }
+
+    protected void ActualizarModificadoresExternos(float dt)
+    {
+        if (modificadoresExternos.Count == 0)
+        {
+            modificadoresExternosCount = 0;
+            return;
+        }
+
+        for (int i = modificadoresExternos.Count - 1; i >= 0; i--)
+        {
+            ModificadorExternoProbabilidad mod = modificadoresExternos[i];
+            if (mod == null)
+            {
+                modificadoresExternos.RemoveAt(i);
+                continue;
+            }
+            if (mod.esPermanente) continue;
+
+            mod.duracionRestante -= dt;
+
+            if (mod.duracionRestante <= 0f)
+            {
+                string origenExpirado = mod.idOrigen;
+                modificadoresExternos.RemoveAt(i);
+                OnModificadorExternoExpirado?.Invoke(origenExpirado);
+            }
+
+
+        }
+
+    
+    }
+
+    public float ObtenerMultiplicadorCategoriaExterno(CategoriaEventoAtmosferico categoria)
+    {
+        float acumulado = 1f;
+
+        for(int i = 0; i < modificadoresExternos.Count; i++)
+        {
+            ModificadorExternoProbabilidad mod = modificadoresExternos[i];
+            if (mod != null && mod.categoriaObjetivo == categoria)
+            {
+                acumulado *= mod.multiplicadorPeso;
+            }
+        }
+        return Math.Clamp(acumulado, 0f, 10f);
     }
 }
