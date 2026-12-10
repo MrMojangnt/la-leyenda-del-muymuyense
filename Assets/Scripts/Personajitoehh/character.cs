@@ -63,7 +63,7 @@ public class Characters : MonoBehaviour
                 if(jugador == null || enemigo == null) return;
                 if(jugador.weaponInUse!= null)
                 {
-                    dano_float = weaponInUse.Usar(dano_float);
+                    dano_float = jugador.weaponInUse.Usar(dano_float);
                     dano_float -= enemigo._defense * 0.05f;
                 }
                 else
@@ -81,7 +81,7 @@ public class Characters : MonoBehaviour
 
                 if(enemigo.weaponInUse != null)
                 {
-                    dano_float = weaponInUse.Usar(dano_float);
+                    dano_float = enemigo.weaponInUse.Usar(dano_float);
                     dano_float -= jugador._defense * 0.05f;
                 }
                 else

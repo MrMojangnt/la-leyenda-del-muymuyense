@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using UnityEngine;
 
 public class RayosDeLuz : MonoBehaviour
@@ -22,12 +23,24 @@ public class RayosDeLuz : MonoBehaviour
     [SerializeField] private Vector2 amanecer = new Vector2(0.22f, 0.40f);
     [SerializeField] private Vector2 atardecer = new Vector2(0.62f, 0.85f);
 
+    [Header("Rayos de dia")]
+    [SerializeField] private Color colorSol = new Color(1f, 0.85f, 0.5f);
+    [SerializeField, Range(0f, 1f)] private float alphaSol = 0.25f;
+    [SerializeField] private Vector2 ventanaDia = new Vector2(0.25f, 0.75f);
+
+    [Header("Rayos de noche")]
+    [SerializeField] private Color colorLuna = new Color(1f, 0.85f, 0.5f);
+    [SerializeField, Range(0f, 1f)] private float alphaLuna = 0.12f;
+    [SerializeField] private float anguloLuna = 30f; 
+
     private SpriteRenderer[] rayos;
+    private float[] desfase;
 
     private void Start()
     {
         Sprite sprite = CrearSprite();
         rayos = new SpriteRenderer[cantidad];
+        desfase = new float[cantidad];
 
         for (int i = 0; i < cantidad; i++)
         {
@@ -36,8 +49,9 @@ public class RayosDeLuz : MonoBehaviour
 
             float x = Random.Range(-areaDispersion.x, areaDispersion.x) * 0.5f;
             float y = Random.Range(0f, areaDispersion.y);
+            desfase[i] = Random.Range(-4f, 4f);
             go.transform.localPosition = new Vector3(x, y, 0f);
-            go.transform.localRotation = Quaternion.Euler(0f, 0f, angulo + Random.Range(-4, 4f));
+            go.transform.localRotation = Quaternion.Euler(0f, 0f, angulo + desfase[i]);
             go.transform.localScale = new Vector3(Random.Range(ancho.x, ancho.y), largo, 1f);
 
             SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
@@ -61,14 +75,23 @@ public class RayosDeLuz : MonoBehaviour
         if (rayos == null) return;
 
         float h = ciclo != null ? ciclo.HoraActual : 0.5f;
-        float factor = Mathf.Max(Ventana(h, amanecer), Ventana(h, atardecer));
 
+        float sol = Ventana(h, ventanaDia);
+        float luna = 1f - sol;
+
+        Color colorBase = Color.Lerp(colorLuna, colorSol, sol);
+        float alphaBase = Mathf.Lerp(alphaLuna, alphaSol, sol);
+        float anguloBase = Mathf.Lerp(anguloLuna, angulo, sol);
+        
         for (int i = 0; i < rayos.Length; i++)
         {
             float pulso = 0.7f + 0.3f * Mathf.Sin(Time.time * velocidadPulso + i * 1.7f);
-            Color c = rayos[i]. color;
-            c.a = factor * alphaMax * pulso;
-            rayos[i].color = c;
+
+            rayos[i].color = new Color(colorBase.r, colorBase.g, colorBase.b, alphaBase * pulso);
+
+            rayos[i].transform.localRotation =
+                Quaternion.Euler(0f, 0f, anguloBase + desfase[i]);
+
         }
     }
     private float Ventana(float h, Vector2 rango)
