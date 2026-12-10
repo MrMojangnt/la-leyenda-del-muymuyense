@@ -11,7 +11,9 @@ public class PocionController : MonoBehaviour
     private SpriteRenderer imagenPocion;
     private bool pocionTomada;
     private bool EfectoTerminado;
+    private bool EfectoContinuo;//como cuando va curandose o perdiendo vida conforme pasa el tiempo
 
+    private mainCharacter jugador;
 
     [SerializeField] private float TemporizadorEfecto;
 
@@ -29,6 +31,7 @@ public class PocionController : MonoBehaviour
         {
             DetenerEfecto();
         }
+
     }
     private void SetearPocionInfo()
     {
@@ -110,6 +113,18 @@ public class PocionController : MonoBehaviour
 
     private void ActivarEfectoVeneno(Characters Personaje)
     {
+        if(Personaje._currentHP <= 0)
+        {
+            Personaje.Morir(Personaje);
+        }
+        else
+        {
+          if(EfectoTerminado == false && TemporizadorEfecto % 2 == 0)
+            {
+                Personaje._currentHP -= statActual;
+                EfectoContinuo = true;
+            }
+        }
 
     }
 
