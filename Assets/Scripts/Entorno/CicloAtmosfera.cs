@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.Mathematics;
 using UnityEngine;
 
 
@@ -219,6 +220,12 @@ public class CicloAtmosfera : MonoBehaviour
      public float bonificacionPesoPorSinergia = 1.35f;
      public float bonificacionIntensidadSinergia = 1.2f;
 
+    //multiplicadores del gameplay
+    [Min(0.1f)] public float velocidadSuavizadoMultiplicadores = 2.5f;
+    [Range(0.1f, 1f)] public float minMultiplicadorGlobal = 0.25f;
+    [Range(1.5f, 5f)] public float maxMultiplicadorGlobal = 3.5f;
+    [Range(0.005f, 0.25f)] public float umbralNotificacionCambioMultiplicador = 0.05f;
+
 
     //factores de peso por rareza
     [Min(0f)] public float multiplicadorPEsoComun = 1.0f;
@@ -251,6 +258,14 @@ public class CicloAtmosfera : MonoBehaviour
     public int sinergiasActivasCount = 0;
     public int totalEventosEncadenados = 0;
 
+    //multiplicadores actuales solo para lectura
+    public float multiplicadorCosechaActual = 1f;
+    public float multiplicadorVientoActual = 1f;
+    public float multiplicadorRiesgoDesastreActual = 1f;
+    public float multiplicadorPropagacionFuegoActual = 1f;
+    public float multiplicadorVisibilidadActual = 1f;
+
+
 
     //eventos del sistema
     public event Action<EventoAtmosfericoActivo> OnEventoIniciado;
@@ -264,6 +279,9 @@ public class CicloAtmosfera : MonoBehaviour
 
     public event Action<EventoAtmosfericoActivo, EventoAtmosfericoActivo> OnSinergiaActivada;
     public event Action<string, EventoAtmosfericoActivo> OnEventoEncadenadoDisparado;
+
+    public event Action OnMultiplicadoresActualizados;
+
     protected Dictionary<String, DefinicionEventoAtmosferico> indiceCatalogoPorId = new Dictionary<string, DefinicionEventoAtmosferico>(); 
 
     protected List<EventoAtmosfericoActivo> eventosActivos = new List<EventoAtmosfericoActivo>();
@@ -279,6 +297,12 @@ public class CicloAtmosfera : MonoBehaviour
 
     protected Dictionary<string, float> cooldownsPorId = new Dictionary<string, float>();
     protected List<string> clavesCooldownTemp = new List<string>();
+
+    public float objetivoCosecha = 1f;
+    protected float objetivoViento = 1f;
+    protected float objetivoRiesgoDesastre = 1f;
+    protected float objetivoPropagacionFuego = 1f;
+    protected float objetivoVisibilidad = 1f;
 
     private void Awake()
     {
@@ -302,6 +326,8 @@ public class CicloAtmosfera : MonoBehaviour
         }
         ReconstruirIndiceCatalogo();
         ProgramarProximaEvaluacion();
+
+        RestablecerMultiplicadoresInmediato();
     }
     private void OnDestroy()
     {
@@ -324,6 +350,8 @@ public class CicloAtmosfera : MonoBehaviour
         ActualizarModificadoresExternos(dt);
 
         ActualizarCooldowns(dt);
+
+        ActualizarMultiplicadoresGameplay(dt);
 
 
         tiempoHastaProximaEvaluacion -= dt;
@@ -1220,5 +1248,41 @@ public class CicloAtmosfera : MonoBehaviour
                 OnEventoEncadenadoDisparado?.Invoke(origen.idEvento, encadenado);
             }
         }
+    }
+    
+    protected void ActualizarMultiplicadoresGameplay(float dt)
+    {
+        RecalcularObjetivosMultiplicadores();
+
+        float factorLerp = Mathf.Clamp01(dt * velocidadSuavizadoMultiplicadores);
+
+        float prevCosecha = multiplicadorCosechaActual;
+        float prevViento = multiplicadorVientoActual;
+        float prevDesastre = multiplicadorRiesgoDesastreActual;
+        float prevFuego = multiplicadorPropagacionFuegoActual;
+        float prevVisibilidad = multiplicadorVisibilidadActual;
+
+        multiplicadorCosechaActual = Mathf.Lerp(multiplicadorCosechaActual, objetivoCosecha, factorLerp);
+        multiplicadorVientoActual = Mathf.Lerp(multiplicadorVientoActual, objetivoViento, factorLerp);
+        multiplicadorRiesgoDesastreActual = Mathf.Lerp(multiplicadorRiesgoDesastreActual, objetivoRiesgoDesastre, factorLerp);
+        multiplicadorPropagacionFuegoActual = Mathf.Lerp(multiplicadorPropagacionFuegoActual, objetivoPropagacionFuego, factorLerp);
+        multiplicadorVisibilidadActual = Mathf.Lerp(multiplicadorVisibilidadActual, objetivoVisibilidad, factorLerp);
+
+        float detaMax = Mathf.Max(
+            Mathf.Abs(multiplicadorCosechaActual -prevCosecha),
+            Mathf.Abs(multiplicadorVientoActual - prevViento),
+            Mathf.Abs(multiplicadorRiesgoDesastreActual - prevDesastre),
+            Mathf.Abs(multiplicadorPropagacionFuegoActual - prevFuego),
+            Mathf.Abs(multiplicadorVisibilidadActual - prevVisibilidad)
+        );
+        if (deltaMax >= umbralNotificacionCambioMultiplicador)
+        {
+            OnMultiplicadoresActualizados?.Invoke();
+        }
+    }
+
+    protected void RecalcularObjetivosMultiplicadores()
+    {
+        
     }
 }
