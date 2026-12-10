@@ -31,6 +31,7 @@ public class AgarrarItem: MonoBehaviour
 
     private void Update()
     {
+        if(agarrado == true) return;
         OnMouseRightDown();
     }
 
@@ -62,7 +63,6 @@ public class AgarrarItem: MonoBehaviour
             
             agarrado = true;
             transform.SetParent(jugadorParent);
-
         }
     }
 

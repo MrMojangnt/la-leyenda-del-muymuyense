@@ -202,4 +202,13 @@ public class mainCharacter : Characters
         }
     }
 
+    public void VerificarPocion()
+    {
+        var pocionScript = gameObject.GetComponentInChildren<PocionController>();
+        if(pocionScript == null) return;
+        else
+        {
+            pocionScript.BeberPocion(this);
+        }
+    }
 }
