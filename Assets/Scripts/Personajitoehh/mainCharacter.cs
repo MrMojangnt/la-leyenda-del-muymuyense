@@ -202,6 +202,16 @@ public class mainCharacter : Characters
         }
     }
 
+    public void SoltarItem() //para verificar que el jugador tenga un item en su jerarquia, probablemente lo cambie cuando determinemos como será el inventario
+    {
+        var itemAgarrable = gameObject.GetComponentInChildren<AgarrarItem>();
+        if(itemAgarrable == null) return;
+
+        itemAgarrable.transform.SetParent(null);
+        itemAgarrable.agarrado = false;
+    }
+
+
     public void VerificarPocion()
     {
         var pocionScript = gameObject.GetComponentInChildren<PocionController>();
@@ -211,4 +221,5 @@ public class mainCharacter : Characters
             pocionScript.BeberPocion(this);
         }
     }
+
 }

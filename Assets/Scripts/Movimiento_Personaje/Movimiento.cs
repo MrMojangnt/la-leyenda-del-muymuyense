@@ -75,6 +75,12 @@ public class Movimiento: mainCharacter
         //boton provisional
         if(teclado.bKey.isPressed) VerificarPocion();
 
+        //boton soltar
+        if(teclado.qKey.isPressed) SoltarItem();
+
+
         direccion = new Vector2(movX, movY).normalized;
     }
+
+
 }

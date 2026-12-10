@@ -31,7 +31,15 @@ public class AgarrarItem: MonoBehaviour
 
     private void Update()
     {
-        if(agarrado == true) return;
+        if(agarrado == true)
+        {
+            colliderItem.enabled = false;
+            return;
+        }
+        else
+        {
+            colliderItem.enabled = true;
+        }
         OnMouseRightDown();
     }
 
