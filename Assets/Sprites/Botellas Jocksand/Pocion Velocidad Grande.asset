@@ -12,8 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 64efcfcf3e627b55796d5bce982e8bbe, type: 3}
   m_Name: Pocion Velocidad Grande
   m_EditorClassIdentifier: Assembly-CSharp::PocionData
-  pocionImagen: {fileID: 0}
-  nombrePocion: 
-  tiempoEfecto: 0
-  Stat: 0
-  tipoPocion: 0
+  pocionImagen: {fileID: 4740472981434413216, guid: 83959a77df4bb0112acee09dcd51a2eb, type: 3}
+  nombrePocion: Pocion velocidad
+  tiempoEfecto: 5
+  Tamano: 1
+  Stat: 10
+  tipoPocion: 3
