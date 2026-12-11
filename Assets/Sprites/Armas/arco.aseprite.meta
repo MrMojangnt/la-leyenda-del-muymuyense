@@ -103,7 +103,7 @@ ScriptedImporter:
     addShadowCasters: 0
     generateIndividualEvents: 1
     generateSpriteAtlas: 1
-  platformSettingsDirtyTick: 639323986028931210
+  platformSettingsDirtyTick: 639325462912575380
   singleSpriteImportData:
   - name: 
     originalName: 

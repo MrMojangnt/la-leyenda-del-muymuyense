@@ -50,7 +50,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1320176848183636495, guid: c356c34eb3ad29e6684dd01bbb597c99, type: 3}
       propertyPath: m_Name
-      value: Plantilla Arma Variant
+      value: Arco
       objectReference: {fileID: 0}
     - target: {fileID: 3214634823505140865, guid: c356c34eb3ad29e6684dd01bbb597c99, type: 3}
       propertyPath: weapon
