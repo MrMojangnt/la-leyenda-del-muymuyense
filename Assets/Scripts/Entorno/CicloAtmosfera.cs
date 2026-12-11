@@ -300,6 +300,9 @@ public class CicloAtmosfera : MonoBehaviour
 
     public event Action OnMultiplicadoresActualizados;
 
+    public event Action<bool> OnEstadoMotorCambiado;
+    public event Action OnSesionReiniciada;
+
     protected Dictionary<String, DefinicionEventoAtmosferico> indiceCatalogoPorId = new Dictionary<string, DefinicionEventoAtmosferico>(); 
 
     protected List<EventoAtmosfericoActivo> eventosActivos = new List<EventoAtmosfericoActivo>();
@@ -1477,5 +1480,95 @@ public class CicloAtmosfera : MonoBehaviour
         $"ProxTirada: {r.tiempoProximaEvaluacion:F1}s |" +
         $"Mults(C:{r.multCosecha:F2}, V:{r.multViento:F2}, D:{r.multRiesgoDesastre:F2}, F:{r.multPropagacionFuego:F2}, Vis:{r.multVisibilidad:F2})";
     }
-}
 
+    public void PausarMotorAtmosferico()
+    {
+        EstablecerMotorActivo(false);
+    }
+
+    public void ReanudarMotorAtmosferico()
+    {
+        EstablecerMotorActivo(true);
+    }
+
+    public void EstablecerMotorActivo(bool activo)
+    {
+        if (motorActivo == activo) return;
+        motorActivo = activo;
+        OnEstadoMotorCambiado?.Invoke(motorActivo);
+    }
+
+    public EventoAtmosfericoActivo ForzarEventoPorId(
+        string idEvento,
+        bool resolverIncompatibilidades = true,
+        float duracionPersonalizada = -1f)
+    {
+        DefinicionEventoAtmosferico def = ObtenerDefinicionPorId(idEvento);
+        if (def == null) return null;
+
+        if (resolverIncompatibilidades)
+        {
+            for (int i = eventosActivos.Count - 1; i >= 0; i--)
+            {
+                EventoAtmosfericoActivo activo = eventosActivos[i];
+                if (activo == null || activo.definicion == null) continue;
+
+                bool esDuplicadoProhibido = !def.permiteDuplicados && activo.definicion.idEvento == def.idEvento;
+                bool esIncompatible = SonEventosIncompatibles(def, activo.definicion);
+
+                if (esDuplicadoProhibido || esIncompatible)
+                {
+                    FinalizarEventoEnIndice(i, MotivoCancelacionEvento.ReemplazadoPorExclusividad);
+                }
+            }
+        }
+
+        if (eventosActivos.Count >= maxEventosSimultaneos && eventosActivos.Count > 0)
+        {
+            FinalizarEventoEnIndice(0, MotivoCancelacionEvento.ReemplazadoPorExclusividad);
+        }
+
+        EventoAtmosfericoActivo creado = ActivarEventoDesdeDefinicion(def, def.pesoBase);
+        if (creado != null && duracionPersonalizada > 0f)
+        {
+            creado.duracionTotal = Mathf.Max(2f, duracionPersonalizada);
+        }
+
+        return creado;
+    }
+    public void ReiniciarSesionAtmosferica (bool reconstruirCatalogoPorDefecto = false)
+    {
+        CancelarTodosLosEventos(MotivoCancelacionEvento.LimpiezaEscena);
+        LimpiarTodosLosCooldowns();
+        LimpiarModificadoresExternos();
+
+        historialEventos.Clear();
+        candidatosTemp.Clear();
+        pesosTemp.Clear();
+
+        siguienteInstanciaId = 1;
+        totalTiradasRealizadas = 0;
+        totalEventosDisparados = 0;
+        totalEventosFinalizados = 0;
+        totalEventosCancelados = 0;
+        totalEventosEncadenados = 0;
+        tiradasFallidasConsecutivas = 0;
+        bonoPityActual = 0f;
+        sinergiasActivasCount = 0;
+        ultimoIdEventoDisparado = "";
+        ultimaTirada = null;
+
+        if (reconstruirCatalogoPorDefecto)
+        {
+            InicializarCatalogoPorDefecto();
+            ValidarIntegridadCatalogo();
+            ReconstruirIndiceCatalogo();
+        }
+
+        RestablecerMultiplicadoresInmediato();
+        ProgramarProximaEvaluacion();
+
+        OnSesionReiniciada?.Invoke();
+
+    }
+}
