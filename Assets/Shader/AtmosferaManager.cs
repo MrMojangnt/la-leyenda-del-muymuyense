@@ -14,7 +14,7 @@ public class AtmosferaManager : MonoBehaviour
     [SerializeField] Transform jugador;
     [SerializeField] BiomaDatos neutro;
 
-    [SerializeField] Camera camara;
+    [SerializeField] Camera camera;
 
     [Header("Que controla")]
     [SerializeField] bool controlarColor = true;
@@ -29,14 +29,14 @@ public class AtmosferaManager : MonoBehaviour
 
     struct Mezcla
     {
-        public Color tinte, colorVineta, tinteBloom, niebla, tinteLuz;
+        public Color tinte, colorVineta, tintaBloom, niebla, tinteLuz;
         public float saturacion, contraste, exposicion, vineta, bloom, densidad, multLuz;
 
         public void Sumar(BiomaDatos d, float w)
         {
             tinte += d.tinteColor * w;
             colorVineta += d.colorVineta * w;
-            tinteBloom += d.tinteBloom * w;
+            tintaBloom += d.tinteBloom * w;
             niebla += d.colorNiebla * w;
             tinteLuz += d.tinteLuz * w;
             saturacion += d.saturacion * w;
@@ -157,7 +157,7 @@ public class AtmosferaManager : MonoBehaviour
         if (controlarBloom)
         {
             brillo.intensity.Override(m.bloom);
-            brillo.tint.Override(m.tinteBloom);
+            brillo.tint.Override(m.tintaBloom);
         }
     }
     void AplicarNiebla(Mezcla m)
@@ -167,8 +167,8 @@ public class AtmosferaManager : MonoBehaviour
             if (niebla != null) niebla.enabled = false;
             return;
         }
-        if (camara == null) camara = Camera.main;
-        if (camara == null) return;
+        if (camera == null) camera = Camera.main;
+        if (camera == null) return;
 
         if (niebla == null) CrearNiebla();
         if (niebla == null) return;
@@ -176,8 +176,8 @@ public class AtmosferaManager : MonoBehaviour
         niebla.enabled = true;
         niebla.color = new Color(m.niebla.r, m.niebla.g, m.niebla.b, Mathf.Clamp01(m.densidad));
 
-        float alto = camara.orthographic ? camara.orthographicSize * 2f : 10f;
-        float ancho = alto * camara.aspect;
+        float alto = camera.orthographic ? camera.orthographicSize * 2f : 10f;
+        float ancho = alto * camera.aspect;
         Vector2 tam = spriteNiebla.bounds.size;
         niebla.transform.localScale = new Vector3((ancho * 1.05f) / tam.x, (alto * 1.05f) / tam.y, 1f);
 
@@ -201,7 +201,7 @@ public class AtmosferaManager : MonoBehaviour
         spriteNiebla = Sprite.Create(texNiebla, new Rect(0, 0, 4, alto), new Vector2(0.5f, 0.5f), alto);
 
         GameObject go = new GameObject("Niebla");
-        go.transform.SetParent(camara.transform, false);
+        go.transform.SetParent(camera.transform, false);
         go.transform.localPosition = new Vector3(0f, 0f, 5f);
 
         niebla = go.AddComponent<SpriteRenderer>();
