@@ -269,11 +269,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f81279e4e442919a9966b51d9682f553, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PocionController
-  pocionInfo: {fileID: 11400000, guid: 7bec42d0539ca00aeb5f8f12440b5dfd, type: 2}
+  pocionInfo: {fileID: 11400000, guid: 69e3ae99659f40fdcbbe929cccb8aefe, type: 2}
   NombrePocionActual: 
   tiempoEfectoActual: 0
   statActual: 0
   tipoEfectoActual: 0
+  EfectoContinuoActual: 0
   TemporizadorEfecto: 0
 --- !u!4 &203669727
 Transform:
@@ -6168,6 +6169,7 @@ MonoBehaviour:
   tiempoEfectoActual: 0
   statActual: 0
   tipoEfectoActual: 0
+  EfectoContinuoActual: 0
   TemporizadorEfecto: 0
 --- !u!4 &1841939492
 Transform:

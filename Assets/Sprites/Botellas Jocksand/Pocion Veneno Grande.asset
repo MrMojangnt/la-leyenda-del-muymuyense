@@ -18,3 +18,4 @@ MonoBehaviour:
   Tamano: 2
   Stat: 2
   tipoPocion: 1
+  EfectoContinuo: 1
