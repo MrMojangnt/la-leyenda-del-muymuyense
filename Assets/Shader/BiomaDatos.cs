@@ -2,7 +2,7 @@ using UnityEngine;
 
 [CreateAssetMenu(fileName = "Bioma_Nuevo", menuName = 
 "Muymuyense/Bioma")]
-public class BiomaDatos : MonoBehaviour
+public class BiomaDatos : ScriptableObject
 {
     [Header("Color (post-procesado)")]
     public Color tinteColor = Color.white;
@@ -11,7 +11,7 @@ public class BiomaDatos : MonoBehaviour
     [Range(-2f, 2f)] public float exposicion = 0f;
 
     [Header("Viñeta")]
-    [Range(0f, 1f)] public float Viñeta = 0f;
+    [Range(0f, 1f)] public float vineta = 0f;
     public Color colorVineta = Color.black;
 
     [Header("Bloom")]
