@@ -52,6 +52,8 @@ public class TreeSpriteAnimation2D : MonoBehaviour
             );
             enabled = false;
             return;
+
+        
         }
         if (hojaArboles.width != ANCHO_HOJA ||
         hojaArboles.height != ALTO_FOTOGRAMA * TOTAL_FOTOGRAMAS)
@@ -71,8 +73,20 @@ public class TreeSpriteAnimation2D : MonoBehaviour
         }
         CrearFotogramas();
 
-        fotogramaActual = 0;
+        fotogramaActual = Random.Range(0, TOTAL_FOTOGRAMAS);
+        
         spriteRenderer.sprite = fotogramas[fotogramaActual];
+        
+        if (fotogramasPorSegundo > 0f)
+        {
+            float intervalo = 1f / fotogramasPorSegundo;
+
+            temporizador = Random.Range(0f, intervalo);
+        }
+        else
+        {
+            temporizador = 0f;
+        }
     }
     private void Update()
     {
