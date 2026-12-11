@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64efcfcf3e627b55796d5bce982e8bbe, type: 3}
+  m_Name: Envenenada Grande
+  m_EditorClassIdentifier: Assembly-CSharp::PocionData
+  pocionImagen: {fileID: -818860546737565591, guid: 0fd24f6a69a80882fa8fe86b1e14b0fc, type: 3}
+  nombrePocion: Pocion Envenenada
+  tiempoEfecto: 15
+  Tamano: 2
+  Stat: 2
+  tipoPocion: 1
+  EfectoContinuo: 1

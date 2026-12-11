@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64efcfcf3e627b55796d5bce982e8bbe, type: 3}
+  m_Name: Pocion Curacion Grande
+  m_EditorClassIdentifier: Assembly-CSharp::PocionData
+  pocionImagen: {fileID: -6728316798891500559, guid: d5e6798c3e99f64e18843e525910270b, type: 3}
+  nombrePocion: Pocion Curacion
+  tiempoEfecto: 15
+  Tamano: 2
+  Stat: 2
+  tipoPocion: 2
+  EfectoContinuo: 1
