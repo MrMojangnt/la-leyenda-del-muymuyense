@@ -47,6 +47,8 @@ public class Animaciones : MonoBehaviour
 
     private bool playingAction;
     private bool isDead;
+    private float velocidadAnim = 1f;
+    public void SetVelocidadAnimacion(float v) { velocidadAnim = Mathf.Max(0.05f, v); }
 
     private void Awake()
     {
@@ -216,7 +218,7 @@ public class Animaciones : MonoBehaviour
 
         if (frames == null || frames.Length == 0) return;
 
-        timer += Time.deltaTime;
+        timer += Time.deltaTime * velocidadAnim;
 
         float frameDuration = 1f / Mathf.Max(GetFPS(), 0.01f);
 

@@ -46,7 +46,7 @@ public class PocionController : MonoBehaviour
 
     }
 
-    private IEnumerator DanoPorIntervalo()
+    private IEnumerator StatPorIntervalo()
     {
         if(EfectoContinuoActual == false) yield break;
         var espera = new WaitForSeconds(intervaloDano);
@@ -88,6 +88,7 @@ public class PocionController : MonoBehaviour
         switch (tipoEfectoActual)
         {
             case PocionData.TipoEfecto.Curacion:
+                EfectoContinuoActual = true;
                 Personaje._currentHP += statActual;
                 Personaje._status = statusEffect.boosted;
                 break;
@@ -101,6 +102,7 @@ public class PocionController : MonoBehaviour
                 break;
 
             case PocionData.TipoEfecto.Veneno:
+                EfectoContinuoActual = true;
                 ActivarEfectoVeneno(Personaje);
                 break;
             case PocionData.TipoEfecto.Ebriedad:
@@ -114,31 +116,30 @@ public class PocionController : MonoBehaviour
     {
         if(EfectoTerminado == true) return;
 
-        Characters Personaje = gameObject.GetComponentInParent<Characters>();
-
-        if(Personaje == null) return;
+        if(jugador == null) return;
 
         switch (tipoEfectoActual)
         {
             case PocionData.TipoEfecto.Curacion:
                 break;
             case PocionData.TipoEfecto.Velocidad:
-                Personaje._speed -= statActual;
-                Personaje._status = statusEffect.normal;
+                jugador._speed -= statActual;
+                jugador._status = statusEffect.normal;
                 break;
             case PocionData.TipoEfecto.Fuerza:
-                Personaje._strenght -= statActual;
-                Personaje._status = statusEffect.normal;
+                jugador._strenght -= statActual;
+                jugador._status = statusEffect.normal;
                 break;
             case PocionData.TipoEfecto.Veneno:
-                Personaje._status = statusEffect.normal;
+                StopCoroutine(rutinaEfectoContinuo);
+                jugador._status = statusEffect.normal;
                 break;
             case PocionData.TipoEfecto.Ebriedad:
-                Personaje._status = statusEffect.normal;
+                jugador._status = statusEffect.normal;
                 break;
         }
         EfectoTerminado = true;
-        Personaje._status = statusEffect.normal;
+        jugador._status = statusEffect.normal;
     }
 
     private void ActivarEfectoVeneno(Characters Personaje)
@@ -150,6 +151,7 @@ public class PocionController : MonoBehaviour
         else
         {
             Personaje._currentHP -= statActual;
+            if(Personaje._currentHP <= 0) Personaje.Morir(jugador);
         }
 
     }
@@ -157,15 +159,23 @@ public class PocionController : MonoBehaviour
     private void ActivarEfectoEbrio(Characters Personaje)
     {
         Personaje._status = statusEffect.ebrio;
-        Personaje._speed = UnityEngine.Random.Range(2, 15);
+        Personaje._speed = Random.Range(2, 15);
     }
 
     public void BeberPocion(mainCharacter personaje)
     {
         if (pocionTomada == true) return;
-        AplicarStat(personaje);
-        pocionTomada = true;
         TemporizadorEfecto = tiempoEfectoActual;
+        if(EfectoContinuoActual == true)
+        {
+            rutinaEfectoContinuo = StartCoroutine(StatPorIntervalo());
+        }
+        else
+        {
+            AplicarStat(personaje);
+        }
+
+        pocionTomada = true;
         //activar animacion de beber xd
     }
 }

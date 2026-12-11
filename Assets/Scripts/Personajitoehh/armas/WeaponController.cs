@@ -17,10 +17,10 @@ public class WeaponController: MonoBehaviour
     private string nombreActual;
     public int damageActual;
     public int durabilidadActual;
-    public int alcanceActual;
+    public float alcanceActual;
     public _tipoAlcance tipoAlcance;
     [Range(0,10)]
-    public int pesoActual;
+    public float pesoActual;
     
     
     //los cooldown
@@ -136,9 +136,13 @@ public class WeaponController: MonoBehaviour
         if(!portadorJugador.ConsultarCooldown()) return;
 
         float potencia = SacarPotencia();
-
+        /*
         Vector2 puntoOrigen = firePoint != null?
         (Vector2)firePoint.position : (portadorJugador != null ? (Vector2)portadorJugador.transform.position : (Vector2)transform.position);
+        */
+
+        Vector2 puntoOrigen = firePoint != null?
+        (Vector2)firePoint.position : (Vector2)transform.position;
 
         Vector2 target = pointerPosition;
         Vector2 direccion = target - puntoOrigen;
@@ -147,7 +151,7 @@ public class WeaponController: MonoBehaviour
         {
             direccion = (Vector2)transform.right;
         }
-
+        
         GameObject instancia = Instantiate(proyectilPrefabActual, puntoOrigen, Quaternion.identity);
         if(instancia.TryGetComponent<Proyectil>(out Proyectil proyectil))
         {

@@ -10,11 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 64efcfcf3e627b55796d5bce982e8bbe, type: 3}
-  m_Name: Pocion Veneno Grande
+  m_Name: Frasco Pocion Fuerza
   m_EditorClassIdentifier: Assembly-CSharp::PocionData
-  pocionImagen: {fileID: -818860546737565591, guid: 0fd24f6a69a80882fa8fe86b1e14b0fc, type: 3}
-  nombrePocion: Pocion Envenenada
+  pocionImagen: {fileID: -1428334762164350597, guid: 7bac3b12868fb2af78e52dc461bd1343, type: 3}
+  nombrePocion: Frasco Pocion Fuerza
   tiempoEfecto: 10
-  Tamano: 2
-  Stat: 2
-  tipoPocion: 1
+  Tamano: 1
+  Stat: 7
+  tipoPocion: 4
+  EfectoContinuo: 0
