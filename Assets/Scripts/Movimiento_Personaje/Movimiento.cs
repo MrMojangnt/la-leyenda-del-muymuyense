@@ -43,24 +43,13 @@ public class Movimiento : mainCharacter
 
     private void Awake()
     {
-        if (animaciones == null)
-        {
-            animaciones = GetComponent<Animaciones>();
-        }
-        if (animaciones == null)
-        {
-            animaciones = GetComponentInChildren<Animaciones>();
-        }
+        if (animaciones == null) animaciones = GetComponent<Animaciones>();
+        if (animaciones == null) animaciones = GetComponentInChildren<Animaciones>();
+        if (animaciones == null) animaciones = GetComponentInParent<Animaciones>();
 
-        if (visual == null && animaciones != null)
+        if (visual == transform)
         {
-            SpriteRenderer sr = animaciones.GetComponentInChildren<SpriteRenderer>();
-            if (sr != null) visual = sr.transform;
-        }
-        if (visual != null)
-        {
-            posVisualBase = visual.localPosition;
-            escalaVisualBase = visual.localScale;
+            Debug.LogWarning("Movimiento: Visual no puede ser el objecto que tiene el Rigibody2D. Usa un hijo con el SpriteRenderer.", this);
         }
     }
 
