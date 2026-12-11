@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3877acd7608145ad0aef37f7d81b5cb0, type: 3}
   m_Name: Bow
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
-  weaponImage: {fileID: -415446080585258355, guid: 991107914f15a2f5691a40f7ba9e8d7b, type: 3}
+  weaponImage: {fileID: 5608996531207871170, guid: 344a6d2095cba291d81a5980b335ff0e, type: 3}
   nombre: Arco
   damage: 15
   potencia: 0

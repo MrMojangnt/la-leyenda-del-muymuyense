@@ -97,10 +97,9 @@ public class DayNightController : MonoBehaviour
     }
     private void CalcularNivelDia()
     {
-        float ciclo = Mathf.Sin(
-            (horaActual - 0.25f) * Mathf.PI * 2f
-        );
-        float valor = Mathf.Clamp01((ciclo * 1f) / 2f);
+        float ciclo = Mathf.Sin((horaActual - 0.25f) * Mathf.PI * 2f);
+    
+        float valor = Mathf.Clamp01(0.5f + ciclo * 0.8f);
 
         nivelDia = Mathf.SmoothStep(0f, 1f, valor);
     }

@@ -46,6 +46,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WeaponController
   portadorArma: {fileID: 0}
+  proyectilPrefabActual: {fileID: 0}
+  firePoint: {fileID: 0}
   weapon: {fileID: 0}
   damageActual: 0
   durabilidadActual: 0
