@@ -1,5 +1,5 @@
-using System;
 using UnityEngine;
+using System.Collections;
 
 public class PocionController : MonoBehaviour
 {
@@ -11,7 +11,10 @@ public class PocionController : MonoBehaviour
     private SpriteRenderer imagenPocion;
     private bool pocionTomada;
     private bool EfectoTerminado;
-    private bool EfectoContinuo;//como cuando va curandose o perdiendo vida conforme pasa el tiempo
+    public bool EfectoContinuoActual;//como cuando va curandose o perdiendo vida conforme pasa el tiempo
+
+    private Coroutine rutinaEfectoContinuo;
+    private const float intervaloDano = 2f;
 
     private mainCharacter jugador;
 
@@ -19,6 +22,12 @@ public class PocionController : MonoBehaviour
 
     private void Start()
     {
+        var jugadorObject = GameObject.FindGameObjectWithTag("Player");
+        if(jugadorObject != null)
+        {
+            jugador = jugadorObject.GetComponent<mainCharacter>();
+        }
+
         imagenPocion = GetComponentInParent<SpriteRenderer>();
         SetearPocionInfo();
     }
@@ -27,11 +36,31 @@ public class PocionController : MonoBehaviour
     {
         if(TemporizadorEfecto > 0) TemporizadorEfecto -= Time.deltaTime;
 
+        Debug.Log(EfectoContinuoActual.ToString());
+        Debug.Log(TemporizadorEfecto /2f );
+
         if(TemporizadorEfecto <= 0 && pocionTomada == true)
         {
             DetenerEfecto();
         }
 
+    }
+
+    private IEnumerator DanoPorIntervalo()
+    {
+        if(EfectoContinuoActual == false) yield break;
+        var espera = new WaitForSeconds(intervaloDano);
+
+        while(EfectoContinuoActual == true
+        && TemporizadorEfecto > 0f && jugador._currentHP > 0)
+        {
+            yield return espera;
+            if(TemporizadorEfecto  <= 0)
+            {
+                yield break;
+            }
+            AplicarStat(jugador);
+        }
     }
     private void SetearPocionInfo()
     {
@@ -49,6 +78,7 @@ public class PocionController : MonoBehaviour
             tipoEfectoActual = pocionInfo.tipoPocion;
             tiempoEfectoActual = pocionInfo.tiempoEfecto;
             statActual = pocionInfo.Stat;
+            EfectoContinuoActual = pocionInfo.EfectoContinuo;
         }
 
     }
@@ -119,11 +149,7 @@ public class PocionController : MonoBehaviour
         }
         else
         {
-          if(EfectoTerminado == false && TemporizadorEfecto % 2 == 0)
-            {
-                Personaje._currentHP -= statActual;
-                EfectoContinuo = true;
-            }
+            Personaje._currentHP -= statActual;
         }
 
     }
