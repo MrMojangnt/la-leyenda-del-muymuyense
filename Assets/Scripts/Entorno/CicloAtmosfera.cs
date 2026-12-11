@@ -1268,7 +1268,7 @@ public class CicloAtmosfera : MonoBehaviour
         multiplicadorPropagacionFuegoActual = Mathf.Lerp(multiplicadorPropagacionFuegoActual, objetivoPropagacionFuego, factorLerp);
         multiplicadorVisibilidadActual = Mathf.Lerp(multiplicadorVisibilidadActual, objetivoVisibilidad, factorLerp);
 
-        float detaMax = Mathf.Max(
+        float deltaMax = Mathf.Max(
             Mathf.Abs(multiplicadorCosechaActual -prevCosecha),
             Mathf.Abs(multiplicadorVientoActual - prevViento),
             Mathf.Abs(multiplicadorRiesgoDesastreActual - prevDesastre),
@@ -1283,6 +1283,65 @@ public class CicloAtmosfera : MonoBehaviour
 
     protected void RecalcularObjetivosMultiplicadores()
     {
-        
+        float cosecha = 1f;
+        float viento = 1f;
+        float desastre = 1f;
+        float fuego = 1f;
+        float visibilidad = 1f;
+
+        for (int i = 0; i < eventosActivos.Count; i++)
+        {
+            EventoAtmosfericoActivo activo = eventosActivos[i];
+            if (activo == null || activo.definicion == null) continue;
+            if (activo.intensidadNormalizada <= 0.001f) continue;
+
+            DefinicionEventoAtmosferico def = activo.definicion;
+            float intensidad = activo.intensidadNormalizada;
+            bool sinergia = activo.tieneSinergiaActiva;
+
+
+            cosecha *= CalcularAporteMultiplicador(def.multiplicadorCosecha, intensidad, sinergia);
+            viento *= CalcularAporteMultiplicador(def.multiplicadorViento, intensidad, sinergia);
+            desastre *= CalcularAporteMultiplicador(def.multiplicadorRiesgoDesastre, intensidad, sinergia);
+            fuego *= CalcularAporteMultiplicador(def.multiplicadorPropagacionFuego, intensidad, sinergia);
+            visibilidad *= CalcularAporteMultiplicador(def.multiplicadorVisibilidad, intensidad, sinergia);
+        }
+
+        objetivoCosecha = Mathf.Clamp(cosecha, minMultiplicadorGlobal, maxMultiplicadorGlobal);
+        objetivoViento = Mathf.Clamp(viento, minMultiplicadorGlobal, maxMultiplicadorGlobal);
+        objetivoRiesgoDesastre = Mathf.Clamp(desastre, minMultiplicadorGlobal, maxMultiplicadorGlobal);
+        objetivoPropagacionFuego = Mathf.Clamp(fuego, minMultiplicadorGlobal, maxMultiplicadorGlobal);
+        objetivoViento = Mathf.Clamp(visibilidad, minMultiplicadorGlobal, 2f);
     }
+
+    protected float CalcularAporteMultiplicador(float valorBase, float intensidad, bool tieneSinergia)
+    {
+        float intensidadEfectiva = tieneSinergia ? Mathf.Clamp01(intensidad * bonificacionIntensidadSinergia) : intensidad;
+
+        return Mathf.Lerp(1f, valorBase, intensidadEfectiva);
+    }
+
+    public void RestablecerMultiplicadoresInmediato()
+    {
+        objetivoCosecha = 1f;
+        objetivoViento = 1f;
+        objetivoRiesgoDesastre = 1f;
+        objetivoPropagacionFuego = 1f;
+        objetivoVisibilidad = 1f;
+
+        multiplicadorCosechaActual = 1f;
+        multiplicadorVientoActual = 1f;
+        multiplicadorRiesgoDesastreActual = 1f;
+        multiplicadorPropagacionFuegoActual = 1f;
+        multiplicadorVisibilidadActual = 1f;
+
+        OnMultiplicadoresActualizados?.Invoke();
+    }
+
+    public float ObtenerMultiplicadorCosecha() => multiplicadorCosechaActual;
+    public float ObtenerMultiplicadorViento() => multiplicadorVientoActual;
+    public float ObtenerMultiplicadorRiesgoDesastre() => multiplicadorRiesgoDesastreActual;
+    public float ObtenerMultiplicadorPropagacionFiego() => multiplicadorPropagacionFuegoActual;
+    public float ObtenerMultiplicadorVisibilidad() => multiplicadorVisibilidadActual;
 }
+
