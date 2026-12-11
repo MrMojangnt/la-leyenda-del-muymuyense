@@ -182,6 +182,24 @@ public class ResultadoEvaluacionTirada
     public string motivoFallo;
 }
 
+[Serializable]
+public class ResumenEstadoAtmosferico
+{
+    public bool motorActivo;
+    public int eventosActivos;
+    public int sinergiasActivas;
+    public int eventosEnCooldown;
+    public float tiempoProximaEvaluacion;
+    public float probabilidadOcurrenciaEfectiva;
+    public float tasaExitoTiradas;
+    public string idEventoDominante;
+    public float multCosecha;
+    public float multViento;
+    public float multRiesgoDesastre;
+    public float multPropagacionFuego;
+    public float multVisibilidad;
+}
+
 
 public class CicloAtmosfera : MonoBehaviour
 {
@@ -1343,5 +1361,121 @@ public class CicloAtmosfera : MonoBehaviour
     public float ObtenerMultiplicadorRiesgoDesastre() => multiplicadorRiesgoDesastreActual;
     public float ObtenerMultiplicadorPropagacionFiego() => multiplicadorPropagacionFuegoActual;
     public float ObtenerMultiplicadorVisibilidad() => multiplicadorVisibilidadActual;
+
+    
+    public EventoAtmosfericoActivo ObtenerEventoActivoMasIntenso()
+    {
+        EventoAtmosfericoActivo dominante = null;
+        float mayorIntensidad = -1f;
+
+        for (int i = 0; i < eventosActivos.Count; i++)
+        {
+            EventoAtmosfericoActivo activo = eventosActivos[i];
+            if (activo == null || activo.definicion == null) continue;
+
+            if (activo.intensidadNormalizada > mayorIntensidad)
+            {
+                mayorIntensidad = activo.intensidadNormalizada;
+                dominante = activo;
+            }
+        }
+
+        return dominante;
+    }
+
+    public int ContarEventosActivosPorCategoria(CategoriaEventoAtmosferico categoria)
+    {
+        int conteo = 0;
+        
+        for (int i = 0; i < eventosActivos.Count; i++)
+        {
+            EventoAtmosfericoActivo activo = eventosActivos[i];
+            if (activo != null && activo.definicion != null && activo.definicion.categoria == categoria)
+            {
+                conteo++;
+            }
+        }
+        return conteo;
+    }
+
+    public bool HayEventoDeCategoriaActivo(CategoriaEventoAtmosferico categoria)
+    {
+        return ContarEventosActivosPorCategoria(categoria) > 0;
+    }
+
+    public void ObtenerEventosActivosPorCategoria(
+        CategoriaEventoAtmosferico categoria,
+        List<EventoAtmosfericoActivo> resultado)
+    {
+        if (resultado == null) return;
+        resultado.Clear();
+
+        for  (int i = 0; i < eventosActivos.Count; i++)
+        {
+            EventoAtmosfericoActivo activo = eventosActivos[i];
+            if (activo != null && activo.definicion != null && activo.definicion.categoria == categoria)
+            {
+                resultado.Add(activo);
+            }
+        }
+    }
+
+    public float CalcularProbabilidadRelativaEvento(string idEvento)
+    {
+        if (string.IsNullOrWhiteSpace(idEvento)) return 0f;
+        string clave = idEvento.Trim().ToLowerInvariant();
+
+        float pesoTotal = RecopilarCandidatosElegibles();
+        if (pesoTotal <= 0f) return 0f;
+
+        for (int i = 0; i < candidatosTemp.Count; i++)
+        {
+            DefinicionEventoAtmosferico def = candidatosTemp[i];
+            if (def != null && def.idEvento == clave)
+            {
+                return Mathf.Clamp01(pesosTemp[i] / pesoTotal);
+            }
+        }
+
+        return 0f;
+    }
+
+    public float ObtenerTasaExitoTiradas()
+    {
+        if (totalTiradasRealizadas <= 0) return 0f;
+        return Mathf.Clamp01((float) totalEventosDisparados / totalTiradasRealizadas);
+    }
+
+    public ResumenEstadoAtmosferico ObtenerResumenEstadoActual()
+    {
+        EventoAtmosfericoActivo dominante = ObtenerEventoActivoMasIntenso();
+
+        return new ResumenEstadoAtmosferico
+        {
+            motorActivo = motorActivo,
+            eventosActivos = eventosActivos.Count,
+            sinergiasActivas = sinergiasActivasCount,
+            eventosEnCooldown = cooldownsPorId.Count,
+            tiempoProximaEvaluacion  = Mathf.Max(0f, tiempoHastaProximaEvaluacion),
+            probabilidadOcurrenciaEfectiva = CalcularProbabilidadOcurrenciaEfectiva(),
+            tasaExitoTiradas = ObtenerTasaExitoTiradas(),
+            idEventoDominante = dominante != null && dominante.definicion != null ? dominante.definicion.idEvento : "ninguno",
+            multCosecha = multiplicadorCosechaActual,
+            multViento = multiplicadorVientoActual,
+            multRiesgoDesastre = multiplicadorRiesgoDesastreActual,
+            multPropagacionFuego = multiplicadorPropagacionFuegoActual,
+            multVisibilidad = multiplicadorVisibilidadActual
+        };
+    }
+
+    public string GenerarReporteTextoEstado()
+    {
+        ResumenEstadoAtmosferico r = ObtenerResumenEstadoActual();
+        return $"[CicloAtmosfera] Activos: {r.eventosActivos}/{maxEventosSimultaneos} |"+
+        $"Dominante: {r.idEventoDominante} | Sinergias: {r.sinergiasActivas} | " +
+        $"ProbEfectiva: {r.probabilidadOcurrenciaEfectiva * 100f:F1}% | "+
+        $"ProxTirada: {r.tiempoProximaEvaluacion:F1}s |" +
+        $"Mults(C:{r.multCosecha:F2}, V:{r.multViento:F2}, D:{r.multRiesgoDesastre:F2}, F:{r.multPropagacionFuego:F2}, Vis:{r.multVisibilidad:F2})";
+    }
 }
 
