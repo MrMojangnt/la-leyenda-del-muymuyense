@@ -7,7 +7,8 @@ public enum rol
     Vendedor,
     CazaRecompensas,
     Criminal,
-    noPlayableCharacter
+    noPlayableCharacter,
+    DatosContratista,
 }
 [System.Serializable]
 public class DatosVendedor
@@ -20,11 +21,11 @@ public class DatosVendedor
 
 }
 [System.Serializable]
-public class Criminal
+public class DatosContratista
 {
-    [Header("Datos del criminal")]
-    public Cazado cazado;
-    public bool visto=false;
+    [Header("Oficio que provee")]
+    public Oficios oficio;
+
 }
 [System.Serializable]
 public class DatosCazaRecompensas
@@ -40,6 +41,13 @@ public class NoPlayableCharacter
 {
     [Header("Solo existes")]
     public IAGustos Gustos;
+}
+[System.Serializable]
+public class Criminal
+{
+    [Header("Datos del criminal")]
+    public Cazado cazado;
+    public bool visto=false;
 }
 public class Interactuador : MonoBehaviour
 {
@@ -60,6 +68,8 @@ public class Interactuador : MonoBehaviour
     public Criminal DatosCriminal;
     [MostrarSi("rol", rol.noPlayableCharacter)]
     public NoPlayableCharacter DatosNoPlayableCharacter;
+    [MostrarSi("rol", rol.DatosContratista)]
+    public DatosContratista DatosDelContratista;
 
     /* Revisar luego
     [Header("Decisiones")]
