@@ -9,6 +9,17 @@ public class AtmosferaManager : MonoBehaviour
     public static BiomaDatos Dominante {get; private set;}
     public static Color TinteLuz {get; private set;} = Color.white;
     public static float MultiplicadorLuz {get; private set; } = 1f;
+    static SpriteRenderer spriteJugador;
+
+    public static Vector2 PosicionJugador
+    {
+        get
+        {
+            if (Jugador == null) return Vector2.zero;
+            if (spriteJugador != null) return spriteJugador.bounds.center;
+            return Jugador.position;
+        }
+    }
 
     [Header("Referencias")]
     [SerializeField] Transform jugador;
@@ -62,6 +73,7 @@ public class AtmosferaManager : MonoBehaviour
     void Awake()
     {
         Jugador = jugador;
+        spriteJugador = jugador != null ? jugador.GetComponentInChildren<SpriteRenderer>() : null;
         if (jugador == null)
         Debug.LogWarning("AtmosferaManager: arrastra el Personaje al campo Jugador.", this);
 
@@ -81,6 +93,7 @@ public class AtmosferaManager : MonoBehaviour
         if (spriteNiebla != null) Destroy(spriteNiebla);
         if (neutroCreado && neutro != null)
         Destroy(neutro);
+        spriteJugador = null;
     }
 
     void CrearVolumen()
