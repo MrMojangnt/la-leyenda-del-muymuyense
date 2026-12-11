@@ -7,9 +7,7 @@ public class Rutina : MonoBehaviour
     [SerializeField] private int indice = 0;
     public DayNightController Day;
     public PathFinding[] RandomPathScript;
-    public int rndRutine;
-    public int randomIndex;
-    public bool HasRandomRutine = false;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -22,27 +20,16 @@ public class Rutina : MonoBehaviour
         if (Day.Horasas == 0)
         {
             indice = 0;
-            rndRutine = Random.Range(0,10);
         }
-        if (Day.Horasas == Horarios[indice] && indice <= PathFindingScript.Length && rndRutine <= 8)
+        if (Day.Horasas == Horarios[indice])
         {
             
             PathFindingScript[indice].enabled = true;
-            if (transform.position == PathFindingScript[indice].PosicionEsperada.position)
-            {
-                PathFindingScript[indice].enabled = false;
-                indice++;
-            }
         }
-        else if(rndRutine >= 9 && HasRandomRutine == true)
+        if (transform.position == PathFindingScript[indice].PosicionEsperada.position)
         {
-            randomIndex= Random.Range(0, RandomPathScript.Length);
-            RandomPathScript[randomIndex].enabled = true;
-            if (transform.position == PathFindingScript[indice].PosicionEsperada.position)
-            {
-                RandomPathScript[indice].enabled = false;
-
-            }
+            PathFindingScript[indice].enabled = false;
+            indice++;
         }
         
 
