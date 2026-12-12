@@ -1,7 +1,6 @@
-using Unity.VisualScripting;
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "PocionData", menuName = "Scriptable Objects/PocionData")]
+[CreateAssetMenu(fileName = "PocionData", menuName = "Pocion Objects/PocionData")]
 public class PocionData : ScriptableObject
 {
     public Sprite pocionImagen;
