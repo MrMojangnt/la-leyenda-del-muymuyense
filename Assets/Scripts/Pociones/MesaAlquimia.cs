@@ -12,51 +12,57 @@ public class MesaAlquimia : MonoBehaviour
 
     private void Start()
     {
-        
+        progressPotionBar.enabled = false;//para que esté desactivado mientras no esté crafteandose
+        botonCraftear.onClick.AddListener(EmpezarCrafteo);
     }   
 
     private void Update()
     {
-        if(pocionEnCurso == true)
-        {
-            InicializarTemporizador();
-        }
+        ActualizarPotionBar();
     }
 
-    private void onClick()
-    {
-        
-    }
+
     private void ActualizarPotionBar()
     {
         if(progressPotionBar == null) return;
+        if(pocionEnCurso == false) return;
 
-        if(pocionEnCurso == true)
-        {
-            progressPotionBar.fillAmount = TemporizadorPocion / maxDuracion;
-        }
-    }
-    private void InicializarTemporizador()
-    {
         TemporizadorPocion += Time.deltaTime;
+        progressPotionBar.fillAmount = TemporizadorPocion / maxDuracion;
+
+        if(TemporizadorPocion >= maxDuracion) TerminarCrafteo();
+
+    }
+    private void EmpezarCrafteo()
+    {
+        if(pocionEnCurso == true) return;
+
+        if (VerificarCrafteo())
+        {
+            maxDuracion = Random.Range(25f, 35f);
+
+            TemporizadorPocion = 0f;
+            progressPotionBar.fillAmount = 0f;
+
+            pocionEnCurso = true;
+            progressPotionBar.enabled = true;
+        }
+
+        
     }
 
-    private void TerminarTemporizador()
+    private void TerminarCrafteo()
     {
         pocionEnCurso = false;
+        progressPotionBar.enabled = false;
         TemporizadorPocion = 0f;
+        progressPotionBar.fillAmount = 0f;
     }
-    /*
-    funcion que no sé si ocuparé
 
-    private IEnumerator EsperarTermineMesaAlquimia()
+    public bool VerificarCrafteo()
     {
-        var espera = new WaitForSeconds(15f); //digo yo que para que cada 15 segundos suba
-
-        while (pocionEnCurso)
-        {
-            
-        }
+        //if se puede craftear xd, no están hechos los scriptable objects
+        return true;
     }
-    */
+    
 }
