@@ -16,6 +16,6 @@ MonoBehaviour:
   nombrePocion: Frasco Pocion Curacion
   tiempoEfecto: 10
   Tamano: 1
-  Stat: 1
+  Stat: 5
   tipoPocion: 2
   EfectoContinuo: 1

@@ -36,8 +36,8 @@ public class PocionController : MonoBehaviour
     {
         if(TemporizadorEfecto > 0) TemporizadorEfecto -= Time.deltaTime;
 
-        Debug.Log(EfectoContinuoActual.ToString());
-        Debug.Log(TemporizadorEfecto /2f );
+        //Debug.Log(EfectoContinuoActual.ToString());
+        //Debug.Log(TemporizadorEfecto /2f );
 
         if(TemporizadorEfecto <= 0 && pocionTomada == true)
         {
@@ -89,8 +89,7 @@ public class PocionController : MonoBehaviour
         {
             case PocionData.TipoEfecto.Curacion:
                 EfectoContinuoActual = true;
-                Personaje._currentHP += statActual;
-                Personaje._status = statusEffect.boosted;
+                ActivarEfectoCuracion(Personaje);
                 break;
             case PocionData.TipoEfecto.Velocidad:
                 Personaje._speed += statActual; ;
@@ -121,6 +120,7 @@ public class PocionController : MonoBehaviour
         switch (tipoEfectoActual)
         {
             case PocionData.TipoEfecto.Curacion:
+                StopCoroutine(rutinaEfectoContinuo);
                 break;
             case PocionData.TipoEfecto.Velocidad:
                 jugador._speed -= statActual;
@@ -142,8 +142,25 @@ public class PocionController : MonoBehaviour
         jugador._status = statusEffect.normal;
     }
 
+    private void ActivarEfectoCuracion(Characters Personaje)
+    {
+        Personaje._status = statusEffect.boosted;
+        if (Personaje._currentHP >= Personaje.MaxHP)
+        {
+            return;
+        }
+        else
+        {
+            Personaje._currentHP += statActual;
+            if(Personaje._currentHP >= Personaje.MaxHP) return;
+        }
+
+        
+    }
+
     private void ActivarEfectoVeneno(Characters Personaje)
     {
+        Personaje._status = statusEffect.poisoned;
         if(Personaje._currentHP <= 0)
         {
             Personaje.Morir(Personaje);

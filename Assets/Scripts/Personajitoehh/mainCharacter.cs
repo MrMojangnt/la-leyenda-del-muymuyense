@@ -21,7 +21,6 @@ public class mainCharacter : Characters
     
     public bool IsPressing;
 
-    public GameObject personajeVisual;
     private Vector2 pointerPos;
 
     [Header("Atacar a Distancia")]
@@ -114,7 +113,7 @@ public class mainCharacter : Characters
             
     }
     public override void Morir(Characters cadaver)
-    {
+    {  
 
         if (_currentHP <= 0)
         {
@@ -122,7 +121,7 @@ public class mainCharacter : Characters
             _strenght = 0;
             _bucks = 0;
             
-            personajeVisual.SetActive(false);
+            gameObject.SetActive(false);
 
         }
     }   

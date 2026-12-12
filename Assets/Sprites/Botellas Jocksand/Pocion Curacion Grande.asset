@@ -16,6 +16,6 @@ MonoBehaviour:
   nombrePocion: Pocion Curacion
   tiempoEfecto: 15
   Tamano: 2
-  Stat: 2
+  Stat: 7
   tipoPocion: 2
   EfectoContinuo: 1
