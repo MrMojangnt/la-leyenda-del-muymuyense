@@ -4,7 +4,9 @@ using UnityEngine;
 
 public class ItemPociones : ScriptableObject
 {
+    public Sprite ItemImagen;
     public string nombreItem;
+    public MaterialItem Material;
 }
 
 public enum MaterialItem

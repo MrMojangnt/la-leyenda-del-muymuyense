@@ -1,11 +1,12 @@
 using UnityEngine;
+using System.Collections.Generic;
 
-[CreateAssetMenu(fileName = "RecetaPociones", menuName = "Pocion Objects/RecetaPociones")]
-
-public class RecetaPociones : ScriptableObject
+[System.Serializable]
+public class RecetaPocion
 {
-    PocionData PocionResultante;
-    MaterialItem Material;
-
+    public string nombrePocion;
+    public PocionData pocionResultante;
+    public List<MaterialItem> MaterialesRequeridos = new List<MaterialItem>();
 }
+
 
