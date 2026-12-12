@@ -1,8 +1,8 @@
-using System.Threading;
 using UnityEngine;
 
 public class CursorChangeOnPass : MonoBehaviour
 {
+    public bool dentro = false;
     public Texture2D TexturaAcambiar;
     public Texture2D TexturaACambiarPresionada;
     public Texture2D TexturaNormal;
@@ -11,8 +11,8 @@ public class CursorChangeOnPass : MonoBehaviour
     public Texture2D TexturaACambiarDe;
     public Texture2D TexturaACambiarDePresionada;
     public float Timering;
+    public InteractuablePlayer PlayerInt;
     
-    private bool dentro = false;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -24,15 +24,25 @@ public class CursorChangeOnPass : MonoBehaviour
     {
         bool hayClic = Input.GetMouseButton(0) || Input.GetMouseButton(1);
         Timering += Time.deltaTime;
-        if (Input.GetMouseButtonDown(0) && dentro== true)
+        if (Input.GetMouseButtonDown(0) && dentro== true && PlayerInt.ObjetoInteractuador !=null)
         {
             Cursor.SetCursor(TexturaACambiarPresionada, Vector2.zero, CursorMode.Auto);
         }
-        if (dentro == true && Input.GetMouseButtonUp(0))
+        if (dentro == true && Input.GetMouseButtonUp(0) && PlayerInt.ObjetoInteractuador !=null)
         {
             Cursor.SetCursor(TexturaAcambiar, Vector2.zero, CursorMode.Auto);
         }
-        if (dentro == true && hayClic !=true)
+        //Mouse derecho
+        if (Input.GetMouseButtonDown(1) && dentro== true && PlayerInt.ObjetoInteractuador !=null)
+        {
+            Cursor.SetCursor(TexturaACambiarDePresionada, Vector2.zero, CursorMode.Auto);
+        }
+        if (dentro == true && Input.GetMouseButtonUp(1) && PlayerInt.ObjetoInteractuador !=null)
+        {
+            Cursor.SetCursor(TexturaACambiarDe, Vector2.zero, CursorMode.Auto);
+        }
+        //Cambio de textura segun click
+        if (dentro == true && hayClic !=true && PlayerInt.ObjetoInteractuador !=null)
         {
             Timering += Time.deltaTime;
             if (Timering >= 1)
@@ -55,11 +65,17 @@ public class CursorChangeOnPass : MonoBehaviour
     void OnMouseEnter()
     {
         dentro = true;
-        Cursor.SetCursor(TexturaAcambiar, Vector2.zero, CursorMode.Auto);
     }
     void OnMouseExit()
     {
         dentro = false;
         Cursor.SetCursor(TexturaNormal, Vector2.zero, CursorMode.Auto);
+    }
+    void OnTriggerEnter2D(Collider2D collision)
+    {
+        if (collision.TryGetComponent(out InteractuablePlayer IntPL))
+        {
+            PlayerInt = IntPL;
+        }
     }
 }

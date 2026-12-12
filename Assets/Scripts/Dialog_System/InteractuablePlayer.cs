@@ -13,8 +13,6 @@ public class InteractuablePlayer : MonoBehaviour
 {
     //Menu de interaccion
     [Header("Menu de interaccion")]
-    public GameObject MenuDeInteraccion;    public GameObject TextoDeDialogoInter;
-    public GameObject TextoInteractuableInter;
     public bool CanInteract = true;
     public Interactuador ObjetoInteractuador;
     [Header("Ubicacion NPC")]
@@ -50,6 +48,8 @@ public class InteractuablePlayer : MonoBehaviour
     public Movimiento MovimientoDelJugador;
     [Header("Camara")]
     public MovimientoCamaraCD MovimientoCamara;
+    [Header("El Cursor")]
+    public CursorChangeOnPass Cursorsito;
 
     
 
@@ -76,29 +76,16 @@ public class InteractuablePlayer : MonoBehaviour
     // Update is called once per frame
     void OnTriggerEnter2D(Collider2D collision)
     {
-        UbicacionNPC = collision.transform.parent;
-        if (collision.gameObject.CompareTag("Interactuable"))
-        {
-            MenuDeInteraccion.SetActive(true);
-        }
+        
         //Obtener Si es true o no el dialogo y interactuable
         if (collision.TryGetComponent(out Interactuador interactuador))
         {
             ObjetoInteractuador = interactuador;
-
-            if (ObjetoInteractuador.IsDialog == true)
-            {
-                TextoDeDialogoInter.SetActive(true);
-            }
-            if (ObjetoInteractuador.IsInteractuable == true)
-            {
-                TextoInteractuableInter.SetActive(true);
-            }
-            if (ObjetoInteractuador.IsDialog != true || ObjetoInteractuador.IsInteractuable !=true)
-            {
-                MenuDeInteraccion.SetActive(false);
-            }
-            
+            UbicacionNPC = ObjetoInteractuador.transform.parent;
+        }
+        if (collision.TryGetComponent(out CursorChangeOnPass Crs))
+        {
+            Cursorsito = Crs;
         }
         if (collision.gameObject.CompareTag("Cazado") && collision.TryGetComponent(out Interactuador CazadoScript))
         {
@@ -110,14 +97,15 @@ public class InteractuablePlayer : MonoBehaviour
     }
     void OnTriggerExit2D(Collider2D collision)
     {
-        UbicacionNPC = null;
-        if (collision.gameObject.CompareTag("Interactuable"))
-        {
-            MenuDeInteraccion.SetActive(false);
-        }
+        
         if (collision.TryGetComponent(out Interactuador interactuador))
         {
             ObjetoInteractuador = null;
+            UbicacionNPC = null;
+        }
+        if (collision.TryGetComponent(out CursorChangeOnPass Crs))
+        {
+            Cursorsito = null;
         }
     }
     //Boton de dialogo para avanzar void
@@ -194,7 +182,7 @@ public class InteractuablePlayer : MonoBehaviour
         StartCoroutine(MovimientoCamara.MoverA(UbicacionNPC.position, 1f));
         MovimientoDelJugador._speed = 0;
         CanInteract = false;
-            }
+    }
     int RandomizadorNumero(int min, int max)
     {
         int numeroRandom = UnityEngine.Random.Range(min, max);
@@ -204,7 +192,7 @@ public class InteractuablePlayer : MonoBehaviour
     {
         if (ObjetoInteractuador != null)
         {
-            if (Input.GetKeyDown(KeyCode.E) && ObjetoInteractuador.IsDialog == true && CanInteract == true && ObjetoInteractuador.AleatoriosDialogos == false)
+            if (Input.GetMouseButton(0) && ObjetoInteractuador.IsDialog == true && CanInteract == true && ObjetoInteractuador.AleatoriosDialogos == false && Cursorsito.dentro ==true)
             {
                 FuncionalidadAplicada();
                 PanelDeDialogo.SetActive(true);
@@ -212,7 +200,7 @@ public class InteractuablePlayer : MonoBehaviour
                 NombreNPCTXT.text = ObjetoInteractuador.NombreDelNpc;
                 ImagenNPC.GetComponent<RawImage>().texture = ObjetoInteractuador.ImagenDelNpc.texture;
             }
-            if (Input.GetKeyDown(KeyCode.E) && ObjetoInteractuador.IsDialog == true && CanInteract == true && ObjetoInteractuador.AleatoriosDialogos == true)
+            if (Input.GetMouseButton(0) && ObjetoInteractuador.IsDialog == true && CanInteract == true && ObjetoInteractuador.AleatoriosDialogos == true && Cursorsito.dentro == true)
             {
                 
                 FuncionalidadAplicada();
@@ -221,7 +209,7 @@ public class InteractuablePlayer : MonoBehaviour
                 NombreNPCTXT.text = ObjetoInteractuador.NombreDelNpc;
                 ImagenNPC.GetComponent<RawImage>().texture = ObjetoInteractuador.ImagenDelNpc.texture;
             }
-            if (Input.GetKeyDown(KeyCode.Q) && ObjetoInteractuador.IsInteractuable == true && ObjetoInteractuador.rol == rol.Vendedor&& CanInteract == true)
+            if (Input.GetMouseButton(1) && ObjetoInteractuador.IsInteractuable == true && ObjetoInteractuador.rol == rol.Vendedor&& CanInteract == true && Cursorsito.dentro == true)
             {
                 FuncionalidadAplicada();
                 PanelDeVentas.SetActive(true);
@@ -233,7 +221,7 @@ public class InteractuablePlayer : MonoBehaviour
                     PreciosDeProductos[i].text = ObjetoInteractuador.DatosVendedor.Productos[i].precio.ToString();
                 }
             }
-            if (Input.GetKeyDown(KeyCode.Q) && ObjetoInteractuador.IsInteractuable == true && ObjetoInteractuador.rol == rol.CazaRecompensas && CanInteract == true)
+            if (Input.GetMouseButton(1) && ObjetoInteractuador.IsInteractuable == true && ObjetoInteractuador.rol == rol.CazaRecompensas && CanInteract == true && Cursorsito.dentro == true)
             {
                 FuncionalidadAplicada();
                 PanelDeCaza.SetActive(true);
@@ -257,10 +245,6 @@ public class InteractuablePlayer : MonoBehaviour
                 ImagenCriminal.GetComponent<Image>().sprite = ObjetoInteractuador.DatosCriminal.cazado.Imagencita;
             }
             
-        } else
-        {
-            TextoInteractuableInter.SetActive(false);
-            TextoDeDialogoInter.SetActive(false);
         }
 
         
