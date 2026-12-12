@@ -1,6 +1,9 @@
 using UnityEngine;
 using System.Collections.Generic;
 using System;
+using Unity.VisualScripting;
+using Unity.Hierarchy.Editor;
+using System.Diagnostics.Contracts;
 
 
 public enum SeveridadInundacion
@@ -243,6 +246,44 @@ public class ResumenEstadoInundaciones
 
 public class SistemaInundaciones : MonoBehaviour
 {
+    public static SistemaInundaciones Instancia {get; private set; }
+
+    //config gen del motor
+    public bool motorActivo = true;
+    public bool pausarSiClimaPausa = true;
+    public bool validarZonaAlIniciar = true;
+    [Min(5)] public int maxRegistroHistorial = 40;
+    [Min(1)] public int maxEventosSimultaneos = 3;
+
+    // aportes de agua
+    [Range(0f, 1f)] public float saturacionSueloGlobal = 0f;
+    [Min(0f)] public float tasaAporteLluviaBase = 0.015f;
+    [Min(0f)] public float tasaAporteTormenta = 0.055f;
+    [Min(0f)] public float tasaAporteHuracan = 0.14f;
+    [Min(0f)] public float tasaEvaporacionBase = 0.01f;
+    [Min(1f)] public float multiplicadorEvaporacionSequia = 2.5f;
+    [Range(0.1f, 1f)] public float reduccionDrenajePorSaturacion = 0.65f;
+    [Min(0.1f)] public float velocidadInterpolacionPlanoAgua = 3f;
+
+    //eventos propios de inundacion
+    public bool habilitarEventosPropios = true;
+    [Min(10f)] public float intervaloEvaluacionMin = 45f;
+    [Min(15f)] public float intervaloEvaluacionMax = 110f;
+    [Range(0f, 1f)] public float probabilidadBaseDesborde = 0.22f;
+    [Range(0f, 0.5f)] public float bonoProbabiliddadPorSaturacion = 0.35f;
+    [Min(10f)] public float duracionEventoMin = 25f;
+    [Min(0.01f)] public float duracionEventoMax = 65f;
+    [Min(0.01f)] public float tasaInyeccionDesbordeMin = 0.06f;
+    [Min(0.02f)] public float tasaInyeccionDesbordeMax = 0.16f;
+
+    //umbrales de severidad ya al nivel normalizadi
+     public float umbralHumedo = 0.05f;
+     public float umbralEncharcamiento = 0.18f;
+     public float umbralInundacionModerada = 0.42f;
+     public float umbralInundacionSevera = 0.7f;
+     public float umbralDesbordeCritico = 0.9f;
+
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
