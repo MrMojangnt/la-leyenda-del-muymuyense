@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Unity.Mathematics;
 using UnityEngine;
 
 
@@ -583,6 +582,9 @@ public class CicloAtmosfera : MonoBehaviour
         if (indiceCatalogoPorId.ContainsKey(clave)) return false;
 
         catalogoEventos.Add(nuevaDefinicion);
+
+        indiceCatalogoPorId[clave] = nuevaDefinicion;
+
         OnCatalogoActualizado?.Invoke(catalogoEventos.Count);
         return true;
     }
@@ -718,7 +720,7 @@ public class CicloAtmosfera : MonoBehaviour
             case RarezaEventoAtmosferico.Comun: return multiplicadorPEsoComun;
             case RarezaEventoAtmosferico.PocoComun: return multiplicadorPesoPocoComun;
             case RarezaEventoAtmosferico.Raro: return multiplicadorPesoRaro;
-            case RarezaEventoAtmosferico.Epico: return multiplicadorPEsoComun;
+            case RarezaEventoAtmosferico.Epico: return multiplicadorPesoEpico;
             case RarezaEventoAtmosferico.Catastrofico: return multiplicadorPesoCatastrofico;
             default: return 1f;
         }
@@ -1055,9 +1057,10 @@ public class CicloAtmosfera : MonoBehaviour
     {
         if (modificadoresExternos.Count == 0)
         {
+            
             modificadoresExternosCount = 0;
             return;
-        }
+        }        
 
         for (int i = modificadoresExternos.Count - 1; i >= 0; i--)
         {
@@ -1081,7 +1084,8 @@ public class CicloAtmosfera : MonoBehaviour
 
         }
 
-    
+
+     modificadoresExternosCount = modificadoresExternos.Count;
     }
 
     public float ObtenerMultiplicadorCategoriaExterno(CategoriaEventoAtmosferico categoria)
@@ -1256,7 +1260,7 @@ public class CicloAtmosfera : MonoBehaviour
         if (origen.probabilidadEncadenado <= 0f) return;
         if (eventosActivos.Count >= maxEventosSimultaneos) return;
 
-        if (UnityEngine.Random.value >= origen.probabilidadEncadenado)
+        if (UnityEngine.Random.value <= origen.probabilidadEncadenado)
         {
             DefinicionEventoAtmosferico siguiente = ObtenerDefinicionPorId(origen.idEventoEncadenado);
             if (siguiente == null) return;
@@ -1332,7 +1336,7 @@ public class CicloAtmosfera : MonoBehaviour
         objetivoViento = Mathf.Clamp(viento, minMultiplicadorGlobal, maxMultiplicadorGlobal);
         objetivoRiesgoDesastre = Mathf.Clamp(desastre, minMultiplicadorGlobal, maxMultiplicadorGlobal);
         objetivoPropagacionFuego = Mathf.Clamp(fuego, minMultiplicadorGlobal, maxMultiplicadorGlobal);
-        objetivoViento = Mathf.Clamp(visibilidad, minMultiplicadorGlobal, 2f);
+        objetivoVisibilidad = Mathf.Clamp(visibilidad, minMultiplicadorGlobal, 2f);
     }
 
     protected float CalcularAporteMultiplicador(float valorBase, float intensidad, bool tieneSinergia)
@@ -1362,7 +1366,7 @@ public class CicloAtmosfera : MonoBehaviour
     public float ObtenerMultiplicadorCosecha() => multiplicadorCosechaActual;
     public float ObtenerMultiplicadorViento() => multiplicadorVientoActual;
     public float ObtenerMultiplicadorRiesgoDesastre() => multiplicadorRiesgoDesastreActual;
-    public float ObtenerMultiplicadorPropagacionFiego() => multiplicadorPropagacionFuegoActual;
+    public float ObtenerMultiplicadorPropagacionFuego() => multiplicadorPropagacionFuegoActual;
     public float ObtenerMultiplicadorVisibilidad() => multiplicadorVisibilidadActual;
 
     
@@ -1571,4 +1575,35 @@ public class CicloAtmosfera : MonoBehaviour
         OnSesionReiniciada?.Invoke();
 
     }
+
+    //herramientas de depuracion en el isnspector de Unity
+    [ContextMenu("Debug/Forzar tirada atmosfeercia")]
+    private void DebugForzarTirada()
+    {
+        ResultadoEvaluacionTirada res = EvaluarTiradaAtmosferica(true);
+        Debug.Log($"[ClicloAtmosfera] Tirada #{res.numeroTirada} | Disparado: {res.eventoDisparado} | " +
+        $"Evento: {res.idEventoSeleccionado} | Candidatos: {res.candidatosEvaluados} | Motivo: {res.motivoFallo}");
+
+    }
+
+    [ContextMenu("Debug/Imprimir reporte del estado ")]
+    private void DebugImprimirReporteEstado()
+    {
+        Debug.Log(GenerarReporteTextoEstado());
+    }
+
+    [ContextMenu("Debug/Cancelar todos los eventos")]
+    private void DebugCancelarTodos()
+    {
+        CancelarTodosLosEventos(MotivoCancelacionEvento.CanceladoManualmente);
+        Debug.Log("[CicloAtmosfera] Todos los eventos activos fueron cancelados.");
+    }
+
+    [ContextMenu("Debug/Reiniciar sesion completa")]
+    private void DebugReiniciarSecion()
+    {
+        ReiniciarSesionAtmosferica(true);
+        Debug.Log("ClicloAtmosfera] Sesion reiniciada y catalogo por defecto restaurado.");
+    }
+
 }
