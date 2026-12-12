@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public class CursorChangeOnPass : MonoBehaviour
@@ -24,42 +25,47 @@ public class CursorChangeOnPass : MonoBehaviour
     {
         bool hayClic = Input.GetMouseButton(0) || Input.GetMouseButton(1);
         Timering += Time.deltaTime;
-        if (Input.GetMouseButtonDown(0) && dentro== true && PlayerInt.ObjetoInteractuador !=null)
-        {
-            Cursor.SetCursor(TexturaACambiarPresionada, Vector2.zero, CursorMode.Auto);
-        }
-        if (dentro == true && Input.GetMouseButtonUp(0) && PlayerInt.ObjetoInteractuador !=null)
-        {
-            Cursor.SetCursor(TexturaAcambiar, Vector2.zero, CursorMode.Auto);
-        }
-        //Mouse derecho
-        if (Input.GetMouseButtonDown(1) && dentro== true && PlayerInt.ObjetoInteractuador !=null)
-        {
-            Cursor.SetCursor(TexturaACambiarDePresionada, Vector2.zero, CursorMode.Auto);
-        }
-        if (dentro == true && Input.GetMouseButtonUp(1) && PlayerInt.ObjetoInteractuador !=null)
-        {
-            Cursor.SetCursor(TexturaACambiarDe, Vector2.zero, CursorMode.Auto);
-        }
-        //Cambio de textura segun click
-        if (dentro == true && hayClic !=true && PlayerInt.ObjetoInteractuador !=null)
-        {
-            Timering += Time.deltaTime;
-            if (Timering >= 1)
+        if (PlayerInt != null){
+            if (Input.GetMouseButtonDown(0) && dentro== true && PlayerInt.ObjetoInteractuador !=null)
+            {
+                Cursor.SetCursor(TexturaACambiarPresionada, Vector2.zero, CursorMode.Auto);
+            }
+            if (dentro == true && Input.GetMouseButtonUp(0) && PlayerInt.ObjetoInteractuador !=null)
+            {
+                Cursor.SetCursor(TexturaAcambiar, Vector2.zero, CursorMode.Auto);
+            }
+            //Mouse derecho
+            if (Input.GetMouseButtonDown(1) && dentro== true && PlayerInt.ObjetoInteractuador !=null)
+            {
+                Cursor.SetCursor(TexturaACambiarDePresionada, Vector2.zero, CursorMode.Auto);
+            }
+            if (dentro == true && Input.GetMouseButtonUp(1) && PlayerInt.ObjetoInteractuador !=null)
             {
                 Cursor.SetCursor(TexturaACambiarDe, Vector2.zero, CursorMode.Auto);
-            } else
-            {
-                Cursor.SetCursor(TexturaAcambiar, Vector2.zero,CursorMode.Auto );
             }
-            if (Timering >= 2)
+            //Cambio de textura segun click
+            if (dentro == true && hayClic !=true && PlayerInt.ObjetoInteractuador !=null)
             {
-                Timering =0;
+                Timering += Time.deltaTime;
+                if (Timering >= 1)
+                {
+                    Cursor.SetCursor(TexturaACambiarDe, Vector2.zero, CursorMode.Auto);
+                } else
+                {
+                    Cursor.SetCursor(TexturaAcambiar, Vector2.zero,CursorMode.Auto );
+                }
+                if (Timering >= 2)
+                {
+                    Timering =0;
+                }
+            }
+            else
+            {
+                Timering = 0;
             }
         }
-        else
-        {
-            Timering = 0;
+        else {
+            Debug.Log("No esta el player");
         }
     }
     void OnMouseEnter()
@@ -76,6 +82,13 @@ public class CursorChangeOnPass : MonoBehaviour
         if (collision.TryGetComponent(out InteractuablePlayer IntPL))
         {
             PlayerInt = IntPL;
+        }
+    }
+    void OnTriggerExit2D(Collider2D collision)
+    {
+        if (collision.TryGetComponent(out InteractuablePlayer IntPL))
+        {
+            PlayerInt = null;
         }
     }
 }
