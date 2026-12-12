@@ -9,6 +9,8 @@ TagManager:
   - NPC
   - Cazado
   - Animal
+  - Weapon
+  - EnemyZone
   layers:
   - Default
   - TransparentFX

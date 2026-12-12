@@ -1955083,6 +1955083,151 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UiManager
   Dinerito: {fileID: 1066972493}
   BucksText: {fileID: 600931478}
+--- !u!1 &1090566191
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1090566194}
+  - component: {fileID: 1090566193}
+  - component: {fileID: 1090566192}
+  - component: {fileID: 1090566195}
+  m_Layer: 0
+  m_Name: Circle
+  m_TagString: EnemyZone
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!58 &1090566192
+CircleCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1090566191}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_Radius: 0.5
+--- !u!212 &1090566193
+SpriteRenderer:
+  serializedVersion: 3
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1090566191}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
+  m_Color: {r: 0.21960784, g: 0.21960784, b: 0.21960784, a: 0}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 1, y: 1}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
+--- !u!4 &1090566194
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1090566191}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -31.9, y: -5.29, z: 0}
+  m_LocalScale: {x: 14.235156, y: 12.756407, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1090566195
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1090566191}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23815add1b5d347ceadb50a626ff8e5d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ZonaSpawnNoSalir
+  IsDentro: 0
+  TagComprobacion: Enemy
+  TrygetArquero: {fileID: 0}
 --- !u!1 &1092516375
 GameObject:
   m_ObjectHideFlags: 0
@@ -1955234,9 +1955379,11 @@ GameObject:
   - component: {fileID: 1102281550}
   - component: {fileID: 1102281553}
   - component: {fileID: 1102281552}
+  - component: {fileID: 1102281554}
+  - component: {fileID: 1102281555}
   m_Layer: 0
   m_Name: Archer_0
-  m_TagString: Untagged
+  m_TagString: Enemy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -1955310,7 +1955457,7 @@ Transform:
   m_GameObject: {fileID: 1102281549}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -13.94, y: -4.63, z: 0}
+  m_LocalPosition: {x: -32.24, y: -4.63, z: 0}
   m_LocalScale: {x: 8, y: 8, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -1955371,6 +1955518,59 @@ MonoBehaviour:
   fuerza: 10
   duracionEmpuje: 0.2
   movement: {fileID: 0}
+--- !u!114 &1102281554
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1102281549}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27f4a8609b9234c9e89573dd3780897d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Patrullar
+  arqueroVelocidad: {fileID: 0}
+  velocidad: 0
+  AreaDeSpawn: {fileID: 1090566192}
+  ObjetoSpawn: {fileID: 1090566191}
+  PosicionSpawn: {x: 0, y: 0}
+  Obstaculos:
+    serializedVersion: 2
+    m_Bits: 0
+  radio: 0.3
+  intentos: 10
+  moviendo: 0
+  NoHasalido: {fileID: 0}
+  esperaHasta: 0
+  Justry: 0
+--- !u!50 &1102281555
+Rigidbody2D:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1102281549}
+  m_BodyType: 0
+  m_Simulated: 1
+  m_UseFullKinematicContacts: 0
+  m_UseAutoMass: 0
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_GravityScale: 0
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_Interpolate: 0
+  m_SleepingMode: 1
+  m_CollisionDetection: 0
+  m_Constraints: 4
 --- !u!1 &1108977180
 GameObject:
   m_ObjectHideFlags: 0
@@ -2158338,7 +2158538,7 @@ GameObject:
   - component: {fileID: 2066280586}
   m_Layer: 0
   m_Name: HuyendoPlayer
-  m_TagString: Untagged
+  m_TagString: Enemy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -2158410,6 +2158610,8 @@ MonoBehaviour:
   velocidad: 2
   Huyendo: 0
   Direccionhuida: {x: 0, y: 0}
+  EnemigoStats: {fileID: 11400000, guid: d3e712f1fb86f4e84ad921a6572f9e2e, type: 2}
+  PuedePatrullar: 1
 --- !u!212 &2066280588
 SpriteRenderer:
   serializedVersion: 3
@@ -2160557,7 +2160759,7 @@ MonoBehaviour:
   TexturaACambiarPresionada: {fileID: 2800000, guid: dada5a7a3dde3481aa32d0cefd873ce3, type: 3}
   TexturaNormal: {fileID: 2800000, guid: 6ed3470f2fbe1494ba8c9e3ec52f6f22, type: 3}
   cursorChange: {fileID: 1989820756}
-  ClickDerechoCambia: 1
+  ClickDerechoCambia: 0
   TexturaACambiarDe: {fileID: 2800000, guid: c4b2b806334f649cc81e3f508bce54a5, type: 3}
   TexturaACambiarDePresionada: {fileID: 2800000, guid: 1eaa319dbfe394c8dbf1f0915c00bb29, type: 3}
   Timering: 0
@@ -2160907,3 +2161109,4 @@ SceneRoots:
   - {fileID: 1689465149}
   - {fileID: 1989820757}
   - {fileID: 683754380}
+  - {fileID: 1090566194}
