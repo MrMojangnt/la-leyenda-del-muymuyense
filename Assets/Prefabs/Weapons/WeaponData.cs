@@ -18,10 +18,10 @@ public class WeaponData: ScriptableObject
     [Range(0,5)]
     public int potencia;
     public int durabilidad;
-    public int alcance;
+    public float alcance;
     public float cooldownAtaque;
     public _tipoAlcance tipoAlcance;  
     [Range(0,10)]
-    public int peso;
+    public float peso;
     public GameObject proyectilPrefab;
 }

@@ -38,7 +38,11 @@ public class Reproduccion : MonoBehaviour
             if (transform.parent.position == OtroAnimal.transform.parent.position)
             {
                 //Instanciar otro animalito
-                Instantiate(prefabAnimalito,transform.parent.position,quaternion.identity, transform.parent.parent);
+                GameObject ElAnimalito = Instantiate(prefabAnimalito,transform.parent.position,quaternion.identity, transform.parent.parent);
+                Vida AnotherAnimal;
+                AnotherAnimal = ElAnimalito.GetComponent<Vida>();
+                AnotherAnimal.TiempoDeVita = 0;
+                AnotherAnimal.Timering = 0;
                 isReproduccion = false;
                 OtroAnimal.isReproduccion = false;
             }

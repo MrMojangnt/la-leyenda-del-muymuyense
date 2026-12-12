@@ -5,7 +5,6 @@ public class UiManager : MonoBehaviour
 {
     public Movimiento Dinerito;
     public TMP_Text BucksText;
-    public GameObject PanelRelaciones;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -17,12 +16,12 @@ public class UiManager : MonoBehaviour
     {
         BucksText.text = Dinerito._bucks.ToString() + "$";
     }
-    public void SalirPanelRelaciones()
+    public void SalirPanel(GameObject Panel)
     {
-        PanelRelaciones.SetActive(false);
+        Panel.SetActive(false);
     }
-    public void EntrarPanelRelaciones()
+    public void EntrarPanel(GameObject Panel)
     {
-        PanelRelaciones.SetActive(true);
+        Panel.SetActive(true);
     }
 }

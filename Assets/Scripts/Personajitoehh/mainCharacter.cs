@@ -21,7 +21,6 @@ public class mainCharacter : Characters
     
     public bool IsPressing;
 
-    public GameObject personajeVisual;
     private Vector2 pointerPos;
 
     [Header("Atacar a Distancia")]
@@ -114,7 +113,7 @@ public class mainCharacter : Characters
             
     }
     public override void Morir(Characters cadaver)
-    {
+    {  
 
         if (_currentHP <= 0)
         {
@@ -122,7 +121,7 @@ public class mainCharacter : Characters
             _strenght = 0;
             _bucks = 0;
             
-            personajeVisual.SetActive(false);
+            gameObject.SetActive(false);
 
         }
     }   
@@ -199,6 +198,26 @@ public class mainCharacter : Characters
         else
         {
             return distancia <= weaponInUse.alcanceActual;
+        }
+    }
+
+    public void SoltarItem() //para verificar que el jugador tenga un item en su jerarquia, probablemente lo cambie cuando determinemos como será el inventario
+    {
+        var itemAgarrable = gameObject.GetComponentInChildren<AgarrarItem>();
+        if(itemAgarrable == null) return;
+
+        itemAgarrable.transform.SetParent(null);
+        itemAgarrable.agarrado = false;
+    }
+
+
+    public void VerificarPocion()
+    {
+        var pocionScript = gameObject.GetComponentInChildren<PocionController>();
+        if(pocionScript == null) return;
+        else
+        {
+            pocionScript.BeberPocion(this);
         }
     }
 
