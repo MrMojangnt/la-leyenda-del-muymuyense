@@ -277,22 +277,131 @@ public class SistemaInundaciones : MonoBehaviour
     [Min(0.02f)] public float tasaInyeccionDesbordeMax = 0.16f;
 
     //umbrales de severidad ya al nivel normalizadi
-     public float umbralHumedo = 0.05f;
-     public float umbralEncharcamiento = 0.18f;
-     public float umbralInundacionModerada = 0.42f;
-     public float umbralInundacionSevera = 0.7f;
-     public float umbralDesbordeCritico = 0.9f;
+    [Range(0.01f, 0.2f)] public float umbralHumedo = 0.05f;
+    [Range(0.05f, 0.35f)] public float umbralEncharcamiento = 0.18f;
+    [Range(0.2f, 0.6f)] public float umbralInundacionModerada = 0.42f;
+    [Range(0.45f, 0.85f)] public float umbralInundacionSevera = 0.7f;
+    [Range(0.75f, 0.99f)] public float umbralDesbordeCritico = 0.9f;
 
+    // lodo y o recuperacion
+
+    public bool habilitarLodoAlDrenar = true;
+    [Range(0.1f, 1f)] public float generacionLodoAlDrenar = 0.75f;
+    [Range(0.3f, 1f)] public float multiplicadorVelocidadEnLodo = 0.72f;
+
+
+    // repercursiones o problemas causados en las cosehcas, vegetacion y o fuego
+    public bool habilitarDanoAElementos = true;
+    [Range(0.1f, 0.9f)] public float umbralSaludEstresHidrico = 0.75f;
+    [Range(0.05f, 0.6f)] public float umbralSaludDanado = 0.35f;
+    [Min(0.5f)] public float multiplicadorDanoCosechas = 1.25f;
+    [Min(0.5f)] public float multiplicadorDanoVegetacion = 0.85f;
+    [Min(0.5f)] public float multiplicadorDanoEstructuras = 0.6f;
+    [Min(1f)] public float velocidadApagadoFuego = 5f;
+
+    // futuras fisicas de mov y ahogamiento
+    [Min(0.1f)] public float profundidadInicioFrenado = 0.2f;
+    [Min(0.5f)] public float  profundidadNado = 1.2f;
+    [Min(1f)] public float profundidadActual = 1.75f;
+    [Range(0.15f, 0.9f)] public float multiplicadorVelocidadMinimoAgua = 0.35f;
+    [Min(0f)] public float danoAhogamientoPorSegundo = 8f;
+
+    //zonas y elementos registrados
+    public List<ZonaInundable> zonasInundables = new List<ZonaInundable>();
+    public List<ElementoAfectadoAgua> elementosAfectados = new List<ElementoAfectadoAgua>();
+
+    //aportes externos meramente para testeo
+
+    [Range(0f, 1f)] public float intensidadLluviaExterna = 0f;
+    [Range(0f, 1f)] public float intensidadTormentaExterna = 0f;
+    [Range(0f, 1f)] public float intensidadHuracanExterna = 0f;
+    public bool sequiaActivaExterno = false;
+
+    // solo lectura, estado gen
+
+    public float tiempoHastaProximaEvaluacion = 0f;
+    public float aporteAguaGlobalActual = 0f;
+    public float evaporacionGlobalActual = 0f;
+    public float riesgoInundacionActual = 0f;
+    public int zonasInundadasCount = 0;
+    public int eventosActivosCount = 0;
+    public int elementosEnEstresCount = 0;
+    public int totalEventosInundacionDisparados = 0;
+    public int totalElementosPerdidos = 0; 
+    public int totalFuegosApagados = 0;
+    public SeveridadInundacion severidadMaximaActual = SeveridadInundacion.Seco;
+
+    //Eventos del sistema
+
+    public event Action<ZonaInundable> OnZonaInundada;
+    public event Action<ZonaInundable> OnZonasecada;
+    public event Action<ZonaInundable, SeveridadInundacion> OnSeveridadZonaCambiada;
+    public event Action<EventoInundacionActivo> OnEventoInundacionIniciado;
+    public event Action<EventoInundacionActivo, FaseEventoInundacion> OnEventoInundacionCambioFase;
+    public event Action<EventoInundacionActivo, MotivoFinInundacion> OnEventoInundacionFinalizado;
+    public event Action<ElementoAfectadoAgua, EstadoElementoSumergido> OnEstadoElementoCambiado;
+    public event Action<ElementoAfectadoAgua> OnElementoPodridoOMuerto;
+    public event Action<ElementoAfectadoAgua> OnFuegoApagadoPorAgua;
+    public event Action<float> OnRiesgoInunfacionActualizado;
+    public event Action<bool> OnEstadoMotorCambiado;
+    public event Action OnSesionReiniciada;
+
+    //Estructuras internas
+    protected Dictionary<string, ZonaInundable> indiceZonasPorId = new Dictionary<string, ZonaInundable>();
+    protected Dictionary<string, ElementoAfectadoAgua> indiceElementosPorId = new Dictionary<string, ElementoAfectadoAgua>();
+    protected List<EventoInundacionActivo> eventosActivos = new List<EventoInundacionActivo>();
+    protected List<RegistroHistorialInundacion> historialInundaciones = new List<RegistroHistorialInundacion>();
+    protected List<ZonaInundable> zonasCandidatasTemp = new List<ZonaInundable>();
+    protected int siguienteInstanciaEventoId = 1;
+    protected float ultimoRIesgoNotificado = -1f;
+
+    private void Awake()
+    {
+        if (Instancia != null && Instancia != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        Instancia = this;
+    }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    private void Start()
     {
-        
+        ProgramarProximaEvaluacionDesborde();
+    }
+
+    private void OnDestroy()
+    {
+        if (Instancia == this)
+        {
+            Instancia = null;
+        }
     }
 
     // Update is called once per frame
-    void Update()
+    private void Update()
     {
-        
+        if (!motorActivo) return;
+        if (pausarSiClimaPausa && DirectorClima.Instancia != null && DirectorClima.Instancia.climaPausado) return;
+
+        float dt = Time.deltaTime;
+        if (dt <= 0f) return;
+
+        if (habilitarEventosPropios)
+        {
+            tiempoHastaProximaEvaluacion -= dt;
+            if (tiempoHastaProximaEvaluacion <= 0f)
+            {
+                ProgramarProximaEvaluacionDesborde();
+            }
+        }
+    }
+
+    public void ProgramarProximaEvaluacionDesborde()
+    {
+        float min = Mathf.Min(intervaloEvaluacionMin, intervaloEvaluacionMax);
+        float max = Mathf.Max(intervaloEvaluacionMin, intervaloEvaluacionMax);
+        tiempoHastaProximaEvaluacion = UnityEngine.Random.Range(min, max);
     }
 }
