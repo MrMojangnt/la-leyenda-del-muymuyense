@@ -12,4 +12,5 @@ public class ItemPociones : ScriptableObject
 public enum MaterialItem
 {
     Hoja,
+    Hongo
 }
