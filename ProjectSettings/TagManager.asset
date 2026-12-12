@@ -11,6 +11,7 @@ TagManager:
   - Animal
   - Weapon
   - Bebible
+  - EnemyZone
   layers:
   - Default
   - TransparentFX
