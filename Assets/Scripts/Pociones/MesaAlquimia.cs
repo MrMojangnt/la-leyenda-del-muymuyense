@@ -71,7 +71,7 @@ public class MesaAlquimia : MonoBehaviour
     public bool VerificarCrafteo()
     {
         //if se puede craftear xd, no están hechos los scriptable objects
-        if(Slot1)
+        if(Slot1) return false; //para evitar error de compilacion xd
         return true;
     }
     

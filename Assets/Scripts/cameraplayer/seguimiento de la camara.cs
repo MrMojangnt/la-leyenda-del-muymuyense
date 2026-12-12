@@ -8,7 +8,7 @@ public class SeguimientoCamara2D: MonoBehaviour
 
     [Header("Suavizado")]
     [SerializeField] [Min(0.01f)] private float tiempoSuavizado = 0.15f;
-
+    public InteractuablePlayer PlayerInteractuable;
     private Vector3 velocidadActual;
 
     private void Awake()
@@ -25,12 +25,13 @@ public class SeguimientoCamara2D: MonoBehaviour
 
         Vector3 posicionDeseada = objetivo.position + offset;
         posicionDeseada.z = offset.z;
-
-        transform.position = Vector3.SmoothDamp(
-            transform.position,
-            posicionDeseada,
-            ref velocidadActual,
-            tiempoSuavizado
-        );
+        if (PlayerInteractuable.CanInteract== true){
+            transform.position = Vector3.SmoothDamp(
+                transform.position,
+                posicionDeseada,
+                ref velocidadActual,
+                tiempoSuavizado
+            );
+        }
     }
 }
