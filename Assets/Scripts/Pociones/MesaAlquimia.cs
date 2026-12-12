@@ -10,6 +10,11 @@ public class MesaAlquimia : MonoBehaviour
     public Image panelMesaAlquimia;
     public Button botonCraftear;
 
+    //los slots de la mesa creo yo
+    public Button Slot1;
+    public Button Slot2;
+    public Button Slot3;
+
     private void Start()
     {
         progressPotionBar.enabled = false;//para que esté desactivado mientras no esté crafteandose
@@ -59,9 +64,14 @@ public class MesaAlquimia : MonoBehaviour
         progressPotionBar.fillAmount = 0f;
     }
 
+    private void SetearBoton(Button btn)
+    {
+        
+    }
     public bool VerificarCrafteo()
     {
         //if se puede craftear xd, no están hechos los scriptable objects
+        if(Slot1)
         return true;
     }
     
