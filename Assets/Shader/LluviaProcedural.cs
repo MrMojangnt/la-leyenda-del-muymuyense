@@ -1,6 +1,8 @@
 using System;
 using NUnit.Framework.Constraints;
+using Unity.Collections.LowLevel.Unsafe;
 using Unity.VisualScripting;
+using UnityEditor.Localization.Plugins.XLIFF.V12;
 using UnityEditor.ShaderGraph.Internal;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -200,12 +202,93 @@ public class LluviaProcedural : MonoBehaviour
             new GradientColorKey[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
             new GradientAlphaKey[]
             {
-                new GradientAlphaKey
-            }
-            
-        
+                new GradientAlphaKey(0f, 0f),
+                new GradientAlphaKey(1f, 0.15f),
+                new GradientAlphaKey(1f, 0.7f),
+                new GradientAlphaKey(0f, 1f)
+            });
+            return g;
     }
+    Gradient GradienteDesvanecer()
+    {
+        Gradient g = new Gradient();
+        g.SetKeys(
+            new GradientColorKey[] {new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+            new GradientAlphaKey[] {new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0f, 1f) });
+            return g;
+    }
+    Texture2D CrearTexturaAnillo(int n)
+    {
+        Texture2D t = new Texture2D(n, n, TextureFormat.RGBA32, false);
+        t.filterMode = FilterMode.Point;
+        t.wrapMode = TextureWrapMode.Clamp;
 
+        float c = (n - 1) * 0.5f;
+        for (int y = 0; x < n; x++)
+        {
+            for (int x = 0; x < n; x++)
+            {
+             float dx = (x - c) / (n * 0.5f);
+             float dy = (y - c) / (n * 0.5f);
+             float d = Mathf.Sqrt(dx * dx + dy * dy);
+             bool anillo = d > 0.55f && d < 1.0f;
+             t.SetPixel(x, y, anillo ? Color.white : new Color(1f, 1f, 1f, 0f));
+            }
+        }
+        t.Apply();
+        return t;
+    }
+    void CrearCielo()
+    {
+        texCielo = new Texture2D(1, 1, TextureFormat.RGBA32, false);
+        texCielo.SetPixel(0, 0, Color.white);
+        texCielo.Apply();
+
+        spriteCielo = Sprite.Create(texCielo, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0.5f, 1f);
+
+        GameObject go = new GameObject("LluviaCielo");
+        go.transform.SetParent(camara.transform, false);
+        go.transform.localPosition = new Vector3(0f, 0f, 5f);
+
+        cielo = go.AddComponent<SpriteRenderer>();
+        cielo.sprite = spriteCielo;
+        matCielo = new Material(Shader.Find("Sprites/Default"));
+        cielo.sharedMaterial = matCielo;
+
+        SortingLayer[] capas = SortingLayer.layers;
+        cielo.sortingLayerID = capas[capas.Length - 1].id;
+        cielo.sortingOrder = ordenDibujo - 5;
+    }
+    void LateUpdate()
+    {
+        if (raiz == null) return;
+
+        if (camara == null) camara = Camera.main;
+        if (camara == null) return;
+
+        if (teclaPrueba != Key.None && Keyboard.current != null && Keyboard.current[teclaPrueba].wasPressedThisFrame) intensidad = intensidad > 0.05f ? 0f : 0.8f;
+
+        actual = Mathf.MoveTowards(actual, Mathf.Clamp01(intensidad), Time.deltaTime / Mathf.Max(0.05f, suavizado));
+
+        Vector3 c = camara.transform.position;
+        raiz.transform.position = new Vector3(c.x, c.y, 0f);
+
+        Vector2 vista = TamanoVista();
+        ActualizarForma(vista);
+        ActualizarGotas(vista);
+        ActualizarSalpicaduras(vista);
+        ActualizarCielo(vista);
+        ActualizarSonido();
+    }
+    Vector2 TamanoVista()
+    {
+        float alto = camara.orthographic ? camara.orthographicSize * 2f : 12f;
+        return new Vector2(alto * camara.aspect, alto);
+    }
+    void ActualizarForma(Vector2 vista)
+    {
+        if ((vista - ultimaVista))
+    }
 }
 
 
