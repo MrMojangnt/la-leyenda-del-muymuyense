@@ -6,6 +6,8 @@ using Unity.Hierarchy.Editor;
 using System.Diagnostics.Contracts;
 using Unity.Burst.CompilerServices;
 using UnityEngine.Rendering;
+using UnityEditor.Localization.Plugins.XLIFF.V20;
+using UnityEditor.Rendering;
 
 
 public enum SeveridadInundacion
@@ -398,6 +400,9 @@ public class SistemaInundaciones : MonoBehaviour
         float dt = Time.deltaTime;
         if (dt <= 0f) return;
 
+        ActualizarHidrologiaGlobal(dt);
+        ActualizarPlanosYEstadosZonas(dt);
+
         ActualizarPlanosYEstadosZonas(dt);
 
         if (habilitarEventosPropios)
@@ -657,4 +662,98 @@ public class SistemaInundaciones : MonoBehaviour
         zonasInundadasCount = inundadas;
         severidadMaximaActual = maxSeveridad;
     }
+
+    // motor de hidrologico ya sea acumulacion, sturaion drenaje y evaporacion
+
+    protected void ActualizarHidrologiaGlobal(float dt)
+    {
+        aporteAguaGlobalActual = CalcularAporteAguaGlobal();
+        evaporacionGlobalActual = CalcularEvaporacionGlobal();
+
+        ActualizarSaturacionSuelo(dt, aporteAguaGlobalActual, evaporacionGlobalActual);
+
+        for (int i = 0; i < zonasInundables.Count; i++)
+        {
+            ZonaInundable zona = zonasInundables[i];
+
+            if (zona == null) continue;
+
+            float aporteEventos = ObtenerAporteEventosEnZona(zona.idZona);
+            float aporteZona = (aporteAguaGlobalActual * zona.multiplicadorAcumulacion) + aporteEventos;
+
+            float factorRetencionSuelo = 1f - (saturacionSueloGlobal * reduccionDrenajePorSaturacion);
+            factorRetencionSuelo = Mathf.Clamp(fuctorRetencionSuelo, 0.1f, 1f);
+
+            float drenajeZona = (zona.tasaDrenajeBase * factorRetencionSuelo) + evaporacionGlobalActual;
+            float deltaNivel = (aporteZona - drenajeZona) * dt;
+
+            zona.nivelNormalizado = Mathf.Clamp01(zona.nivelNormalizado + deltaNivel);
+        }
+
+        RecalcularRiesgoInundacionGlobal();
+    }
+
+    public float CalcularAporteAguaGlobal()
+    {
+        float aporteLluvia = Mathf.Clamp01(intensidadLluviaExterna) * tasaAporteLluviaBase;
+        float aporteTormenta = Mathf.Clamp01(intensidadTormentaExterna) * tasaAporteTormenta;
+        float aporteHuracan = Mathf.Clamp01(intensidadHuracanExterna) * tasaAporteHuracan;
+
+
+        float aporteAtmosferico = 0f;
+        if (CicloAtmosfera.Instancia != null)
+        {
+
+            if (CicloAtmosfera.Instancia.EstaEventoActivo("rocio_abundante"))
+            {
+                aporteAtmosferico += tasaAporteLluviaBase * 0.35f;
+            }
+        }
+
+        return Mathf.Max(0f, aporteLluvia + aporteTormenta + aporteHuracan + aporteAtmosferico);
+    }
+
+    public float CalcularEvaporacionGlobal()
+    {
+        float evaporacion = tasaEvaporacionBase;
+
+        if (EsSequiaActiva())
+        {
+            evaporacion *= multiplicadorEvaporacionSequia;
+        }
+
+        if (CicloAtmosfera.Instancia != null)
+        {
+            float multiViento = ClicloAtmosfera.instancia.ObtenerMultiplicadorViento();
+            if (multiViento > 1.1f && aporteAguaGlobalActual <= 0.001f)
+            {
+                evaporacion *= Mathf.Lerp(1f, 1.35f, Mathf.Clamp01((multiViento - 1f) / 1.5f));
+
+            }
+        }
+
+        return Mathf.Max(0f, evaporacion);
+    }
+
+    public bool EsSequiaActiva()
+    {
+        if (sequiaActivaExterno) return true;
+
+        if (CicloAtmosfera.Instancia != null && CicloAtmosfera.Instancia.EstaEventoActivo("sequia_abrasadora"))
+        {
+            return true;
+        }
+
+        return false;
+    }
+
+    protected void ActualizarSaturacionSuelo(float dt, float aporteGlobal, float evaporacionGlobal)
+    {
+        if (aporteGlobal > 0.001f)
+        {
+            float incrementa = aporteGlobal * 1.4f * dt;
+            saturacionSueloGlobal
+        }
+    }
+
 }
