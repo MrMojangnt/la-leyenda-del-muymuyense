@@ -8,6 +8,7 @@ public class Disparar : MonoBehaviour
     public float Timering;
     public bool Timer = false;
     public float TiempoEntreDisparo;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -31,6 +32,7 @@ public class Disparar : MonoBehaviour
             Vector2 direccion = (Jugador.transform.position - transform.parent.position).normalized;
             flechita.GetComponent<FlechaMovimiento>().Lanzar(direccion);
         }
+
     }
     void OnTriggerEnter2D(Collider2D collision)
     {

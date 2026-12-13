@@ -12,9 +12,8 @@ public class PatrullarArquero : MonoBehaviour
     public int intentos = 10;
     private Vector2 destino;
     public bool moviendo;
-    public ZonaSpawnNoSalir NoHasalido;
     public float esperaHasta;
-    public bool Justry = false;
+    private RegresarPuntoSpawn Spawn;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -22,7 +21,7 @@ public class PatrullarArquero : MonoBehaviour
         velocidad = arqueroVelocidad.EnemigoStats.speed;
         PosicionSpawn = ObjetoSpawn.GetComponent<Transform>().position;
         AreaDeSpawn = ObjetoSpawn.GetComponent<Collider2D>();
-        NoHasalido = ObjetoSpawn.GetComponent<ZonaSpawnNoSalir>();
+        Spawn = GetComponent<RegresarPuntoSpawn>();
     }
 
     // Update is called once per frame
@@ -58,15 +57,11 @@ public class PatrullarArquero : MonoBehaviour
             Esperar(0.3f);
             return;
         }
-        if (arqueroVelocidad.PuedePatrullar == true && NoHasalido.IsDentro == true)
+        if (arqueroVelocidad.PuedePatrullar == true && Spawn.OnSpawn == true)
         {
             Mover(nueva);
         }
-        if (NoHasalido.IsDentro == false)
-        {
-            PosicionSpawn = Vector2.MoveTowards(pos, ObjetoSpawn.GetComponent<Transform>().position,paso);
-            Mover(PosicionSpawn);
-        }
+        
         
     }
     //Movimiento

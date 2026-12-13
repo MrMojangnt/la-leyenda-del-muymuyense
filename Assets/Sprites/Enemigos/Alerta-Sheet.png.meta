@@ -1,0 +1,1159 @@
+fileFormatVersion: 2
+guid: 013d7551044af4f209bd551f0892566d
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7657030116927561751
+    second: Alerta-Sheet_0
+  - first:
+      213: -2763611456263871969
+    second: Alerta-Sheet_1
+  - first:
+      213: -1814188267765654328
+    second: Alerta-Sheet_2
+  - first:
+      213: 1644956820746044248
+    second: Alerta-Sheet_3
+  - first:
+      213: -405759108588461290
+    second: Alerta-Sheet_4
+  - first:
+      213: 1592175718027343757
+    second: Alerta-Sheet_5
+  - first:
+      213: 7030008363288041614
+    second: Alerta-Sheet_6
+  - first:
+      213: -5291826542387849445
+    second: Alerta-Sheet_7
+  - first:
+      213: -659926279497422253
+    second: Alerta-Sheet_8
+  - first:
+      213: 1083207287646528587
+    second: Alerta-Sheet_9
+  - first:
+      213: -1651214370492044624
+    second: Alerta-Sheet_10
+  - first:
+      213: -1787100294166486368
+    second: Alerta-Sheet_11
+  - first:
+      213: -7752977537934040787
+    second: Alerta-Sheet_12
+  - first:
+      213: 8671842417116885057
+    second: Alerta-Sheet_13
+  - first:
+      213: 6341157156720753998
+    second: Alerta-Sheet_14
+  - first:
+      213: 610189083546661369
+    second: Alerta-Sheet_15
+  - first:
+      213: 5070873893877518587
+    second: Alerta-Sheet_16
+  - first:
+      213: -3713371756682210264
+    second: Alerta-Sheet_17
+  - first:
+      213: -5379522300215919551
+    second: Alerta-Sheet_18
+  - first:
+      213: -7690575229115268317
+    second: Alerta-Sheet_19
+  - first:
+      213: 6663506251094899414
+    second: Alerta-Sheet_20
+  - first:
+      213: -7530273748615302971
+    second: Alerta-Sheet_21
+  - first:
+      213: -8986512953483053147
+    second: Alerta-Sheet_22
+  - first:
+      213: -8708426247864615879
+    second: Alerta-Sheet_23
+  - first:
+      213: -8983722666946902263
+    second: Alerta-Sheet_24
+  - first:
+      213: 8743063134816236571
+    second: Alerta-Sheet_25
+  - first:
+      213: -4830445307143688192
+    second: Alerta-Sheet_26
+  - first:
+      213: 963919855760284400
+    second: Alerta-Sheet_27
+  - first:
+      213: 1571332663472820171
+    second: Alerta-Sheet_28
+  - first:
+      213: 7273296713617853503
+    second: Alerta-Sheet_29
+  - first:
+      213: 8667303763087737961
+    second: Alerta-Sheet_30
+  - first:
+      213: -5417857390760061380
+    second: Alerta-Sheet_31
+  - first:
+      213: 7193105628998812952
+    second: Alerta-Sheet_32
+  - first:
+      213: -5963253044792129272
+    second: Alerta-Sheet_33
+  - first:
+      213: 599333133650022354
+    second: Alerta-Sheet_34
+  - first:
+      213: -7962334171957588252
+    second: Alerta-Sheet_35
+  - first:
+      213: 1640921388266178510
+    second: Alerta-Sheet_36
+  - first:
+      213: -2713034090583791946
+    second: Alerta-Sheet_37
+  - first:
+      213: -8820382898458034315
+    second: Alerta-Sheet_38
+  - first:
+      213: 1179477828301748116
+    second: Alerta-Sheet_39
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Alerta-Sheet_0
+      rect:
+        serializedVersion: 2
+        x: 3
+        y: 5
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7106fe9925c334a60800000000000000
+      internalID: 7657030116927561751
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alerta-Sheet_1
+      rect:
+        serializedVersion: 2
+        x: 5
+        y: 0
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f122134d50ea5a9d0800000000000000
+      internalID: -2763611456263871969
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alerta-Sheet_2
+      rect:
+        serializedVersion: 2
+        x: 19
+        y: 5
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8cc9528e165b2d6e0800000000000000
+      internalID: -1814188267765654328
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alerta-Sheet_3
+      rect:
+        serializedVersion: 2
+        x: 21
+        y: 0
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8538c6b538f04d610800000000000000
+      internalID: 1644956820746044248
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alerta-Sheet_4
+      rect:
+        serializedVersion: 2
+        x: 35
+        y: 5
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 613a4349d347e5af0800000000000000
+      internalID: -405759108588461290
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alerta-Sheet_5
+      rect:
+        serializedVersion: 2
+        x: 37
+        y: 0
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d87b50d316b881610800000000000000
+      internalID: 1592175718027343757
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alerta-Sheet_6
+      rect:
+        serializedVersion: 2
+        x: 51
+        y: 5
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e881fcd1c5b9f8160800000000000000
+      internalID: 7030008363288041614
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alerta-Sheet_7
+      rect:
+        serializedVersion: 2
+        x: 53
+        y: 0
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b171df70cc7af86b0800000000000000
+      internalID: -5291826542387849445
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alerta-Sheet_8
+      rect:
+        serializedVersion: 2
+        x: 67
+        y: 5
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 35a6c949b8877d6f0800000000000000
+      internalID: -659926279497422253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alerta-Sheet_9
+      rect:
+        serializedVersion: 2
+        x: 69
+        y: 0
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b44294ef943580f00800000000000000
+      internalID: 1083207287646528587
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alerta-Sheet_10
+      rect:
+        serializedVersion: 2
+        x: 83
+        y: 5
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ba2dce4745b519e0800000000000000
+      internalID: -1651214370492044624
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alerta-Sheet_11
+      rect:
+        serializedVersion: 2
+        x: 85
+        y: 0
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a2e53c30c1f237e0800000000000000
+      internalID: -1787100294166486368
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alerta-Sheet_12
+      rect:
+        serializedVersion: 2
+        x: 99
+        y: 5
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d21ebdb9104e76490800000000000000
+      internalID: -7752977537934040787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alerta-Sheet_13
+      rect:
+        serializedVersion: 2
+        x: 101
+        y: 0
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 140ba64abb2985870800000000000000
+      internalID: 8671842417116885057
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alerta-Sheet_14
+      rect:
+        serializedVersion: 2
+        x: 115
+        y: 5
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e4d344f46d0500850800000000000000
+      internalID: 6341157156720753998
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alerta-Sheet_15
+      rect:
+        serializedVersion: 2
+        x: 117
+        y: 0
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f1be921db3d77800800000000000000
+      internalID: 610189083546661369
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alerta-Sheet_16
+      rect:
+        serializedVersion: 2
+        x: 131
+        y: 5
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf01f5990fc5f5640800000000000000
+      internalID: 5070873893877518587
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alerta-Sheet_17
+      rect:
+        serializedVersion: 2
+        x: 133
+        y: 0
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8241df3cf04777cc0800000000000000
+      internalID: -3713371756682210264
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alerta-Sheet_18
+      rect:
+        serializedVersion: 2
+        x: 147
+        y: 5
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 14c765a48f81855b0800000000000000
+      internalID: -5379522300215919551
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alerta-Sheet_19
+      rect:
+        serializedVersion: 2
+        x: 149
+        y: 0
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3238a265396954590800000000000000
+      internalID: -7690575229115268317
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alerta-Sheet_20
+      rect:
+        serializedVersion: 2
+        x: 163
+        y: 5
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6da3b1f61a7897c50800000000000000
+      internalID: 6663506251094899414
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alerta-Sheet_21
+      rect:
+        serializedVersion: 2
+        x: 165
+        y: 0
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c0f5583ce71f7790800000000000000
+      internalID: -7530273748615302971
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alerta-Sheet_22
+      rect:
+        serializedVersion: 2
+        x: 179
+        y: 5
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a73236d41e794380800000000000000
+      internalID: -8986512953483053147
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alerta-Sheet_23
+      rect:
+        serializedVersion: 2
+        x: 181
+        y: 0
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 93c775f7774752780800000000000000
+      internalID: -8708426247864615879
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alerta-Sheet_24
+      rect:
+        serializedVersion: 2
+        x: 195
+        y: 5
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 907410c05d7635380800000000000000
+      internalID: -8983722666946902263
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alerta-Sheet_25
+      rect:
+        serializedVersion: 2
+        x: 197
+        y: 0
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b14f88f2999955970800000000000000
+      internalID: 8743063134816236571
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alerta-Sheet_26
+      rect:
+        serializedVersion: 2
+        x: 211
+        y: 5
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0007fb0069fc6fcb0800000000000000
+      internalID: -4830445307143688192
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alerta-Sheet_27
+      rect:
+        serializedVersion: 2
+        x: 213
+        y: 0
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0fa99827008806d00800000000000000
+      internalID: 963919855760284400
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alerta-Sheet_28
+      rect:
+        serializedVersion: 2
+        x: 227
+        y: 5
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bcf044e6bbe7ec510800000000000000
+      internalID: 1571332663472820171
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alerta-Sheet_29
+      rect:
+        serializedVersion: 2
+        x: 229
+        y: 0
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f3c453153d0ffe460800000000000000
+      internalID: 7273296713617853503
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alerta-Sheet_30
+      rect:
+        serializedVersion: 2
+        x: 243
+        y: 5
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9644047e9d2784870800000000000000
+      internalID: 8667303763087737961
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alerta-Sheet_31
+      rect:
+        serializedVersion: 2
+        x: 245
+        y: 0
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c36950c7867efc4b0800000000000000
+      internalID: -5417857390760061380
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alerta-Sheet_32
+      rect:
+        serializedVersion: 2
+        x: 259
+        y: 5
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8154658757b03d360800000000000000
+      internalID: 7193105628998812952
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alerta-Sheet_33
+      rect:
+        serializedVersion: 2
+        x: 261
+        y: 0
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 809066f43f44e3da0800000000000000
+      internalID: -5963253044792129272
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alerta-Sheet_34
+      rect:
+        serializedVersion: 2
+        x: 275
+        y: 5
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2dfc4554f42415800800000000000000
+      internalID: 599333133650022354
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alerta-Sheet_35
+      rect:
+        serializedVersion: 2
+        x: 277
+        y: 0
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ee8381c14b108190800000000000000
+      internalID: -7962334171957588252
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alerta-Sheet_36
+      rect:
+        serializedVersion: 2
+        x: 291
+        y: 5
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec742f30f49b5c610800000000000000
+      internalID: 1640921388266178510
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alerta-Sheet_37
+      rect:
+        serializedVersion: 2
+        x: 293
+        y: 0
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6b66a3f6edd595ad0800000000000000
+      internalID: -2713034090583791946
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alerta-Sheet_38
+      rect:
+        serializedVersion: 2
+        x: 307
+        y: 5
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 57f7a7a7c74b79580800000000000000
+      internalID: -8820382898458034315
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alerta-Sheet_39
+      rect:
+        serializedVersion: 2
+        x: 309
+        y: 0
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 497ff50f5d85e5010800000000000000
+      internalID: 1179477828301748116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Alerta-Sheet_0: 7657030116927561751
+      Alerta-Sheet_1: -2763611456263871969
+      Alerta-Sheet_10: -1651214370492044624
+      Alerta-Sheet_11: -1787100294166486368
+      Alerta-Sheet_12: -7752977537934040787
+      Alerta-Sheet_13: 8671842417116885057
+      Alerta-Sheet_14: 6341157156720753998
+      Alerta-Sheet_15: 610189083546661369
+      Alerta-Sheet_16: 5070873893877518587
+      Alerta-Sheet_17: -3713371756682210264
+      Alerta-Sheet_18: -5379522300215919551
+      Alerta-Sheet_19: -7690575229115268317
+      Alerta-Sheet_2: -1814188267765654328
+      Alerta-Sheet_20: 6663506251094899414
+      Alerta-Sheet_21: -7530273748615302971
+      Alerta-Sheet_22: -8986512953483053147
+      Alerta-Sheet_23: -8708426247864615879
+      Alerta-Sheet_24: -8983722666946902263
+      Alerta-Sheet_25: 8743063134816236571
+      Alerta-Sheet_26: -4830445307143688192
+      Alerta-Sheet_27: 963919855760284400
+      Alerta-Sheet_28: 1571332663472820171
+      Alerta-Sheet_29: 7273296713617853503
+      Alerta-Sheet_3: 1644956820746044248
+      Alerta-Sheet_30: 8667303763087737961
+      Alerta-Sheet_31: -5417857390760061380
+      Alerta-Sheet_32: 7193105628998812952
+      Alerta-Sheet_33: -5963253044792129272
+      Alerta-Sheet_34: 599333133650022354
+      Alerta-Sheet_35: -7962334171957588252
+      Alerta-Sheet_36: 1640921388266178510
+      Alerta-Sheet_37: -2713034090583791946
+      Alerta-Sheet_38: -8820382898458034315
+      Alerta-Sheet_39: 1179477828301748116
+      Alerta-Sheet_4: -405759108588461290
+      Alerta-Sheet_5: 1592175718027343757
+      Alerta-Sheet_6: 7030008363288041614
+      Alerta-Sheet_7: -5291826542387849445
+      Alerta-Sheet_8: -659926279497422253
+      Alerta-Sheet_9: 1083207287646528587
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
