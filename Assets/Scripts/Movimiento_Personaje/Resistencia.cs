@@ -1,6 +1,9 @@
 using UnityEngine;
 using System.Collections.Generic;
 using System;
+using UnityEngine.Rendering;
+using UnityEditor.Localization.Plugins.XLIFF.V20;
+using UnityEditor.DeviceSimulation;
 
 public enum EstadoMovimiento
 {
@@ -56,4 +59,79 @@ public class Resistencia : MonoBehaviour
     [SerializeField] EstadoMovimiento estadoActual;
     [SerializeField] float multiplicadorGasto = 1f;
     [SerializeField] float multiplicadorRegen = 1f;
+
+    public float Actual => actual;
+    public float Maxima => maxima;
+    public float Porcentaje => maxima > 0f ? actual / maxima : 0f;
+    public bool Agotado => agotado;
+    public bool PuedeCorrer => !Agotado && actual > minimoParaEmpezarACorrer;
+    public bool PuedeSeguirCorriendo => !agotado && actual > 0f;
+    public float MultiplicadorVelocidad => agotado ? velocidadAgotado : 1f;
+    public float UmbralRecuperacion => umbralRecuperacion;
+    public EstadoMovimiento Estado => estadoActual;
+
+    public event Action<float, float> OnCambio;
+    public event Action OnAgotado;
+    public event Action OnRecuperado;
+    public event Action OnIntentoRechazado;
+
+    readonly List<Modificador> modificadores = new List<Modificador>();
+    float tiempoSinRegen;
+    float proximoAvisoRechazo;
+    AudioSource fuenteAudio;
+
+    void Awake()
+    {
+        maxima = Mathf.Max(1f, maxima);
+        if (empezarLleno) actual = maxima;
+        actual = Mathf.Clamp(actual, 0f, maxima);
+    }
+
+    void Start()
+    {
+        Notificar();
+    }
+    void OnValide()
+    {
+        maxima = Mathf.Max(1f, maxima);
+        actual = Mathf.Clamp(actual, 0f, maxima);
+        if (gastoCorrerPorSegundo < 0f) gastoCorrerPorSegundo = 0f;
+        if (costoSalto < 0f) costoSalto = 0f;
+        if (regeneracionPorSegundo < 0f) regeneracionPorSegundo = 0f;
+    }
+    public void Actualizar(EstadoMovimiento estado, float dt)
+    {
+        estadoActual = estado;
+        ActualizarModificadores(dt);
+
+        if (tiempoSinRegen > 0f) tiempoSinRegen -= dt;  
+        
+        float previo = actual;
+
+        if (estado == EstadoMovimiento.Corriendo)
+        {
+            actual -= gastoCorrerPorSegundo * multiplicadorGasto * dt;
+            tiempoSinRegen = Mathf.Max(tiempoSinRegen, retrasoRegeneracion);
+        }
+        else if (tiempoSinRegen <= 0f)
+        {
+            float regen = regeneracionPorSegundo * FactorRegen(estado) * multiplicadorRegen;
+            if (agotado) regen *= factorRegenAgotado;
+            actual += regen * dt;
+        }
+        actual = Mathf.Clamp(actual, 0f, maxima);
+        ComprobarAgotamiento();
+
+        if (Mathf.Approximately(previo, actual)) Notificar();
+    }
+
+    float FactorRegen(EstadoMovimiento estado)
+    {
+        switch (estado)
+        {
+            case EstadoMovimiento.Quieto: return factorRegenQuieto;
+            case EstadoMovimiento.
+        }
+    }
+
 }
