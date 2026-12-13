@@ -682,7 +682,7 @@ public class SistemaInundaciones : MonoBehaviour
             float aporteZona = (aporteAguaGlobalActual * zona.multiplicadorAcumulacion) + aporteEventos;
 
             float factorRetencionSuelo = 1f - (saturacionSueloGlobal * reduccionDrenajePorSaturacion);
-            factorRetencionSuelo = Mathf.Clamp(fuctorRetencionSuelo, 0.1f, 1f);
+            factorRetencionSuelo = Mathf.Clamp(factorRetencionSuelo, 0.1f, 1f);
 
             float drenajeZona = (zona.tasaDrenajeBase * factorRetencionSuelo) + evaporacionGlobalActual;
             float deltaNivel = (aporteZona - drenajeZona) * dt;
@@ -724,7 +724,7 @@ public class SistemaInundaciones : MonoBehaviour
 
         if (CicloAtmosfera.Instancia != null)
         {
-            float multiViento = ClicloAtmosfera.instancia.ObtenerMultiplicadorViento();
+            float multiViento = CicloAtmosfera.Instancia.ObtenerMultiplicadorViento();
             if (multiViento > 1.1f && aporteAguaGlobalActual <= 0.001f)
             {
                 evaporacion *= Mathf.Lerp(1f, 1.35f, Mathf.Clamp01((multiViento - 1f) / 1.5f));
@@ -751,9 +751,112 @@ public class SistemaInundaciones : MonoBehaviour
     {
         if (aporteGlobal > 0.001f)
         {
-            float incrementa = aporteGlobal * 1.4f * dt;
-            saturacionSueloGlobal
+            float incremento = aporteGlobal * 1.4f * dt;
+            saturacionSueloGlobal = Mathf.Clamp01(saturacionSueloGlobal + incremento);
         }
+        else
+        {
+            float secado = (evaporacionGlobal * 0.85f) * dt;
+            saturacionSueloGlobal = Mathf.Clamp01(saturacionSueloGlobal - secado);
+        }
+    }
+
+    protected float ObtenerAporteEventosEnZona(string idZona)
+    {
+        if (eventosActivos.Count == 0 || string.IsNullOrWhiteSpace(idZona)) return 0f;
+
+        float aporteTotal = 0f;
+        for (int i = 0; i < eventosActivos.Count; i++)
+        {
+            EventoInundacionActivo ev = eventosActivos[i];
+            if (ev == null) continue;
+            if (ev.faseActual == FaseEventoInundacion.Finalizado || ev.faseActual == FaseEventoInundacion.Inactivo) continue;
+
+            if (string.IsNullOrEmpty(ev.idZonaObjetivo) || ev.idZonaObjetivo == idZona)
+            {
+                aporteTotal += ev.tasaInyeccionAgua * ev.intensidadNormalizada;
+            }
+        }
+
+        return aporteTotal;
+    }
+    
+    protected void RecalcularRiesgoInundacionGlobal()
+    {
+        float nivelPromedio = ObtenerNivelAguaPromedioZonas();
+        float factorAporte = Mathf.Clamp01(aporteAguaGlobalActual / Mathf.Max(0.05f, tasaAporteHuracan));
+        float factorAtmosfera = 1f;
+
+        if (CicloAtmosfera.Instancia != null)
+        {
+            factorAtmosfera = Mathf.Clamp(CicloAtmosfera.Instancia.ObtenerMultiplicadorRiesgoDesastre(), 0.5f, 2f);
+        } 
+
+        float riesgoBase = (saturacionSueloGlobal * 0.4f) + (factorAporte * 0.35f) + (nivelPromedio * 0.25f);
+        riesgoInundacionActual = Mathf.Clamp01(riesgoBase * Mathf.Lerp(1f, factorAtmosfera, 0.35f));
+
+        if (Mathf.Abs(riesgoInundacionActual - ultimoRIesgoNotificado) >= 0.03f)
+        {
+            ultimoRIesgoNotificado = riesgoInundacionActual;
+            OnRiesgoInunfacionActualizado?.Invoke(riesgoInundacionActual);
+        }
+
+
+    }
+    public float ObtenerNivelAguaPromedioZonas()
+    {
+        if (zonasInundables.Count == 0) return 0f;
+
+        float suma = 0f;
+        int validas = 0;
+
+        for (int i = 0; i < zonasInundables.Count; i++)
+        {
+            ZonaInundable zona = zonasInundables[i];
+            if (zona == null) continue;
+            suma += zona.nivelNormalizado;
+            validas++;
+        }
+
+        return validas > 0 ? Mathf.Clamp01(suma / validas) : 0f;
+    }
+
+    public void EstablecerIntensidadLluvia(float intensidad)
+    {
+        intensidadLluviaExterna = Mathf.Clamp01(intensidad);
+    }
+
+    public void EstablecerIntensidadTormenta(float intensidad)
+    {
+        intensidadTormentaExterna = Mathf.Clamp01(intensidad);
+    }
+
+    public void EstablecerIntensidadHuracan(float intensidad)
+    {
+        intensidadHuracanExterna = Mathf.Clamp01(intensidad);
+    }
+
+    public void EstablecerSequiaExterna(bool activa)
+    {
+        sequiaActivaExterno = activa;
+    }
+
+    public bool InyectarAguaEnZona(string idZona, float cantidadNormalizada)
+    {
+        ZonaInundable zona = ObtenerZonaPorId(idZona);
+        if (zona == null || cantidadNormalizada <= 0f) return false;
+
+        zona.nivelNormalizado = Mathf.Clamp01(zona.nivelNormalizado + cantidadNormalizada);
+        return true;
+    }
+
+    public bool DrenajeAguaEnZona(string idZona, float cantidadNormalizada)
+    {
+        ZonaInundable zona = ObtenerZonaPorId(idZona);
+        if (zona == null || cantidadNormalizada <= 0f) return false;
+
+        zona.nivelNormalizado = Mathf.Clamp01(zona.nivelNormalizado - cantidadNormalizada);
+        return true;
     }
 
 }
