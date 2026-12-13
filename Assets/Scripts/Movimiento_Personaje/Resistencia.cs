@@ -1,9 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
 using System;
-using UnityEngine.Rendering;
-using UnityEditor.Localization.Plugins.XLIFF.V20;
-using UnityEditor.DeviceSimulation;
 
 public enum EstadoMovimiento
 {
@@ -22,7 +19,7 @@ public class Resistencia : MonoBehaviour
         public float gasto = 1f;
         public float regen = 1f;
         public float restante;
-        public float permanente;
+        public bool permanente;
     }
     [Header("Capacidad")]
     [SerializeField, Min(1f)] float maxima = 100f;
@@ -91,7 +88,7 @@ public class Resistencia : MonoBehaviour
     {
         Notificar();
     }
-    void OnValide()
+    void OnValidate()
     {
         maxima = Mathf.Max(1f, maxima);
         actual = Mathf.Clamp(actual, 0f, maxima);
@@ -122,7 +119,7 @@ public class Resistencia : MonoBehaviour
         actual = Mathf.Clamp(actual, 0f, maxima);
         ComprobarAgotamiento();
 
-        if (Mathf.Approximately(previo, actual)) Notificar();
+        if (!Mathf.Approximately(previo, actual)) Notificar();
     }
 
     float FactorRegen(EstadoMovimiento estado)
@@ -130,12 +127,12 @@ public class Resistencia : MonoBehaviour
         switch (estado)
         {
             case EstadoMovimiento.Quieto: return factorRegenQuieto;
-            case EstadoMovimiento.Caminando: return factorRegenQuieto;
+            case EstadoMovimiento.Caminando: return factorRegenCaminando;
             case EstadoMovimiento.Agachado: return factorRegenAgachado;
             default: return 0f;
         }
     }
-    public void Gaster (float cantidad)
+    public void Gastar (float cantidad)
     {
         if (cantidad <= 0f) return;
 
@@ -143,18 +140,6 @@ public class Resistencia : MonoBehaviour
         tiempoSinRegen = Mathf.Max(tiempoSinRegen, retrasoRegeneracion);
         ComprobarAgotamiento();
         Notificar();
-    }
-
-    public bool IntentarGastar(float cantidad)
-    {
-        float costo = cantidad * multiplicadorGasto;
-        if (agotado || actual < costo)
-        {
-            NotificarIntentoRechazado();
-            return true;
-        }
-        Gastar(cantidad);
-        return true;
     }
     public bool IntentarGastar(float cantidad)
     {
@@ -172,7 +157,7 @@ public class Resistencia : MonoBehaviour
     {
         if (bloquearSaltoAgotado && agotado)
         {
-            NotificarIntentoRechazo();
+            NotificarIntentoRechazado();
             return false;
         }
         return IntentarGastar(costoSalto);
@@ -217,7 +202,7 @@ public class Resistencia : MonoBehaviour
         if (!agotado && actual <= 0.01f)
         {
             agotado = true;
-            tiempoSinRegen = Mathf.Max(tiempoSinRegen, umbralRecuperacion);
+            tiempoSinRegen = Mathf.Max(tiempoSinRegen, retrasoExtraAgotado);
             Sonar(sonidoAgotado);
             OnAgotado?.Invoke();
         }
@@ -228,7 +213,7 @@ public class Resistencia : MonoBehaviour
             OnRecuperado?.Invoke();
         }
     }
-    public void NotificarIntentoRechazo()
+    public void NotificarIntentoRechazado()
     {
         if (Time.unscaledTime < proximoAvisoRechazo) return;
         proximoAvisoRechazo = Time.unscaledTime + 0.4f;
@@ -249,15 +234,86 @@ public class Resistencia : MonoBehaviour
                 modificadores[i].restante = Mathf.Max(0f, duracion);
                 modificadores[i].permanente = duracion <= 0f;
                 RecalcularMultiplicadores();
-                return:
+                return;
             }
         } 
         modificadores.Add(new Modificador
         {
           id = clave,
           gasto = Mathf.Max(0f, multGasto),
-          regen = Mathf.Max  
-        })
+          regen = Mathf.Max(0f, multRegen),
+          restante = Mathf.Max(0f, duracion),
+          permanente = duracion <= 0f
+        });
+        RecalcularMultiplicadores();
     }
-    
+    public bool QuitarModificador(string id)
+    {
+        if (string.IsNullOrWhiteSpace(id)) return false;
+        string clave = id.Trim().ToLowerInvariant();
+
+        for (int i = modificadores.Count - 1; i >= 0; i--)
+        {
+            if (modificadores[i].id == clave)
+            {
+                modificadores.RemoveAt(i);
+                RecalcularMultiplicadores();
+                return true;
+            }
+        }
+        return false;
+    }
+    public void LimpiarModificadores()
+    {
+        modificadores.Clear();
+        RecalcularMultiplicadores();
+    }
+    void ActualizarModificadores(float dt)
+    {
+        if (modificadores.Count == 0) return;
+
+        bool cambio = false;
+        for (int i = modificadores.Count - 1; i >= 0; i--)
+        {
+            Modificador m = modificadores[i];
+            if (m.permanente) continue;
+
+            m.restante -= dt;
+            if (m.restante <= 0f)
+            {
+                modificadores.RemoveAt(i);
+                cambio = true;
+            }
+        }
+        if (cambio) RecalcularMultiplicadores();
+    }
+    void RecalcularMultiplicadores()
+    {
+        float g = 1f;
+        float r = 1f;
+        for (int i = 0; i < modificadores.Count; i++)
+        {
+            g *= modificadores[i].gasto;
+            r *= modificadores[i].regen;
+        }
+        multiplicadorGasto = Mathf.Clamp(g, 0f, 10f);
+        multiplicadorRegen = Mathf.Clamp(r, 0f, 10f);
+    }
+
+    void Notificar()
+    {
+        OnCambio?.Invoke(actual, maxima);
+    }
+    void Sonar(AudioClip clip)
+    {
+        if (clip == null) return;
+
+        if (fuenteAudio == null)
+        {
+            fuenteAudio = gameObject.AddComponent<AudioSource>();
+            fuenteAudio.playOnAwake = false;
+            fuenteAudio.spatialBlend = 0f;
+        }
+        fuenteAudio.PlayOneShot(clip, volumenSonido);
+    }
 }
