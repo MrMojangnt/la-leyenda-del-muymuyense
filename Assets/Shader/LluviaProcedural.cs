@@ -1,9 +1,3 @@
-using System;
-using NUnit.Framework.Constraints;
-using Unity.Collections.LowLevel.Unsafe;
-using Unity.VisualScripting;
-using UnityEditor.Localization.Plugins.XLIFF.V12;
-using UnityEditor.ShaderGraph.Internal;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -35,7 +29,7 @@ public class LluviaProcedural : MonoBehaviour
     [SerializeField] float vidaSalpicadura = 0.3f;
 
     [Header("Cielo y sonido")]
-    [SerializeField] bool oscurecerCiclo = true;
+    [SerializeField] bool oscurecerCielo = true;
     [SerializeField] Color colorCielo = new Color(0.10f, 0.14f, 0.22f, 1f); 
     [SerializeField, Range(0f, 0.8f)] float oscurecimientoMax = 0.28f;
     [SerializeField] AudioClip sonidoLLuvia;
@@ -84,7 +78,7 @@ public class LluviaProcedural : MonoBehaviour
         if (raiz != null) Destroy(raiz);
         if (cielo != null) Destroy(cielo.gameObject);
         if (texSalpicadura != null) Destroy(texSalpicadura);
-        if (texCielo != null) Destroy (spriteCielo);
+        if (texCielo != null) Destroy (texCielo);
         if (spriteCielo != null) Destroy(spriteCielo);
         if (matGotas != null) Destroy(matGotas);
         if (matSalp != null) Destroy(matSalp);
@@ -117,12 +111,12 @@ public class LluviaProcedural : MonoBehaviour
         gotas = goGotas.AddComponent<ParticleSystem>();
         gotas.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
 
-        matGotas = new Material(Shader.Find("Sprite/Default"));
+        matGotas = new Material(Shader.Find("Sprites/Default"));
         rendGotas = gotas.GetComponent<ParticleSystemRenderer>();
         rendGotas.sharedMaterial = matGotas;
         rendGotas.renderMode = ParticleSystemRenderMode.Stretch;
         rendGotas.velocityScale = largoEstela;
-        rendGotas.velocityScale = 1f;
+        rendGotas.lengthScale = 1f;
         ConfigurarOrden(rendGotas, ordenDibujo);
 
         var mg = gotas.main;
@@ -148,7 +142,7 @@ public class LluviaProcedural : MonoBehaviour
         salpicaduras.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
 
         texSalpicadura = CrearTexturaAnillo(8);
-        matSalp = new Material(Shader.Find("Sprite/Defaul"));
+        matSalp = new Material(Shader.Find("Sprite/Default"));
         matSalp.mainTexture = texSalpicadura;
         rendSalp = salpicaduras.GetComponent<ParticleSystemRenderer>();
         rendSalp.sharedMaterial = matSalp;
@@ -209,7 +203,7 @@ public class LluviaProcedural : MonoBehaviour
             });
             return g;
     }
-    Gradient GradienteDesvanecer()
+    Gradient GradienteAparecer()
     {
         Gradient g = new Gradient();
         g.SetKeys(
@@ -224,7 +218,7 @@ public class LluviaProcedural : MonoBehaviour
         t.wrapMode = TextureWrapMode.Clamp;
 
         float c = (n - 1) * 0.5f;
-        for (int y = 0; x < n; x++)
+        for (int y = 0; y < n; y++)
         {
             for (int x = 0; x < n; x++)
             {
@@ -244,7 +238,7 @@ public class LluviaProcedural : MonoBehaviour
         texCielo.SetPixel(0, 0, Color.white);
         texCielo.Apply();
 
-        spriteCielo = Sprite.Create(texCielo, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0.5f, 1f);
+        spriteCielo = Sprite.Create(texCielo, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0.5f), 1f);
 
         GameObject go = new GameObject("LluviaCielo");
         go.transform.SetParent(camara.transform, false);
@@ -287,7 +281,61 @@ public class LluviaProcedural : MonoBehaviour
     }
     void ActualizarForma(Vector2 vista)
     {
-        if ((vista - ultimaVista))
+        if ((vista - ultimaVista).sqrMagnitude < 0.0025f) return;
+        ultimaVista = vista;
+
+        var sg = gotas.shape;
+        sg.scale = new Vector3(vista.x + 6f, vista.y + 6f, 0.1f);
+
+        var ss  = salpicaduras.shape;
+        ss.scale = new Vector3(vista.x, vista.y, 0.1f); 
+    }
+    void ActualizarGotas(Vector2 vista)
+    {
+        bool activa = actual > 0.0005f;
+        rendGotas.enabled = activa || gotas.particleCount > 0;
+
+        float area = (vista.x + 6f) * (vista.y + 6f);
+        var em = gotas.emission;
+        em.rateOverTime = activa ? gotasPorUnidad2 * area * Mathf.Pow(actual, 1.2f) : 0f;
+
+        var vel = gotas.velocityOverLifetime;
+        vel.enabled = true;
+        vel.space =  ParticleSystemSimulationSpace.World;
+        vel.x = new ParticleSystem.MinMaxCurve(inclinacion * velocidadCaida);
+        vel.y = new ParticleSystem.MinMaxCurve(-velocidadCaida);
+        vel.z = new ParticleSystem.MinMaxCurve(0f);
+    }
+    void ActualizarSalpicaduras(Vector2 vista)
+    {
+        bool activa = usarSalpicaduras && actual > 0.005f;
+        rendSalp.enabled = activa || salpicaduras.particleCount > 0;
+
+        var em = salpicaduras.emission;
+        em.rateOverTime = activa ?
+        salpicadurasPorUnidad2 * vista.x * vista.y * Mathf.Pow(actual, 1.5f) : 0f;
+    }
+    void ActualizarCielo(Vector2 vista)
+    {
+        if (cielo == null)
+        {
+            if (!oscurecerCielo) return;
+            CrearCielo();
+        }
+        float alfa = oscurecimientoMax * actual;
+        cielo.enabled = oscurecerCielo && alfa > 0.0003f;
+        if (!cielo.enabled) return;
+
+        cielo.color = new Color(colorCielo.r, colorCielo.g, colorCielo.b, alfa);
+        cielo.transform.localScale = new Vector3(vista.x * 1.1f, vista.y * 1.1f, 1f);
+    }
+    void ActualizarSonido()
+    {
+        if (audioLluvia == null) return;
+
+        audioLluvia.volume = volumenMax * actual;
+        if (actual > 0.01f && !audioLluvia.isPlaying) audioLluvia.Play();
+        else if (actual <= 0.01f && audioLluvia.isPlaying) audioLluvia.Stop();
     }
 }
 
