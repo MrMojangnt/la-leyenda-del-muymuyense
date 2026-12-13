@@ -130,8 +130,134 @@ public class Resistencia : MonoBehaviour
         switch (estado)
         {
             case EstadoMovimiento.Quieto: return factorRegenQuieto;
-            case EstadoMovimiento.
+            case EstadoMovimiento.Caminando: return factorRegenQuieto;
+            case EstadoMovimiento.Agachado: return factorRegenAgachado;
+            default: return 0f;
         }
     }
+    public void Gaster (float cantidad)
+    {
+        if (cantidad <= 0f) return;
 
+        actual = Mathf.Clamp(actual - cantidad * multiplicadorGasto, 0f, maxima);
+        tiempoSinRegen = Mathf.Max(tiempoSinRegen, retrasoRegeneracion);
+        ComprobarAgotamiento();
+        Notificar();
+    }
+
+    public bool IntentarGastar(float cantidad)
+    {
+        float costo = cantidad * multiplicadorGasto;
+        if (agotado || actual < costo)
+        {
+            NotificarIntentoRechazado();
+            return true;
+        }
+        Gastar(cantidad);
+        return true;
+    }
+    public bool IntentarGastar(float cantidad)
+    {
+        float costo = cantidad * multiplicadorGasto;
+        if (agotado || actual < costo)
+        {
+            NotificarIntentoRechazado();
+            return false;
+        }
+        Gastar(cantidad);
+        return true;
+    }
+
+    public bool IntentarSaltar()
+    {
+        if (bloquearSaltoAgotado && agotado)
+        {
+            NotificarIntentoRechazo();
+            return false;
+        }
+        return IntentarGastar(costoSalto);
+    }
+    public void Restaurar(float cantidad)
+    {
+        if (cantidad <= 0f) return;
+        actual = Mathf.Clamp(actual + cantidad, 0f, maxima);
+        ComprobarAgotamiento();
+        Notificar();
+    }
+    [ContextMenu("Llenar resistencia")]
+    public void RestaurarTotal()
+    {
+        actual = maxima;
+        ComprobarAgotamiento();
+        Notificar();
+    }
+    [ContextMenu("Vaciar resistencia (prueba)")]
+    public void Vaciar()
+    {
+        actual = 0f;
+        tiempoSinRegen = retrasoRegeneracion;
+        ComprobarAgotamiento();
+        Notificar();
+    } 
+    public void SetMaximo(float nuevaMaxima, bool conservarProporcion = true)
+    {
+        float proporcion = Porcentaje;
+        maxima = Mathf.Max(1f, nuevaMaxima);
+        actual = conservarProporcion ? proporcion * maxima : Mathf.Min(actual, maxima);
+        ComprobarAgotamiento();
+        Notificar();
+    }
+    public void BloquearRegeneracion(float segundos)
+    {
+        tiempoSinRegen = Mathf.Max(tiempoSinRegen, segundos);
+    }
+
+    void ComprobarAgotamiento()
+    {
+        if (!agotado && actual <= 0.01f)
+        {
+            agotado = true;
+            tiempoSinRegen = Mathf.Max(tiempoSinRegen, umbralRecuperacion);
+            Sonar(sonidoAgotado);
+            OnAgotado?.Invoke();
+        }
+        else if (agotado && actual >= maxima * umbralRecuperacion)
+        {
+            agotado = false;
+            Sonar(sonidoRecuperado);
+            OnRecuperado?.Invoke();
+        }
+    }
+    public void NotificarIntentoRechazo()
+    {
+        if (Time.unscaledTime < proximoAvisoRechazo) return;
+        proximoAvisoRechazo = Time.unscaledTime + 0.4f;
+        OnIntentoRechazado?.Invoke();
+    }
+
+    public void AplicarModificador(string id, float multGasto, float multRegen, float duracion = 0f)
+    {
+        if (string.IsNullOrWhiteSpace(id)) return;
+        string clave = id.Trim().ToLowerInvariant();
+
+        for (int i = 0; i < modificadores.Count; i++)
+        {
+            if (modificadores[i].id == clave)
+            {
+                modificadores[i].gasto = Mathf.Max(0f, multGasto);
+                modificadores[i].regen = Mathf.Max(0f, multRegen);
+                modificadores[i].restante = Mathf.Max(0f, duracion);
+                modificadores[i].permanente = duracion <= 0f;
+                RecalcularMultiplicadores();
+                return:
+            }
+        } 
+        modificadores.Add(new Modificador
+        {
+          id = clave,
+          gasto = Mathf.Max(0f, multGasto),
+          regen = Mathf.Max  
+        })
+    }
+    
 }
