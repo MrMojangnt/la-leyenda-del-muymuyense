@@ -4,6 +4,8 @@ using System;
 using Unity.VisualScripting;
 using Unity.Hierarchy.Editor;
 using System.Diagnostics.Contracts;
+using Unity.Burst.CompilerServices;
+using UnityEngine.Rendering;
 
 
 public enum SeveridadInundacion
@@ -12,6 +14,7 @@ public enum SeveridadInundacion
     Humedo,
     Encharcamiento,
     InundacionModerada,
+    InundacionSevera,
     DesbordeCritico
     
 
@@ -368,6 +371,13 @@ public class SistemaInundaciones : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     private void Start()
     {
+        if (validarZonaAlIniciar)
+        {
+            ValidarIntegridadZonas();
+        }
+        ReconstruirIndiceZonas();
+        InicializarPlanosAguaZonas();
+
         ProgramarProximaEvaluacionDesborde();
     }
 
@@ -388,6 +398,8 @@ public class SistemaInundaciones : MonoBehaviour
         float dt = Time.deltaTime;
         if (dt <= 0f) return;
 
+        ActualizarPlanosYEstadosZonas(dt);
+
         if (habilitarEventosPropios)
         {
             tiempoHastaProximaEvaluacion -= dt;
@@ -403,5 +415,246 @@ public class SistemaInundaciones : MonoBehaviour
         float min = Mathf.Min(intervaloEvaluacionMin, intervaloEvaluacionMax);
         float max = Mathf.Max(intervaloEvaluacionMin, intervaloEvaluacionMax);
         tiempoHastaProximaEvaluacion = UnityEngine.Random.Range(min, max);
+    }
+
+    // gestion de zonas inundabkes y ls planos de agua
+
+    public void ValidarIntegridadZonas()
+    {
+        HashSet<string> idsVistos = new HashSet<string>();
+
+        for (int i = zonasInundables.Count - 1; i >= 0; i--)
+        {
+            ZonaInundable zona = zonasInundables[i];
+            if (zona == null)
+            {
+                zonasInundables.RemoveAt(i);
+                continue;
+            }
+
+            if (string.IsNullOrWhiteSpace(zona.idZona))
+            {
+                zona.idZona = $"zona_inundable_{i}";
+            }
+
+            else
+            {
+                zona.idZona = zona.idZona.Trim().ToLowerInvariant();
+            }
+
+            if (idsVistos.Contains(zona.idZona))
+            {
+                zonasInundables.RemoveAt(i);
+                continue;
+            }
+            idsVistos.Add(zona.idZona);
+
+            if (string.IsNullOrWhiteSpace(zona.nombreVisible))
+            {
+                zona.nombreVisible = zona.idZona;
+            }
+
+            if (zona.alturaMaximaInundacion <= zona.alturaBaseSeca + 00.1f)
+            {
+                zona.alturaMaximaInundacion = zona.alturaBaseSeca + 1f;
+            }
+
+            zona.multiplicadorAcumulacion = Mathf.Max(0.05f, zona.multiplicadorAcumulacion);
+            zona.tasaDrenajeBase = Mathf.Max(0.01f, zona.tasaDrenajeBase);
+            zona.tasaSecadoLodo = Mathf.Max(0.01f, zona.tasaSecadoLodo);
+            zona.fuerzaCorrienteBase = Mathf.Max(0f, zona.fuerzaCorrienteBase);
+            zona.nivelNormalizado = Mathf.Clamp01(zona.nivelNormalizado);
+            zona.nivelLodoResidual = Mathf.Clamp01(zona.nivelLodoResidual);
+
+            if (zona.direccionCorriente.sqrMagnitude <= 0.0001f)
+            {
+                zona.direccionCorriente = Vector3.forward;
+            }
+            else
+            {
+                zona.direccionCorriente.Normalize();
+            }
+
+
+        }
+    }
+
+    public void ReconstruirIndiceZonas()
+    {
+        indiceZonasPorId.Clear();
+
+        for (int i = 0; i < zonasInundables.Count; i++)
+        {
+            ZonaInundable zona = zonasInundables[i];
+            if (zona == null || string.IsNullOrWhiteSpace(zona.idZona)) continue;
+            indiceZonasPorId[zona.idZona] = zona;
+        }
+    }
+
+    public ZonaInundable ObtenerZonaPorId(string idZona)
+    {
+        if (string.IsNullOrWhiteSpace(idZona)) return null;
+        string clave =idZona.Trim().ToLowerInvariant();
+        indiceZonasPorId.TryGetValue(clave, out ZonaInundable zona);
+        return zona;
+    }
+
+    public bool RegistrarZonaInundable(ZonaInundable nuevaZona)
+    {
+        if (nuevaZona == null || string.IsNullOrWhiteSpace(nuevaZona.idZona)) return false;
+
+        string clave = nuevaZona.idZona.Trim().ToLowerInvariant();
+        nuevaZona.idZona = clave;
+
+         if (indiceZonasPorId.ContainsKey(clave)) return false;
+
+         if (nuevaZona.alturaMaximaInundacion  <= nuevaZona.alturaBaseSeca + 0.1f)
+        {
+            nuevaZona.alturaMaximaInundacion = nuevaZona.alturaBaseSeca + 1f;
+        }
+        
+        zonasInundables.Add(nuevaZona);
+        indiceZonasPorId[clave] = nuevaZona;
+        SincronizarPlanoAguaInmediato(nuevaZona);
+        return true;
+    }
+
+    public bool RemoverZonaInundable(string idZona)
+    {
+        if (string.IsNullOrWhiteSpace(idZona)) return false;
+        string clave = idZona.Trim().ToLowerInvariant();
+
+        if (!indiceZonasPorId.TryGetValue(clave, out ZonaInundable zona)) return false;
+
+        indiceZonasPorId.Remove(clave);
+        zonasInundables.Remove(zona);
+        return true;
+    }
+    public void InicializarPlanosAguaZonas()
+    {
+        for (int i = 0; i < zonasInundables.Count; i++)
+        {
+            ZonaInundable zona = zonasInundables[i];
+            if (zona == null) continue;
+            SincronizarPlanoAguaInmediato(zona);
+        }
+        RecalcularContadoresGlobalesZonas();
+    }
+
+    public void SincronizarPlanoAguaInmediato(ZonaInundable zona)
+    {
+        if (zona == null) return;
+
+        zona.nivelNormalizado = Mathf.Clamp01(zona.nivelNormalizado);
+        zona.alturaActualAgua = Mathf.Lerp(zona.alturaBaseSeca, zona.alturaMaximaInundacion ,zona.nivelNormalizado);
+        zona.severidadActual = EvaluarSeveridadPorNivel(zona.nivelNormalizado);
+
+        AplicarTransformPlanoAgua(zona);
+    }
+
+    protected void ActualizarPlanosYEstadosZonas(float dt)
+    {
+        float factorLerp = Mathf.Clamp01(dt * velocidadInterpolacionPlanoAgua);
+
+        for (int i = 0; i < zonasInundables.Count; i++)
+        {
+            ZonaInundable zona = zonasInundables[i];
+            if (zona == null) continue;
+
+            bool estabaInundada = zona.EstaInundada;
+            SeveridadInundacion severidadPrevoa = zona.severidadActual;
+
+            float alturaObjetivo = Mathf.Lerp(zona.alturaBaseSeca, zona.alturaMaximaInundacion, zona.nivelNormalizado);
+            zona.alturaActualAgua = Mathf.Lerp(zona.alturaActualAgua, alturaObjetivo, factorLerp);
+
+            if (Mathf.Abs(zona.alturaActualAgua - alturaObjetivo) < 0.002f)
+            {
+                zona.alturaActualAgua = alturaObjetivo;
+            }
+
+            if (zona.alturaActualAgua > zona.alturaMaximaRegistrada)
+            {
+                zona.alturaMaximaRegistrada = zona.alturaActualAgua;
+            }
+
+            AplicarTransformPlanoAgua(zona);
+
+            SeveridadInundacion nuevaSeveridad = EvaluarSeveridadPorNivel(zona.nivelNormalizado);
+            zona.severidadActual = nuevaSeveridad;
+
+            if (zona.EstaInundada)
+            {
+                zona.tiempoInundadaContinua = 0f;
+            }
+
+            if (!estabaInundada && zona.EstaInundada)
+            {
+                OnZonaInundada?.Invoke(zona);
+            }
+
+            else if (estabaInundada && !zona.EstaInundada)
+            {
+                OnZonasecada?.Invoke(zona);
+            }
+
+        }
+
+        RecalcularContadoresGlobalesZonas();
+    }
+
+    protected void AplicarTransformPlanoAgua(ZonaInundable zona)
+    {
+        if (zona == null || zona.planoAgua == null) return;
+
+        Vector3 pos = zona.planoAgua.position;
+        pos.y = zona.alturaActualAgua;
+        zona.planoAgua.position = pos;
+
+        if (zona.desactivarPlanoSiSeco)
+        {
+            bool debeEstarActivo = zona.nivelNormalizado > 0.005f;
+            if (zona.planoAgua.gameObject.activeSelf != debeEstarActivo)
+            {
+                zona.planoAgua.gameObject.SetActive(debeEstarActivo);
+            }
+        }
+    }
+
+    public SeveridadInundacion EvaluarSeveridadPorNivel(float nivelNormalizado)
+    {
+        float n = Mathf.Clamp01(nivelNormalizado);
+
+        if (n >= umbralDesbordeCritico) return SeveridadInundacion.DesbordeCritico;
+        if (n >= umbralInundacionSevera) return SeveridadInundacion.InundacionSevera;
+        if (n >= umbralInundacionModerada) return SeveridadInundacion.InundacionModerada;
+        if (n >= umbralEncharcamiento) return SeveridadInundacion.Encharcamiento;
+        if (n >= umbralHumedo) return SeveridadInundacion.Humedo;
+
+        return SeveridadInundacion.Seco;
+    }
+
+    protected void RecalcularContadoresGlobalesZonas()
+    {
+        int inundadas = 0;
+        SeveridadInundacion maxSeveridad = SeveridadInundacion.Seco;
+
+        for (int i = 0; i < zonasInundables.Count; i++)
+        {
+            ZonaInundable zona = zonasInundables[i];
+            if (zona == null) continue;
+
+            if (zona.EstaInundada)
+            {
+                inundadas++;
+            }
+
+            if (zona.severidadActual > maxSeveridad)
+            {
+                maxSeveridad = zona.severidadActual;
+            }
+        }
+
+        zonasInundadasCount = inundadas;
+        severidadMaximaActual = maxSeveridad;
     }
 }
