@@ -80,6 +80,16 @@ public class InteractuableMesaAlquimia : MonoBehaviour
                 PaginaRecetaConocida.SetActive(false);
                 PaginaRecetaDesconocida.SetActive(false);
                 break;
+            case 2:
+                PaginaPresentacion.SetActive(false);
+                PaginaRecetaConocida.SetActive(true);
+                PaginaRecetaDesconocida.SetActive(false);
+                break;
+            case MaxPage:
+                PaginaPresentacion.SetActive(false);
+                PaginaRecetaConocida.SetActive(false);
+                PaginaRecetaDesconocida.SetActive(true);
+                break;
             default:
                 PaginaPresentacion.SetActive(true);
                 PaginaRecetaConocida.SetActive(false);
