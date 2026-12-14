@@ -1210,6 +1210,92 @@ public class SistemaInundaciones : MonoBehaviour
         return zona != null ? zona.nivelLodoResidual : 0f;
     }
 
-    public float Obtener
+    public float ObtenerNivelLodoEnPosicion(Vector3 posicionMundo)
+    {
+        if (!habilitarLodoAlDrenar) return 0f;
+
+        float maxLodo = 0f;
+        for (int i = 0; i < zonasInundables.Count; i++)
+        {
+            ZonaInundable zona = zonasInundables[i];
+            if (zona == null || zona.volumenZona == null) continue;
+            if (zona.nivelLodoResidual <= 0.001f) continue;
+
+            if (zona.volumenZona.bounds.Contains(posicionMundo))
+            {
+                if (zona.nivelLodoResidual > maxLodo)
+                {
+                    maxLodo = zona.nivelLodoResidual;
+                }
+            }
+        }
+
+        return maxLodo;
+    }
+
+    public bool EstaEnTerrenoEnlodado(Vector3 posicionMundo, float umbralMinimo = 0.15f)
+    {
+        return ObtenerNivelLodoEnPosicion(posicionMundo) >= Mathf.Clamp01(umbralMinimo);
+    }
+
+    public float ObtenerMultiplicadorVelocidadPorLodo(Vector3 posicionMundo)
+    {
+        if (!habilitarLodoAlDrenar) return 1f;
+
+        float nivelLodo = ObtenerNivelLodoEnPosicion(posicionMundo);
+        if (nivelLodo <= 0.05f) return 1f;
+
+        return Mathf.Lerp(1f, multiplicadorVelocidadEnLodo, nivelLodo);
+    }
+
+    public float ObtenerNivelLodoPromedioZona()
+    {
+        if (zonasInundables.Count == 0) return 0f;
+
+        float suma = 0f;
+        int validas = 0;
+
+        for (int i = 0; i < zonasInundables.Count; i++)
+        {
+            ZonaInundable zona = zonasInundables[i];
+            if (zona == null) continue;
+            suma += zona.nivelLodoResidual;
+            validas++;
+        }
+
+        return validas > 0 ? Mathf.Clamp01(suma / validas) : 0f;
+    }
+
+    public int ObtenerCantidadZonasEnlodadas(float umbralMinima = 0.15f)
+    {
+        float umbral = Mathf.Clamp01(umbralMinima);
+        int conteo = 0;
+
+        for (int i = 0; i < zonasInundables.Count; i++)
+        {
+            ZonaInundable zona = zonasInundables[i];
+            if (zona != null && zona.nivelLodoResidual >= umbral)
+            {
+                conteo++;
+            }
+        }
+        return conteo;
+
+    }
+    public bool AplicarLodoManualEnZona(string idZona, float cantidad)
+    {
+        ZonaInundable zona = ObtenerZonaPorId(idZona);
+        if (zona == null || cantidad <= 0f) return false;
+
+        zona.nivelLodoResidual = Mathf.Clamp01(zona.nivelLodoResidual + cantidad);
+        return true;
+    }    
+
+    public bool SecarLodoEnZona(string idZona, float cantidad)
+    {
+        ZonaInundable zona = ObtenerZonaPorId(idZona);
+        if ()
+    }
+    
      
 }
