@@ -2,12 +2,11 @@ using UnityEngine;
 using System.Collections.Generic;
 using System;
 using Unity.VisualScripting;
-using Unity.Hierarchy.Editor;
 using System.Diagnostics.Contracts;
 using Unity.Burst.CompilerServices;
 using UnityEngine.Rendering;
-using UnityEditor.Localization.Plugins.XLIFF.V20;
-using UnityEditor.Rendering;
+using System.Data.Common;
+
 
 
 public enum SeveridadInundacion
@@ -385,6 +384,7 @@ public class SistemaInundaciones : MonoBehaviour
 
     private void OnDestroy()
     {
+        CancelarTodosLosEventosInundacion(MotivoFinInundacion.LimpiezaEscena);
         if (Instancia == this)
         {
             Instancia = null;
@@ -410,7 +410,10 @@ public class SistemaInundaciones : MonoBehaviour
             tiempoHastaProximaEvaluacion -= dt;
             if (tiempoHastaProximaEvaluacion <= 0f)
             {
+                EvaluarDesbordeNatural();
+
                 ProgramarProximaEvaluacionDesborde();
+
             }
         }
     }
@@ -859,4 +862,142 @@ public class SistemaInundaciones : MonoBehaviour
         return true;
     }
 
+
+    //motor de lso esventos propios
+
+    public EventoInundacionActivo EvaluarDesbordeNatural(bool forzarOcurrecia = false)
+    {
+        if (eventosActivos.Count >= maxEventosSimultaneos) return null;
+        if (zonasInundables.Count == 0) return null;
+
+        float probabilidadEfectiva = CalcularProbabilidadDesbordeEfectiva();
+        if (!forzarOcurrecia && UnityEngine.Random.value > probabilidadEfectiva)
+        {
+            return null;
+        }
+
+        ZonaInundable zonaElegida = SeleccionarZonaCandidataParaDesborde();
+        if (zonaElegida == null) return null;
+
+        TipoOrigenInundacion origen = zonaElegida.esZonaDeRio ? TipoOrigenInundacion.DesbordeRio : TipoOrigenInundacion.InundacionRelampago;
+
+        float tasaMin = Mathf.Min(tasaInyeccionDesbordeMin, tasaInyeccionDesbordeMax);
+        float tasaMax = Mathf.Max(tasaInyeccionDesbordeMin, tasaInyeccionDesbordemax);
+        float tasaInyeccion = UnityEngine.Random.Range(tasaMin, tasaMax);
+
+        if (origen == TipoOrigenInundacion.InundacionRelampago)
+        {
+            tasaInyeccion *= 1.25f;
+        }
+
+        float durMin = Mathf.Min(duracionEventoMin, duracionEventoMax);
+        float durMax = Mathf.Max(duracionEventoMin, duracionEventoMax);
+        float duracion = UnityEngine.Random.Range(durMin, durMax);
+
+        return IniciarEventoInundacion(zonaElegida.idZona, origen,tasaInyeccion, duracion);
+    }
+
+    public float CalcularProbabilidadDesbordeEfectiva()
+    {
+        float probBase = probabilidadBaseDesborde + (saturacionSueloGlobal * bonoProbabiliddadPorSaturacion);
+
+        if (EsSequiaActiva())
+        {
+            probBase *= 0.2f;
+        }
+
+        if (CicloAtmosfera.Instancia != null)
+        {
+            float multDesastre = CicloAtmosfera.Instancia.ObtenerMultiplicadorRiesgoDesastre();
+            probBase *= Mathf.Clamp(multDesastre, 0.4f, 2.2f);
+        }
+
+        return Mathf.Clamp01(probBase);
+    }
+
+    protected ZonaInundable SeleccionarZonaCandidataParaDesborde()
+    {
+        zonasCandidatasTemp.Clear();
+
+        for (int i = 0; i < zonasInundables.Count; i++)
+        {
+            ZonaInundable zona = zonasInundables[i];
+            if (zona == null || !zona.propensaADesborde) continue;
+            if (TieneEventoActivoEnZona(zona.idZona)) continue;
+
+            zonasCandidatasTemp.Add(zona);
+            if (zona.esZonaDeRio)
+            {
+                zonasCandidatasTemp.Add(zona);
+            }
+        }
+
+        if (zonasCandidatasTemp.Count == 0) return null;
+
+        int indice = UnityEngine.Random.Range(0, zonasCandidatasTemp.Count);
+        return zonasCandidatasTemp[indice];
+    }
+
+    public EventoInundacionActivo IniciarEventoInundacion(
+        string idZonaObjetivo,
+        TipoOrigenInundacion origen,
+        float tasaInyeccionAgua,
+        float duracionTotal)
+    {
+        string claveZona = string.IsNullOrWhiteSpace(idZonaObjetivo) ? "" : idZonaObjetivo.Trim().ToLowerInvariant();
+
+
+        if (!string.IsNullOrEmpty(claveZona) && ObtenerZonaPorId(claveZona) == null)
+        {
+            return null;
+        }
+
+        EventoInundacionActivo nuevo = new EventoInundacionActivo(
+            siquienteInstanciaEventoId++,
+            claveZona,
+            origen,
+            tasaInyeccionAgua,
+            duracionTotal);
+
+        eventosActivos.Add(nuevo);
+        eventosActivosCount = eventosActivos.Count;
+        totalEventosInundacionDisparados++;
+
+        OnEventoInundacionIniciado?.Invoke(nuevo);
+        return nuevo;
+    }
+
+    protected void ActualizarEventosInundacionActivos(float dt)
+    {
+        if (eventosActivos.Count == 0)
+        {
+            eventosActivosCount = 0;
+            return;
+        }
+
+        for (int i = eventosActivos.Count - 1; i >= 0; i--)
+        {
+            EventoInundacionActivo ev = eventosActivos[i];
+            if (ev == null)
+            {
+                eventosActivos.RemoveAt(i);
+                continue;
+            }
+
+            ev.tiempoTranscurrido += dt;
+            float progreso = ev.ProgresoNormalizado;
+
+            FaseEventoInundacion nuevaFase;
+            if (progreso < 0.25f)
+            {
+                nuevaFase = FaseEventoInundacion.Acumulacion;
+                float t = Mathf.Clamp01(progreso / 0.25f);
+                ev.intensidadNormalizada = Mathf.SmoothStep(0f, 1f, t);
+            }
+            else if (progreso < 0.7f)
+            {
+                nuevaFase = FaseEventoInundacion.Pico
+            }
+        }
+    }
 }
