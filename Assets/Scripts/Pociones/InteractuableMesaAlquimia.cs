@@ -21,6 +21,7 @@ public class InteractuableMesaAlquimia : MonoBehaviour
     public int indice;//para los numeros de pagina ya me duele la espalda chucha
     public int MaxPage;//para saber cuando mostrar la pagina de la receta desconocida
     public bool ExisteReceta;
+    public ItemPociones[] ItemsDisponibles;
 
     [Header("PaginaPresentacion")]
     public GameObject PaginaPresentacion;
@@ -95,8 +96,16 @@ public class InteractuableMesaAlquimia : MonoBehaviour
         else if(indice == 2)
         {
             PaginaPresentacion.SetActive(false);
-            PaginaRecetaConocida.SetActive(true);
-            PaginaRecetaDesconocida.SetActive(false);
+            if(ExisteReceta == true)
+            {
+                PaginaRecetaConocida.SetActive(true);
+                PaginaRecetaDesconocida.SetActive(false);
+            }
+            else
+            {
+                PaginaRecetaConocida.SetActive(false);
+                PaginaRecetaDesconocida.SetActive(true);
+            }
         }
         else if(indice == MaxPage)
         {
@@ -138,6 +147,10 @@ public class InteractuableMesaAlquimia : MonoBehaviour
 
     private void SetearRecetas()
     {
+        if(libroRecetas == null) return;
+
+        if(libroRecetas.recetas == null) return;
+
         if(libroRecetas.recetas.Count == 0) return;
         var temp = indice -2;
 
@@ -148,6 +161,42 @@ public class InteractuableMesaAlquimia : MonoBehaviour
 
         //paginas derechas
         TituloPaginaDerecha.text = "Ítems Necesarios";
+    }
+
+    private ItemPociones ObtenerItemPorMaterial(MaterialItem material)
+    {
+        if(ItemsDisponibles == null) return null;
+
+        for(int i =0; i<ItemsDisponibles.Length; i++)
+        {
+            if(ItemsDisponibles[i] != null && ItemsDisponibles[i].Material == material)
+            {
+                return ItemsDisponibles[i];
+            }
+        }
+
+        return null;
+    }
+
+    private void SetearSlots(RecetaPocion receta)
+    {
+        if(Slot == null) return;
+        bool tieneMaterial;
+
+        for(int i = 0; i<Slot.Length; i++)
+        {
+            tieneMaterial = receta!= null && receta.MaterialesRequeridos != null
+            && i<receta.MaterialesRequeridos.Count;
+
+            if(Slot[i].slot != null)
+            {
+                Slot[i].slot.SetActive(tieneMaterial);
+            }
+
+            if(tieneMaterial == false) continue;
+
+
+        }
     }
     public void MarcarActivo()
     {
