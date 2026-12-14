@@ -406,6 +406,8 @@ public class SistemaInundaciones : MonoBehaviour
 
         ActualizarPlanosYEstadosZonas(dt);
 
+        ActualizarLodoYRecuperacionTerreno(dt);
+
         if (habilitarEventosPropios)
         {
             tiempoHastaProximaEvaluacion -= dt;
@@ -1138,5 +1140,76 @@ public class SistemaInundaciones : MonoBehaviour
     {
         return historialInundaciones;
     }
+
+    //sistema del lodo residual y recuperacion del terrenio
+
+    protected void ActualizarLodoYRecuperacionTerreno(float dt)
+    {
+        if (!habilitarLodoAlDrenar) return;
+
+        for (int i = 0; i < zonasInundables.Count; i++)
+        {
+            ZonaInundable zona = zonasInundables[i];
+            if (zona == null) continue;
+
+            if (zona.EstaInundada || zona.nivelNormalizado > 0.01f)
+            {
+                float velocidadGeneracion = (0.15f + (zona.nivelNormalizado * 0.35f)) * dt;
+                zona.nivelLodoResidual = Mathf.MoveTowards(zona.nivelLodoResidual, lodoObjetivo, velocidadGeneracion);
+            }
+        }
+
+        else if (zona.nivelLodoResidual > 0f)
+        {
+            float tasaSecado = CalcularTasaSecadoLodoEfectiva(zona);
+            zona.nivelLodoReaidual = Mathf.Clamp01(zona.nivelLodoResidual - (tasaSecado * dt));
+
+
+            if (zona.nivelLodoResidual < 0.002f)
+            {
+                zona.nivelLodoResidual = 0f;
+            }
+        }
+    }
+
+    public float CalcularTasaSecadoLodoEfectiva(ZonaInundable zona)
+    {
+        if (zona == null) return 0f;
+        float tasa = zona.tasaSecadoLodo + (evaporacionGlobalActual * 0.5f);
+
+        if (EsSequiaActiva())
+        {
+            tasa *= multiplicadorEvaporacionSequia;
+        }
+
+        if (CicloAtmosfera.Instancia != null)
+        {
+            float multViento = CicloAtmosfera.Instancia.ObtenerMultiplicadorViento();
+            if (multViento > 1.05f)
+            {
+                tasa *= Mathf.Lerp(1f, 1.4f, Mathf.Clamp01((multViento - 1f) / 1.5f));
+            }
+        }
+
+        float penalizacionHumedad = 1f - (saturacionSueloGlobal * 0.6f);
+        tasa *= Mathf.Clamp(penalizacionHumedad, 0.2f, 1f);
+
+        if (aporteAguaGlobalActual > 0.005f)
+        {
+            tasa *= 0.25f;
+        }
+
+        return Mathf.Max(0.001f, tasa);
+            
+        
+    }
+
+    public float ObtenerNivelLodoEnZona(string idZona)
+    {
+        ZonaInundable zona = ObtenerZonaPorId(idZona);
+        return zona != null ? zona.nivelLodoResidual : 0f;
+    }
+
+    public float Obtener
      
 }
