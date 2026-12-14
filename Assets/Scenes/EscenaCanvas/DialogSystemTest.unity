@@ -1952771,7 +1952771,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.096692175, y: 0}
   m_AnchorMax: {x: 0.7136158, y: 0.149}
-  m_AnchoredPosition: {x: -1.4636841, y: -0.8659744}
+  m_AnchoredPosition: {x: -1.4636841, y: -0.86598206}
   m_SizeDelta: {x: 3.0730019, y: -1.4633}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &850454627
@@ -1963589,7 +1963589,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.096692175, y: 0}
   m_AnchorMax: {x: 0.7136158, y: 0.149}
-  m_AnchoredPosition: {x: -1.4636841, y: -0.8659744}
+  m_AnchoredPosition: {x: -1.4636841, y: -0.86598206}
   m_SizeDelta: {x: 3.0730019, y: -1.4633}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1874135977
@@ -2161141,7 +2161141,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6222412706884658204, guid: 38682a1fa0c6644128eca52304cf155d, type: 3}
       propertyPath: TiempoEnELQueTerminaraTimerSR
-      value: 0.1
+      value: 0.06
       objectReference: {fileID: 0}
     - target: {fileID: 9197679267383742483, guid: 38682a1fa0c6644128eca52304cf155d, type: 3}
       propertyPath: m_Name
