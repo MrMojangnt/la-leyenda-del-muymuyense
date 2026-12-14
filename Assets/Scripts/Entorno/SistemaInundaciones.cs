@@ -400,8 +400,9 @@ public class SistemaInundaciones : MonoBehaviour
         float dt = Time.deltaTime;
         if (dt <= 0f) return;
 
+        ActualizarEventosInundacionActivos(dt);
         ActualizarHidrologiaGlobal(dt);
-        ActualizarPlanosYEstadosZonas(dt);
+        
 
         ActualizarPlanosYEstadosZonas(dt);
 
@@ -882,7 +883,7 @@ public class SistemaInundaciones : MonoBehaviour
         TipoOrigenInundacion origen = zonaElegida.esZonaDeRio ? TipoOrigenInundacion.DesbordeRio : TipoOrigenInundacion.InundacionRelampago;
 
         float tasaMin = Mathf.Min(tasaInyeccionDesbordeMin, tasaInyeccionDesbordeMax);
-        float tasaMax = Mathf.Max(tasaInyeccionDesbordeMin, tasaInyeccionDesbordemax);
+        float tasaMax = Mathf.Max(tasaInyeccionDesbordeMin, tasaInyeccionDesbordeMax);
         float tasaInyeccion = UnityEngine.Random.Range(tasaMin, tasaMax);
 
         if (origen == TipoOrigenInundacion.InundacionRelampago)
@@ -953,7 +954,7 @@ public class SistemaInundaciones : MonoBehaviour
         }
 
         EventoInundacionActivo nuevo = new EventoInundacionActivo(
-            siquienteInstanciaEventoId++,
+            siguienteInstanciaEventoId++,
             claveZona,
             origen,
             tasaInyeccionAgua,
@@ -1016,7 +1017,7 @@ public class SistemaInundaciones : MonoBehaviour
 
             if (!string.IsNullOrEmpty(ev.idZonaObjetivo))
             {
-                ZonaInundable zona = ObtenerZonaProId(ev.idZonaObjetivo);
+                ZonaInundable zona = ObtenerZonaPorId(ev.idZonaObjetivo);
                 if (zona != null && zona.alturaActualAgua > ev.alturaPicoAlcanzada)
                 {
                     ev.alturaPicoAlcanzada = zona.alturaActualAgua;
@@ -1043,5 +1044,99 @@ public class SistemaInundaciones : MonoBehaviour
         EventoInundacionActivo ev = eventosActivos[indice];
         eventosActivos.RemoveAt(indice);
         eventosActivosCount = eventosActivos.Count;
+
+        if (ev == null) return;
+
+        ev.faseActual = FaseEventoInundacion.Finalizado;
+        ev.intensidadNormalizada = 0f;
+
+        RegistrarEnHistorialInundacion(ev, motivo);
+        OnEventoInundacionFinalizado?.Invoke(ev, motivo);
     }
+
+    public int CancelarEventosEnZona(string idZona, MotivoFinInundacion motivo = MotivoFinInundacion.CanceladoManualmente)
+    {
+        if (string.IsNullOrWhiteSpace(idZona)) return 0;
+        string clave = idZona.Trim().ToLowerInvariant();
+        int cancelados = 0;
+
+        for (int i = eventosActivos.Count - 1; i >= 0; i--)
+        {
+            EventoInundacionActivo ev = eventosActivos[i];
+            if (ev != null && ev.idZonaObjetivo == clave)
+            {
+                FinalizarEventoInundacionEnIndice(i, motivo);
+                cancelados++;
+            }
+        }
+        return cancelados;
+    }
+
+    public bool CancelarEventoPorInstancia(int instanciaId, MotivoFinInundacion motivo = MotivoFinInundacion.CanceladoManualmente)
+    {
+        for (int i = eventosActivos.Count - 1; i >= 0; i--)
+        {
+            EventoInundacionActivo ev = eventosActivos[i];
+            if (ev != null && ev.instanciaId == instanciaId)
+            {
+                FinalizarEventoInundacionEnIndice(i, motivo);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void CancelarTodosLosEventosInundacion(MotivoFinInundacion motivo = MotivoFinInundacion.LimpiezaEscena)
+    {
+        for (int i = eventosActivos.Count - 1; i >= 0; i--)
+        {
+            FinalizarEventoInundacionEnIndice(i, motivo);
+        }
+
+        eventosActivos.Clear();
+        eventosActivosCount = 0;
+    }
+
+    public bool TieneEventoActivoEnZona(string idZona)
+    {
+        if (string.IsNullOrWhiteSpace(idZona)) return false;
+        string clave = idZona.Trim().ToLowerInvariant();
+
+        for (int i = 0; i < eventosActivos.Count; i++)
+        {
+            EventoInundacionActivo ev = eventosActivos[i];
+            if (ev != null && ev.idZonaObjetivo == clave)
+            {
+                return true;
+            }
+
+        }
+        return false;
+    }
+
+    protected void RegistrarEnHistorialInundacion(EventoInundacionActivo evento, MotivoFinInundacion motivo)
+    {
+        if (evento == null) return;
+
+        RegistroHistorialInundacion registro = new RegistroHistorialInundacion(evento, Time.time, motivo);
+        historialInundaciones.Add(registro);
+
+        int limite = Mathf.Max(5, maxRegistroHistorial);
+        while (historialInundaciones.Count > limite)
+        {
+            historialInundaciones.RemoveAt(0);
+        }
+
+    }
+
+    public IReadOnlyList<EventoInundacionActivo> ObtenerEventosInundacionActivos()
+    {
+        return eventosActivos;
+    }
+
+    public IReadOnlyList<RegistroHistorialInundacion> ObtenerHistorialInundaciones()
+    {
+        return historialInundaciones;
+    }
+     
 }
