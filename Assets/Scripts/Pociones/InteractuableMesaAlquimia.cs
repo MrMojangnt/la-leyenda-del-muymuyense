@@ -1,10 +1,54 @@
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
+
+[System.Serializable]
+public struct SlotGrimorioUI
+{
+    public GameObject slot;
+    public Image IconoItem;
+    public TextMeshPro InfoItem;
+}
+
 
 public class InteractuableMesaAlquimia : MonoBehaviour
 {
     public bool IsActive;
     public GameObject jugadorObject;
     public Canvas GrimorioParent;
+    public LibroRecetas libroRecetas;
+
+    public int indice;//para los numeros de pagina ya me duele la espalda chucha
+    public int MaxPage;//para saber cuando mostrar la pagina de la receta desconocida
+    public bool ExisteReceta;
+
+    [Header("PaginaPresentacion")]
+    public GameObject PaginaPresentacion;
+    public TextMeshPro TituloPaginaPresentacion;
+
+    [Header("Vista Recetas Conocidas")]
+    public GameObject PaginaRecetaConocida;
+    //pagina izquierda
+    public Image IconoPocion;
+    public TextMeshPro NombrePocion;
+    public TextMeshPro DescripcionPocion;
+
+    //pagina derecha
+    public Text TituloPaginaDerecha;
+    public SlotGrimorioUI[] Slot;
+
+    [Header("Vista Receta Desconocida")]
+    public GameObject PaginaRecetaDesconocida;
+    //Pagina izquierda
+    public TextMeshPro TituloPaginaIzquierdaRecetaDesconocida;
+    //Pagina derecha
+    public TextMeshPro TituloPaginaDerechaRecetaDesconocida;
+
+    [Header("Botones Navegación")]
+    public Button botonAnterior;
+    public Button botonSiguiente;
+    
+
 
     void Start()
     {
@@ -17,8 +61,67 @@ public class InteractuableMesaAlquimia : MonoBehaviour
         {
             GrimorioParent = gameObject.GetComponentInParent<Canvas>();
         }
+        indice = 1;
+        (MaxPage, ExisteReceta) = ObtenerMaxPageyRecetaExiste();
+        //Asignar botones
+        botonAnterior.onClick.AddListener(BajarIndice);
+        botonSiguiente.onClick.AddListener(SubirIndice);
     }
 
+    private void BajarIndice(){indice--;}
+    private void SubirIndice(){indice++;}
+
+    private void CambiarPagina()
+    {
+        
+    }
+
+    private (int, bool) ObtenerMaxPageyRecetaExiste()
+    {
+        var cantidadPaginas = libroRecetas.recetas.Count;
+
+        if(cantidadPaginas == 0)
+        {
+            cantidadPaginas = 2;
+            return (cantidadPaginas, false);
+        }
+        else
+        {
+            cantidadPaginas += 2;
+            return(cantidadPaginas, true);
+        }
+    }
+    
+
+    public void SetearTexto()
+    {
+        //Página Presentación
+        TituloPaginaPresentacion.text = "EL GRAN LIBRO DE POCIONES";
+        
+        //Página Recetas Conocidas
+        SetearRecetas();
+
+        //Pagina Receta Desconocida
+        TituloPaginaIzquierdaRecetaDesconocida.text = "No conoces mas recetas xd";
+        TituloPaginaDerechaRecetaDesconocida.text = "No conocés más recetas, LOL";
+        
+    }
+
+    private void SetearRecetas()
+    {
+        if(libroRecetas.recetas.Count == 0) return;
+
+        //paginas izquierdas
+        for(int i = 0; i < libroRecetas.recetas.Count; i++)
+        {
+            IconoPocion.sprite = libroRecetas.recetas[i].pocionResultante.pocionImagen;
+            NombrePocion.text = libroRecetas.recetas[i].pocionResultante.nombrePocion;
+            DescripcionPocion.text = libroRecetas.recetas[i].pocionResultante.descripcionPocion;
+        }
+
+        //paginas derechas
+        TituloPaginaDerecha.text = "Ítems Necesarios";
+    }
     public void MarcarActivo()
     {
         //isactive = tatatata
