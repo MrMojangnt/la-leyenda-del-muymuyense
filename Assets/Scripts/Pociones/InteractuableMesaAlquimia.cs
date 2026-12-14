@@ -75,7 +75,7 @@ public class InteractuableMesaAlquimia : MonoBehaviour
 
     private void BajarIndice(){indice--; CambiarPagina();}
     private void SubirIndice(){indice++; CambiarPagina();}
-    private void Salir() {Destroy(transform);}
+    private void Salir() {Destroy(gameObject);}
 
     private void ValidarIndice()
     {
