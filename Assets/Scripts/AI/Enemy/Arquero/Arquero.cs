@@ -8,10 +8,12 @@ public class Arquero : MonoBehaviour
     public float velocidad;
     public bool Huyendo= false;
     public Vector2 Direccionhuida;
+    public EnemieData EnemigoStats;
+    public bool PuedePatrullar;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+        velocidad = EnemigoStats.speed;
     }
 
     // Update is called once per frame

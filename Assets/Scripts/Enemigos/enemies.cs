@@ -97,8 +97,6 @@ public class Enemies : Characters
         _Race = enemieDataInstancia.raza;
 
         //para el ataque
-        rangoDeteccionActual = enemieDataInstancia.rangoDeteccion;
-        rangoAtaqueActual = enemieDataInstancia.rangoAtaque;
         cooldownAtaqueActual = enemieDataInstancia.cooldownAtaque;
 
     }
@@ -135,7 +133,6 @@ public class Enemies : Characters
 
     private void AtacarCuerpoACuerpo()
     {
-        if(enemieDataInstancia.arma == null) return;
         var targetCollider = player.GetComponent<Collider2D>();
         if(targetCollider == null) return;
 

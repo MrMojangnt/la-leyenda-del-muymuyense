@@ -1,3 +1,4 @@
+using UnityEditor.Localization.Plugins.XLIFF.V20;
 using UnityEngine;
 
 [RequireComponent(typeof(SpriteRenderer))]
@@ -24,19 +25,10 @@ public class TreeSpriteAnimation2D : MonoBehaviour
     private float temporizador;
     private int fotogramaActual;
 
-    private const int ANCHO_HOJA = 576;
-    private const int ALTO_FOTOGRAMA = 80;
     private const int TOTAL_FOTOGRAMAS = 13;
 
-    private readonly int[] posicionesX =
-    {
-        0,64,128,176,256,320,360,448,512
-    };
-
-    private readonly int[] anchos =
-    {
-        64, 64 , 48, 80, 64, 40, 88, 64, 64
-    };
+    private readonly int[] posicionesX = {0, 64, 128, 176, 256, 320, 360, 448, 512};
+    private readonly int[] anchos = {64, 64, 48, 80, 64, 40, 88, 64, 64};
 
     private void Awake()
     {
@@ -44,46 +36,58 @@ public class TreeSpriteAnimation2D : MonoBehaviour
     }
     private void Start()
     {
-        if(hojaArboles == null)
+        if (!Inicializar()) return;
+
+        fotogramaActual = Random.Range(0, TOTAL_FOTOGRAMAS);
+        spriteRenderer.sprite = fotogramas[fotogramaActual];
+
+        if (fotogramaActual > 0f)
         {
-            Debug.LogError(
-                "TreeSpriteAnimation2D: Falta asignar la hoja de arboles.",
-                this
-            );
-            enabled = false;
-            return;
+            float intervalo = 1f / fotogramasPorSegundo;
+            temporizador = Random.Range(0f, intervalo);
         }
-        if (hojaArboles.width != ANCHO_HOJA ||
-        hojaArboles.height != ALTO_FOTOGRAMA * TOTAL_FOTOGRAMAS)
+    }
+    private void OnValidate()
+    {
+        if (spriteRenderer == null)
+        spriteRenderer = GetComponent<SpriteRenderer>();
+
+        if (hojaArboles != null && spriteRenderer != null)
         {
-            Debug.LogError(
-                "La hoja de arboles debe medir 576 x 1040.",
-                this
-            );
+            LiberarFotogramas();
+            if (CrearFotogramas())
+            {
+                spriteRenderer.sprite = fotogramas[0];
+            }
+        }
+    }
+    private bool Inicializar()
+    {
+        if (hojaArboles == null)
+        {
+            Debug.LogError("TreeSpriteAnimation2D: Falta asignar lo hoja de arboles.", this);
             enabled = false;
-            return;
+            return false;
         }
         if (tipoArbol < 0 || tipoArbol >= posicionesX.Length)
         {
-            Debug.LogError("Tipo de arbol no valido.", this);
+            Debug.LogError("TreeSpriteAnimation2D: Tipo de arbol no valido.", this);
             enabled = false;
-            return;
+            return false;
         }
-        CrearFotogramas();
-
-        fotogramaActual = 0;
-        spriteRenderer.sprite = fotogramas[fotogramaActual];
+        if (!CrearFotogramas())
+        {
+             enabled = false;
+             return false;
+        }
+        return true;
     }
     private void Update()
     {
-        if (!animacionActiva || fotogramas == null)
-        return;
-
-        if (fotogramasPorSegundo <= 0f)
+        if (!animacionActiva || fotogramas == null || fotogramasPorSegundo <= 0f)
         return;
 
         temporizador += Time.deltaTime;
-
         float intervalo = 1f / fotogramasPorSegundo;
 
         while (temporizador >= intervalo)
@@ -95,34 +99,39 @@ public class TreeSpriteAnimation2D : MonoBehaviour
             break;
         }
     }
-
-    private void CrearFotogramas()
+    private bool CrearFotogramas()
     {
-        fotogramas = new Sprite[TOTAL_FOTOGRAMAS];
-         
-         int x = posicionesX[tipoArbol];
-         int ancho = anchos[tipoArbol];
+        float escalaX = hojaArboles.width / 576f;
+        float altoFotograma = hojaArboles.height / (float)TOTAL_FOTOGRAMAS;
 
-         for (int i = 0; i < TOTAL_FOTOGRAMAS; i++)
+        int x  = Mathf.RoundToInt(posicionesX[tipoArbol] * escalaX);
+        int ancho = Mathf.RoundToInt(anchos[tipoArbol] * escalaX);
+        int alto = Mathf.RoundToInt(altoFotograma);
+
+        if (x + ancho > hojaArboles.width || alto <= 0)
         {
-            int y = hojaArboles.height -
-            ((i + 1) * ALTO_FOTOGRAMA);
+            Debug.LogError($"TreeSpriteAnimation2D: Medidas invalidas en la textura ({hojaArboles.width}x{hojaArboles.height}). Cambia Max Size a 2048 en el importandor.", this);
+            return false;
+        }
+        fotogramas = new Sprite[TOTAL_FOTOGRAMAS];
 
-            Rect region = new Rect(
-                x,
-                y,
-                ancho,
-                ALTO_FOTOGRAMA
-            );
+        for (int i = 0; i < TOTAL_FOTOGRAMAS; i++)
+        {
+            int y = hojaArboles.height - ((i + 1) * alto);
+            y = Mathf.Max(0, y);
+
+            Rect region = new Rect(x, y, ancho, alto);
+
             fotogramas[i] = Sprite.Create(
                 hojaArboles,
                 region,
-                new Vector2(0.5f, 0.5f),
+                new Vector2(0.5f, 0f),
                 pixelesPorUnidad,
                 0,
                 SpriteMeshType.FullRect
             );
         }
+        return true;
     }
     private void AvanzarFotograma()
     {
@@ -142,15 +151,8 @@ public class TreeSpriteAnimation2D : MonoBehaviour
         }
         spriteRenderer.sprite = fotogramas[fotogramaActual];
     }
-    public void ActivarAnimacion(bool activar)
-    {
-        animacionActiva = activar;
-    }
-
-    public void CambiarVelocidad(float velocidad)
-    {
-        fotogramasPorSegundo = Mathf.Max(0f, velocidad);
-    }
+    public void ActivarAnimacion(bool activar) => animacionActiva = activar;
+    public void CambiarVelocidad(float velocidad) => fotogramasPorSegundo = Mathf.Max(0f, velocidad);
     public void CambiarTipoArbol(int nuevoTipo)
     {
         if (nuevoTipo < 0 || nuevoTipo >= posicionesX.Length)
@@ -161,22 +163,26 @@ public class TreeSpriteAnimation2D : MonoBehaviour
         if (hojaArboles != null && spriteRenderer != null)
         {
             LiberarFotogramas();
-            CrearFotogramas();
-
-            fotogramaActual = 0;
-            spriteRenderer.sprite = fotogramas[0];
+            if (CrearFotogramas())
+            {
+                fotogramaActual = 0;
+                spriteRenderer.sprite = fotogramas[0];
+            }
         }
     }
-
     private void LiberarFotogramas()
     {
-        if (fotogramas == null)
-        return;
+        if (fotogramas == null) return;
 
         foreach (Sprite sprite in fotogramas)
         {
             if (sprite != null)
-            Destroy(sprite);
+            {
+                if (Application.isPlaying)
+                Destroy(sprite);
+                else 
+                DestroyImmediate(sprite);
+            }
         }
         fotogramas = null;
     }

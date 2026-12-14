@@ -1,0 +1,232 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+[System.Serializable]
+public struct SlotGrimorioUI
+{
+    public GameObject slot;
+    public Image IconoItem;
+    public TextMeshPro InfoItem;
+}
+
+
+public class InteractuableMesaAlquimia : MonoBehaviour
+{
+    public bool IsActive;
+    public GameObject jugadorObject;
+    public Canvas GrimorioParent;
+    public LibroRecetas libroRecetas;
+
+    public int indice;//para los numeros de pagina ya me duele la espalda chucha
+    public int MaxPage;//para saber cuando mostrar la pagina de la receta desconocida
+    public bool ExisteReceta;
+    public ItemPociones[] ItemsDisponibles;
+
+    [Header("PaginaPresentacion")]
+    public GameObject PaginaPresentacion;
+    public TextMeshPro TituloPaginaPresentacion;
+
+    [Header("Vista Recetas Conocidas")]
+    public GameObject PaginaRecetaConocida;
+    //pagina izquierda
+    public Image IconoPocion;
+    public TextMeshPro NombrePocion;
+    public TextMeshPro DescripcionPocion;
+
+    //pagina derecha
+    public Text TituloPaginaDerecha;
+    public SlotGrimorioUI[] Slot;
+
+    [Header("Vista Receta Desconocida")]
+    public GameObject PaginaRecetaDesconocida;
+    //Pagina izquierda
+    public TextMeshPro TituloPaginaIzquierdaRecetaDesconocida;
+    //Pagina derecha
+    public TextMeshPro TituloPaginaDerechaRecetaDesconocida;
+
+    [Header("Botones Navegación")]
+    public Button botonAnterior;
+    public Button botonSiguiente;
+    
+
+
+    void Start()
+    {
+        if(jugadorObject == null)
+        {
+            jugadorObject = GameObject.FindGameObjectWithTag("Player");
+        }
+
+        if (GrimorioParent == null)
+        {
+            GrimorioParent = gameObject.GetComponentInParent<Canvas>();
+        }
+        indice = 1;
+        (MaxPage, ExisteReceta) = ObtenerMaxPageyRecetaExiste();
+        //Asignar botones
+        botonAnterior.onClick.AddListener(BajarIndice);
+        botonSiguiente.onClick.AddListener(SubirIndice);
+    }
+
+    private void BajarIndice(){indice--; CambiarPagina();}
+    private void SubirIndice(){indice++; CambiarPagina();}
+
+    private void ValidarIndice()
+    {
+        if(indice <= 0)
+        {
+            indice =1;
+        }
+        else if(indice >= MaxPage)
+        {
+            indice = MaxPage;
+        }
+    }
+    private void CambiarPagina()
+    {
+        ValidarIndice();
+
+        if(indice == 1)
+        {
+            PaginaPresentacion.SetActive(true);
+            PaginaRecetaConocida.SetActive(false);
+            PaginaRecetaDesconocida.SetActive(false);
+        }
+        else if(indice == 2)
+        {
+            PaginaPresentacion.SetActive(false);
+            if(ExisteReceta == true)
+            {
+                PaginaRecetaConocida.SetActive(true);
+                PaginaRecetaDesconocida.SetActive(false);
+            }
+            else
+            {
+                PaginaRecetaConocida.SetActive(false);
+                PaginaRecetaDesconocida.SetActive(true);
+            }
+        }
+        else if(indice == MaxPage)
+        {
+            PaginaPresentacion.SetActive(false);
+            PaginaRecetaConocida.SetActive(false);
+            PaginaRecetaDesconocida.SetActive(true);
+        }
+    }
+
+    private (int, bool) ObtenerMaxPageyRecetaExiste()
+    {
+        var cantidadPaginas = libroRecetas.recetas.Count;
+
+        if(cantidadPaginas == 0)
+        {
+            cantidadPaginas = 2;
+            return (cantidadPaginas, false);
+        }
+        else
+        {
+            cantidadPaginas += 2;
+            return(cantidadPaginas, true);
+        }
+    }
+    
+    public void SetearTexto()
+    {
+        //Página Presentación
+        TituloPaginaPresentacion.text = "EL GRAN LIBRO DE POCIONES";
+        
+        //Página Recetas Conocidas
+        SetearRecetas();
+
+        //Pagina Receta Desconocida
+        TituloPaginaIzquierdaRecetaDesconocida.text = "No conoces mas recetas xd";
+        TituloPaginaDerechaRecetaDesconocida.text = "No conocés más recetas, LOL";
+        
+    }
+
+    private void SetearRecetas()
+    {
+        if(libroRecetas == null) return;
+
+        if(libroRecetas.recetas == null) return;
+
+        if(libroRecetas.recetas.Count == 0) return;
+        var temp = indice -2;
+
+        //paginas izquierdas
+        IconoPocion.sprite = libroRecetas.recetas[temp].pocionResultante.pocionImagen;
+        NombrePocion.text = libroRecetas.recetas[temp].pocionResultante.nombrePocion;
+        DescripcionPocion.text = libroRecetas.recetas[temp].pocionResultante.descripcionPocion;
+
+        //paginas derechas
+        TituloPaginaDerecha.text = "Ítems Necesarios";
+    }
+
+    private ItemPociones ObtenerItemPorMaterial(MaterialItem material)
+    {
+        if(ItemsDisponibles == null) return null;
+
+        for(int i =0; i<ItemsDisponibles.Length; i++)
+        {
+            if(ItemsDisponibles[i] != null && ItemsDisponibles[i].Material == material)
+            {
+                return ItemsDisponibles[i];
+            }
+        }
+
+        return null;
+    }
+
+    private void SetearSlots(RecetaPocion receta)
+    {
+        if(Slot == null) return;
+        bool tieneMaterial;
+
+        for(int i = 0; i<Slot.Length; i++)
+        {
+            tieneMaterial = receta!= null && receta.MaterialesRequeridos != null
+            && i<receta.MaterialesRequeridos.Count;
+
+            if(Slot[i].slot != null)
+            {
+                Slot[i].slot.SetActive(tieneMaterial);
+            }
+
+            if(tieneMaterial == false) continue;
+
+
+        }
+    }
+    public void MarcarActivo()
+    {
+        //isactive = tatatata
+        if(IsActive == true)
+        {
+            var barrita = BuscarLifeHealthBar();
+
+            barrita.enabled = false; //para que la barra de vida no se vea mientras el está haciendo la pocion
+
+            GrimorioParent.enabled = true;
+        }
+    }
+
+    public Canvas BuscarLifeHealthBar()
+    {
+        Canvas HealthBarPlayer = null;
+        var CanvasEnJugadorObject = jugadorObject.transform.GetComponentsInChildren<Canvas>(true);
+
+        foreach(var i in CanvasEnJugadorObject)
+        {
+            if(i.CompareTag("HealthBar") == true)
+            {
+                HealthBarPlayer = i;
+                break;
+            }
+        }
+
+
+
+        return HealthBarPlayer;
+    }
+}

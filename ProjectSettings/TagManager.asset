@@ -9,6 +9,11 @@ TagManager:
   - NPC
   - Cazado
   - Animal
+  - Weapon
+  - Bebible
+  - EnemyZone
+  - HealthBar
+  - Grimorio
   layers:
   - Default
   - TransparentFX
