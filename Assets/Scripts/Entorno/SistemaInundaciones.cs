@@ -1154,22 +1154,26 @@ public class SistemaInundaciones : MonoBehaviour
 
             if (zona.EstaInundada || zona.nivelNormalizado > 0.01f)
             {
-                float velocidadGeneracion = (0.15f + (zona.nivelNormalizado * 0.35f)) * dt;
-                zona.nivelLodoResidual = Mathf.MoveTowards(zona.nivelLodoResidual, lodoObjetivo, velocidadGeneracion);
+                float lodoObjetivo = Mathf.Clamp01(Mathf.Max(zona.nivelNormalizado, generacionLodoAlDrenar));
+                if (zona.nivelLodoResidual < lodoObjetivo)
+                {
+                    float velocidadGeneracion = (0.15f + (zona.nivelNormalizado * 0.35f)) * dt;
+                    zona.nivelLodoResidual = Mathf.MoveTowards(zona.nivelLodoResidual, lodoObjetivo, velocidadGeneracion);
+                }
             }
-        }
 
-        else if (zona.nivelLodoResidual > 0f)
-        {
-            float tasaSecado = CalcularTasaSecadoLodoEfectiva(zona);
-            zona.nivelLodoReaidual = Mathf.Clamp01(zona.nivelLodoResidual - (tasaSecado * dt));
-
-
-            if (zona.nivelLodoResidual < 0.002f)
+            else if (zona.nivelLodoResidual > 0f)
             {
-                zona.nivelLodoResidual = 0f;
+                float tasaSecado = CalcularTasaSecadoLodoEfectiva(zona);
+                zona.nivelLodoResidual = Mathf.Clamp01(zona.nivelLodoResidual - (tasaSecado * dt));
+
+                if (zona.nivelLodoResidual < 0.002f)
+                {
+                    zona.nivelLodoResidual = 0f;
+                }
             }
         }
+        
     }
 
     public float CalcularTasaSecadoLodoEfectiva(ZonaInundable zona)
@@ -1294,7 +1298,22 @@ public class SistemaInundaciones : MonoBehaviour
     public bool SecarLodoEnZona(string idZona, float cantidad)
     {
         ZonaInundable zona = ObtenerZonaPorId(idZona);
-        if ()
+        if (zona == null || cantidad <= 0f) return false;
+
+        zona.nivelLodoResidual = Mathf.Clamp01(zona.nivelLodoResidual - cantidad);
+        return true;
+    }
+
+    public void LimpiarLodoEnTodasLasZonas()
+    {
+        for (int i = 0; i < zonasInundables.Count; i++)
+        {
+            ZonaInundable zona = zonasInundables[i];
+            if (zona != null)
+            {
+                zona.nivelLodoResidual = 0f;
+            }
+        }
     }
     
      
