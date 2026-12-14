@@ -7,7 +7,7 @@ public struct SlotGrimorioUI
 {
     public GameObject slot;
     public Image IconoItem;
-    public TextMeshPro InfoItem;
+    public Text InfoItem;
 }
 
 
@@ -25,29 +25,30 @@ public class InteractuableMesaAlquimia : MonoBehaviour
 
     [Header("PaginaPresentacion")]
     public GameObject PaginaPresentacion;
-    public TextMeshPro TituloPaginaPresentacion;
+    public TMP_Text TituloPaginaPresentacion;
 
     [Header("Vista Recetas Conocidas")]
     public GameObject PaginaRecetaConocida;
     //pagina izquierda
     public Image IconoPocion;
-    public TextMeshPro NombrePocion;
-    public TextMeshPro DescripcionPocion;
+    public TMP_Text NombrePocion;
+    public TMP_Text DescripcionPocion;
 
     //pagina derecha
-    public Text TituloPaginaDerecha;
+    public TMP_Text TituloPaginaDerecha;
     public SlotGrimorioUI[] Slot;
 
     [Header("Vista Receta Desconocida")]
     public GameObject PaginaRecetaDesconocida;
     //Pagina izquierda
-    public TextMeshPro TituloPaginaIzquierdaRecetaDesconocida;
+    public TMP_Text TituloPaginaIzquierdaRecetaDesconocida;
     //Pagina derecha
-    public TextMeshPro TituloPaginaDerechaRecetaDesconocida;
+    public TMP_Text TituloPaginaDerechaRecetaDesconocida;
 
     [Header("Botones Navegación")]
     public Button botonAnterior;
     public Button botonSiguiente;
+    public Button botonSalir;
     
 
 
@@ -64,13 +65,17 @@ public class InteractuableMesaAlquimia : MonoBehaviour
         }
         indice = 1;
         (MaxPage, ExisteReceta) = ObtenerMaxPageyRecetaExiste();
+
+        CambiarPagina();
         //Asignar botones
         botonAnterior.onClick.AddListener(BajarIndice);
         botonSiguiente.onClick.AddListener(SubirIndice);
+        botonSalir.onClick.AddListener(Salir);
     }
 
     private void BajarIndice(){indice--; CambiarPagina();}
     private void SubirIndice(){indice++; CambiarPagina();}
+    private void Salir() {Destroy(transform);}
 
     private void ValidarIndice()
     {
@@ -195,6 +200,18 @@ public class InteractuableMesaAlquimia : MonoBehaviour
 
             if(tieneMaterial == false) continue;
 
+            MaterialItem materialReceta = receta.MaterialesRequeridos[i];
+            ItemPociones itemInfo = ObtenerItemPorMaterial(materialReceta);
+
+            if(Slot[i].IconoItem != null)
+            {
+                Slot[i].IconoItem.sprite = itemInfo != null ? itemInfo.ItemImagen : null;
+            }
+            
+            if(Slot[i].InfoItem != null)
+            {
+                Slot[i].InfoItem.text = itemInfo != null ? itemInfo.nombreItem : materialReceta.ToString();
+            }
 
         }
     }
