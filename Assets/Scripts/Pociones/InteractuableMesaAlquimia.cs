@@ -71,30 +71,38 @@ public class InteractuableMesaAlquimia : MonoBehaviour
     private void BajarIndice(){indice--; CambiarPagina();}
     private void SubirIndice(){indice++; CambiarPagina();}
 
+    private void ValidarIndice()
+    {
+        if(indice <= 0)
+        {
+            indice =1;
+        }
+        else if(indice >= MaxPage)
+        {
+            indice = MaxPage;
+        }
+    }
     private void CambiarPagina()
     {
-        switch (indice)
+        ValidarIndice();
+
+        if(indice == 1)
         {
-            case 1:
-                PaginaPresentacion.SetActive(true);
-                PaginaRecetaConocida.SetActive(false);
-                PaginaRecetaDesconocida.SetActive(false);
-                break;
-            case 2:
-                PaginaPresentacion.SetActive(false);
-                PaginaRecetaConocida.SetActive(true);
-                PaginaRecetaDesconocida.SetActive(false);
-                break;
-            case MaxPage:
-                PaginaPresentacion.SetActive(false);
-                PaginaRecetaConocida.SetActive(false);
-                PaginaRecetaDesconocida.SetActive(true);
-                break;
-            default:
-                PaginaPresentacion.SetActive(true);
-                PaginaRecetaConocida.SetActive(false);
-                PaginaRecetaDesconocida.SetActive(false);
-                break;
+            PaginaPresentacion.SetActive(true);
+            PaginaRecetaConocida.SetActive(false);
+            PaginaRecetaDesconocida.SetActive(false);
+        }
+        else if(indice == 2)
+        {
+            PaginaPresentacion.SetActive(false);
+            PaginaRecetaConocida.SetActive(true);
+            PaginaRecetaDesconocida.SetActive(false);
+        }
+        else if(indice == MaxPage)
+        {
+            PaginaPresentacion.SetActive(false);
+            PaginaRecetaConocida.SetActive(false);
+            PaginaRecetaDesconocida.SetActive(true);
         }
     }
 
@@ -131,14 +139,12 @@ public class InteractuableMesaAlquimia : MonoBehaviour
     private void SetearRecetas()
     {
         if(libroRecetas.recetas.Count == 0) return;
+        var temp = indice -2;
 
         //paginas izquierdas
-        for(int i = 0; i < libroRecetas.recetas.Count; i++)
-        {
-            IconoPocion.sprite = libroRecetas.recetas[i].pocionResultante.pocionImagen;
-            NombrePocion.text = libroRecetas.recetas[i].pocionResultante.nombrePocion;
-            DescripcionPocion.text = libroRecetas.recetas[i].pocionResultante.descripcionPocion;
-        }
+        IconoPocion.sprite = libroRecetas.recetas[temp].pocionResultante.pocionImagen;
+        NombrePocion.text = libroRecetas.recetas[temp].pocionResultante.nombrePocion;
+        DescripcionPocion.text = libroRecetas.recetas[temp].pocionResultante.descripcionPocion;
 
         //paginas derechas
         TituloPaginaDerecha.text = "Ítems Necesarios";
