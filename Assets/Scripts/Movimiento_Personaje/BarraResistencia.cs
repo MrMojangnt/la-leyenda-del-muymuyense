@@ -1,7 +1,4 @@
-using System.Numerics;
-using Unity.ProjectAuditor.Editor.Core;
 using UnityEngine;
-using UnityEngine.Rendering;
 using UnityEngine.UI;
 
 public class BarraResistencia : MonoBehaviour
@@ -19,7 +16,7 @@ public class BarraResistencia : MonoBehaviour
 
     [Header("Tamaño (referencias 1920x1080)")]
     [SerializeField] Vector2 tamano = new Vector2(90f, 10f);
-    [SerializeField] int borde = 2f;
+    [SerializeField] float borde = 2f;
 
     [Header("Colores")]
     [SerializeField] Color colorFondo = new Color(0f, 0f, 0f, 0.7f);
@@ -32,7 +29,7 @@ public class BarraResistencia : MonoBehaviour
 
     [Header("Comportamiento")]
     [SerializeField] bool ocultarCuandoLleno = true;
-    [SerializeField] float segundosAntesOcultar = 1.2f;
+    [SerializeField] float segundosAntesDeOcultar = 1.2f;
     [SerializeField] float velocidadFade = 5f;
     [SerializeField] float suavizadoRelleno = 12f;
     [SerializeField] float frecuenciaParpadeo = 7f;
@@ -67,7 +64,7 @@ public class BarraResistencia : MonoBehaviour
 
     void Construir()
     {
-        Texture = new Texture2D(1, 1, TextureFormat.RGBA32, false);
+        textura = new Texture2D(1, 1, TextureFormat.RGBA32, false);
         textura.SetPixel(0, 0, Color.white);
         textura.filterMode = FilterMode.Point;
         textura.Apply();
@@ -93,12 +90,12 @@ public class BarraResistencia : MonoBehaviour
         grupo = panel.gameObject.AddComponent<CanvasGroup>();
         grupo.interactable = false;
         grupo.blocksRaycasts = false;
-        grupo.alpha 0f;
+        grupo.alpha = 0f;
 
         fondo = CrearImagen("Fondo", panel, colorFondo);
         Estirar(fondo.rectTransform, 0f);
 
-        relleno = CrearImagen("Relleno", panal, colorLleno);
+        relleno = CrearImagen("Relleno", panel, colorLleno);
         Estirar(relleno.rectTransform, borde);
         relleno.type = Image.Type.Filled;
         relleno.fillMethod = Image.FillMethod.Horizontal;
@@ -110,7 +107,7 @@ public class BarraResistencia : MonoBehaviour
         rm.anchorMin = new Vector2(0.3f, 0f);
         rm.anchorMax = new Vector2(0.3f, 1f);
         rm.pivot = new Vector2(0.5f, 0.5f);
-        rm.anchoredPosition = Vector2.Zero;
+        rm.anchoredPosition = Vector2.zero;
         rm.sizeDelta = new Vector2(2f, 0f);
     }
     RectTransform CrearRect(string nombre, Transform padre)
@@ -160,13 +157,13 @@ public class BarraResistencia : MonoBehaviour
 
         fuente.OnCambio -= AlCambiar;
         fuente.OnAgotado -= AlAgotarse;
-        fuente.OnRecuperado -= Alrechazar;
+        fuente.OnRecuperado -= AlRecuperarse;
+        fuente.OnIntentoRechazado -= AlRechazar;
         enlazado = false;
     }
     void AlCambiar(float actual, float maxima) { ultimoCambio = Time.unscaledTime; }
-    void Algotarse() { ultimoCambio = Time.unscaledTime; flash = 1f; }
+    void AlAgotarse() { ultimoCambio = Time.unscaledTime; flash = 1f; }
     void AlRecuperarse() { ultimoCambio = Time.unscaledTime; }
-    void AlRechazar() {ultimoCambio = Time.unscaledTime; }
     void AlRechazar() { ultimoCambio = Time.unscaledTime; flash = 1f; }
 
     void LateUpdate()
@@ -175,7 +172,7 @@ public class BarraResistencia : MonoBehaviour
 
         if (fuente == null)
         {
-            fuente = FindFirstObjectByType<Resistencia>();
+            fuente = Resistencia.Instancia;
             if (fuente == null) return;
         }
         if (!enlazado) Enlazar();
@@ -188,6 +185,43 @@ public class BarraResistencia : MonoBehaviour
         relleno.fillAmount = mostrado;
         relleno.color = ColorPara(p);
 
-        flash = Mathf.Mov
+        flash = Mathf.MoveTowards(flash, 0f, dt * 3f);
+        fondo.color = Color.Lerp(colorFondo, colorRechazo, flash);
+
+        marca.color = new Color(colorMarca.r, colorMarca.g, colorMarca.b, fuente.Agotado ? colorMarca.a : 0f);
+
+        bool lleno = p >= 0.999f;
+        bool visible = !ocultarCuandoLleno || !lleno || fuente.Agotado || (Time.unscaledTime - ultimoCambio) < segundosAntesDeOcultar;
+        grupo.alpha = Mathf.MoveTowards(grupo.alpha, visible ? 1f : 0f, velocidadFade * dt);
+
+        ColocarPanel();
+    }
+    Color ColorPara(float p)
+    {
+        if (fuente.Agotado)
+        {
+            float pulso = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * frecuenciaParpadeo);
+            return Color.Lerp(colorAgotado, colorBajo, pulso);
+        }
+        if (p > 0.5f) return Color.Lerp(colorMedio, colorLleno, (p - 0.5f) * 2f);
+        return Color.Lerp(colorBajo, colorMedio, p * 2f); 
+    }
+    void ColocarPanel()
+    {
+        if (sobreElJugador)
+        {
+            if (camara == null) return;
+
+            Transform objetivo = seguir != null ? seguir : fuente.transform;
+            Vector3 mundo = objetivo.position + (Vector3)desplazamientoMundo;
+            Vector3 pantalla = camara.WorldToScreenPoint(mundo);
+
+            Vector2 pos = new Vector2(Mathf.Round(pantalla.x), Mathf.Round(pantalla.y));
+            panel.anchoredPosition = pos / Mathf.Max(0.01f, canvas.scaleFactor);
+        }
+        else
+        {
+            panel.anchoredPosition = posicionPantalla + tamano * 0.5f;
+        }
     }
 }

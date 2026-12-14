@@ -13,6 +13,7 @@ public enum EstadoMovimiento
 
 public class Resistencia : MonoBehaviour
 {
+    public static Resistencia Instancia {get; private set; }
     class Modificador
     {
         public string id;
@@ -79,6 +80,7 @@ public class Resistencia : MonoBehaviour
 
     void Awake()
     {
+        Instancia = this;
         maxima = Mathf.Max(1f, maxima);
         if (empezarLleno) actual = maxima;
         actual = Mathf.Clamp(actual, 0f, maxima);
@@ -87,6 +89,10 @@ public class Resistencia : MonoBehaviour
     void Start()
     {
         Notificar();
+    }
+    void Oestroy()
+    {
+        if (Instancia == this) Instancia = null;
     }
     void OnValidate()
     {
