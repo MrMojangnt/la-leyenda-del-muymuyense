@@ -66,6 +66,7 @@ public class InteractuableMesaAlquimia : MonoBehaviour
         indice = 1;
         (MaxPage, ExisteReceta) = ObtenerMaxPageyRecetaExiste();
 
+        MarcarActivo();
         CambiarPagina();
         //Asignar botones
         botonAnterior.onClick.AddListener(BajarIndice);
