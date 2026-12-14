@@ -68,12 +68,24 @@ public class InteractuableMesaAlquimia : MonoBehaviour
         botonSiguiente.onClick.AddListener(SubirIndice);
     }
 
-    private void BajarIndice(){indice--;}
-    private void SubirIndice(){indice++;}
+    private void BajarIndice(){indice--; CambiarPagina();}
+    private void SubirIndice(){indice++; CambiarPagina();}
 
     private void CambiarPagina()
     {
-        
+        switch (indice)
+        {
+            case 1:
+                PaginaPresentacion.SetActive(true);
+                PaginaRecetaConocida.SetActive(false);
+                PaginaRecetaDesconocida.SetActive(false);
+                break;
+            default:
+                PaginaPresentacion.SetActive(true);
+                PaginaRecetaConocida.SetActive(false);
+                PaginaRecetaDesconocida.SetActive(false);
+                break;
+        }
     }
 
     private (int, bool) ObtenerMaxPageyRecetaExiste()
@@ -92,7 +104,6 @@ public class InteractuableMesaAlquimia : MonoBehaviour
         }
     }
     
-
     public void SetearTexto()
     {
         //Página Presentación
