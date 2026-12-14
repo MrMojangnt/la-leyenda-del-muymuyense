@@ -12,6 +12,8 @@ TagManager:
   - Weapon
   - Bebible
   - EnemyZone
+  - HealthBar
+  - Grimorio
   layers:
   - Default
   - TransparentFX
