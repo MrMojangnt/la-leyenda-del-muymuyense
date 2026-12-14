@@ -996,8 +996,52 @@ public class SistemaInundaciones : MonoBehaviour
             }
             else if (progreso < 0.7f)
             {
-                nuevaFase = FaseEventoInundacion.Pico
+                nuevaFase = FaseEventoInundacion.Pico;
+                ev.intensidadNormalizada = 1f;
+            }
+
+            else
+            {
+                nuevaFase = FaseEventoInundacion.Drenaje;
+                float t = Mathf.Clamp01((progreso - 0.7f) / 0.3f);
+                ev.intensidadNormalizada = Mathf.SmoothStep(1f, 0f, t);
+
+            }
+
+            if (ev.faseActual != nuevaFase)
+            {
+                ev.faseActual = nuevaFase;
+                OnEventoInundacionCambioFase?.Invoke(ev, nuevaFase);
+            }
+
+            if (!string.IsNullOrEmpty(ev.idZonaObjetivo))
+            {
+                ZonaInundable zona = ObtenerZonaProId(ev.idZonaObjetivo);
+                if (zona != null && zona.alturaActualAgua > ev.alturaPicoAlcanzada)
+                {
+                    ev.alturaPicoAlcanzada = zona.alturaActualAgua;
+                }
+            }
+
+            if (ev.tiempoTranscurrido >= ev.duracionTotal)
+            {
+                MotivoFinInundacion motivo = EsSequiaActiva() ? MotivoFinInundacion.EvaporacionPorSequia : MotivoFinInundacion.DrenajeNatural;
+
+                FinalizarEventoInundacionEnIndice(i, motivo);
             }
         }
+
+        eventosActivosCount = eventosActivos.Count;
+
+
+    }
+
+    protected void FinalizarEventoInundacionEnIndice(int indice, MotivoFinInundacion motivo)
+    {
+        if (indice < 0 || indice >= eventosActivos.Count) return;
+
+        EventoInundacionActivo ev = eventosActivos[indice];
+        eventosActivos.RemoveAt(indice);
+        eventosActivosCount = eventosActivos.Count;
     }
 }
