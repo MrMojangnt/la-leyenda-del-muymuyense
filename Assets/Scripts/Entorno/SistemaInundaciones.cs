@@ -6,6 +6,7 @@ using System.Diagnostics.Contracts;
 using Unity.Burst.CompilerServices;
 using UnityEngine.Rendering;
 using System.Data.Common;
+using JetBrains.Annotations;
 
 
 
@@ -1394,5 +1395,49 @@ public class SistemaInundaciones : MonoBehaviour
     public bool RegistrarElementoVulnerable(ElementoAfectadoAgua nuevoElemento)
     {
         if (nuevoElemento == null || string.IsNullOrWhiteSpace(nuevoElemento.idElemento)) return false;
+
+        string clave = nuevoElemento.idElemento.Trim().ToLowerInvariant();
+        nuevoElemento.idElemento = clave;
+
+        if (indiceElementosPorId.ContainsKey(clave)) return false;
+
+        nuevoElemento.profundidadMinimaAfectacion = Mathf.Max(0.02f, nuevoElemento.profundidadMinimaAfectacion);
+        nuevoElemento.tiempoMaximoInmersionSegundos = Mathf.Max(1f, nuevoElemento.tiempoMaximoInmersionSegundos);
+        nuevoElemento.saludHidrica = Mathf.Clamp01(nuevoElemento.saludHidrica);
+
+
+        if (string.IsNullOrWhiteSpace(nuevoElemento.idZonaAsignada) && nuevoElemento.objetivo != null)
+        {
+            ZonaInundable zona = BuscarZonaQueContienePosicion(nuevoElemento.objetivo.position);
+            if (zona != null)
+            {
+                nuevoElemento.idZonaAsignada = zona.idZona;
+            }
+        }
+
+        elementosAfectados.Add(nuevoElemento);
+        indiceElementosPorId[clave] = nuevoElemento;
+        return true;
+    }
+
+    public ElementoAfectadoAgua RegistrarElementoRapido(
+        string idElemento,
+        Transform objetivo,
+        TipoElementoAfectadoAgua tipo,
+        float tiempoMaximoInmersion = 25f,
+        bool destruirAlMorir = false)
+    {
+        if (string.IsNullOrWhiteSpace(idElemento) || objetivo == null) return null;
+
+        ElementoAfectadoAgua elem = new ElementoAfectadoAgua(idElemento, objetivo, tipo, tiempoMaximoInmersion);
+        elem.destruirObjetoAlMorir = destruirAlMorir;
+
+        if (!RegistrarElementoVulnerable(elem)) return null;
+        return elem;
+    }
+
+    public bool RemoverElementoVulnerable(string idElemento)
+    {
+        if 
     }
 }
