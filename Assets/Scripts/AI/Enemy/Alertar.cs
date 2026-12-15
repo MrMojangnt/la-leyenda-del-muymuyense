@@ -4,6 +4,7 @@ using UnityEngine;
 public class Alertar : MonoBehaviour
 {
     public bool Visto;
+    public bool SeEncuentraVisible;
     public Movimiento Jugador;
     public Vector2 JugadorVistoUbi;
     public GameObject AlertaPrefab;
@@ -39,6 +40,10 @@ public class Alertar : MonoBehaviour
                 Sealerto = true;
             }
         }
+        if (SeEncuentraVisible == false && Visto == true)
+        {
+            
+        }
     }
     void OnTriggerEnter2D(Collider2D collision)
     {
@@ -50,10 +55,19 @@ public class Alertar : MonoBehaviour
             JugadorVistoUbi = Jugador.transform.position;
             Visto = true;
             aparecer = true;
+            SeEncuentraVisible = true;
         }
         if (collision.CompareTag("Enemy"))
         {
             numEnemiesTST++;
+        }
+    }
+    void OnTriggerExit2D(Collider2D collision)
+    {
+        if (collision.TryGetComponent(out Movimiento Jd))
+        {
+            Jugador = null;
+            SeEncuentraVisible = false;
         }
     }
 }

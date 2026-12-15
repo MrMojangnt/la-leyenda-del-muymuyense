@@ -10,12 +10,11 @@ public class Arquero : MonoBehaviour
     public bool Huyendo= false;
     public Vector2 Direccionhuida;
     public EnemieData EnemigoStats;
-    public bool PuedePatrullar;
     public bool PuedeAlertar;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        EnemigoStats = GetComponent<DatosGeneralesEnemigos>().Enemigos;
+        EnemigoStats = GetComponentInParent<DatosGeneralesEnemigos>().Enemigos;
         velocidad = EnemigoStats.speed;
         
     }

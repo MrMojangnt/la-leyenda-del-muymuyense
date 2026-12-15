@@ -3,10 +3,16 @@ using UnityEngine;
 public class DatosGeneralesEnemigos : MonoBehaviour
 {
     public EnemieData Enemigos;
+    public bool PuedePatrullar;
+    public int vida;
+    public int strenght;
+    public int defense;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+        vida = Enemigos.maxHP;
+        strenght = Enemigos.strenght;
+        defense = Enemigos.defense;
     }
 
     // Update is called once per frame

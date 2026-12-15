@@ -2,13 +2,13 @@ using UnityEngine;
 
 public class RegresarPuntoSpawn : MonoBehaviour
 {
-    public PatrullarArquero patrullar;
+    public Patrullar patrullar;
     public bool OnSpawn = true;
     public Vector2 DirSpawn;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        patrullar = GetComponent<PatrullarArquero>();
+        patrullar = GetComponent<Patrullar>();
     }
 
     // Update is called once per frame

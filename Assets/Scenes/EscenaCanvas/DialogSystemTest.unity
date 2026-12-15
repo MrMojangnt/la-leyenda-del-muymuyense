@@ -60501,9 +60501,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Alertar
   Visto: 0
+  SeEncuentraVisible: 0
   Jugador: {fileID: 0}
-  JugadorVistoUbi: {fileID: 0}
+  JugadorVistoUbi: {x: 0, y: 0}
   AlertaPrefab: {fileID: 1288295396}
+  Area: {fileID: 0}
+  timering: 0
+  Sealerto: 0
+  numEnemiesTST: 0
 --- !u!1 &197472443
 GameObject:
   m_ObjectHideFlags: 0
@@ -1955481,6 +1955486,7 @@ GameObject:
   - component: {fileID: 1102281554}
   - component: {fileID: 1102281555}
   - component: {fileID: 1102281556}
+  - component: {fileID: 1102281557}
   m_Layer: 0
   m_Name: Archer_0
   m_TagString: Enemy
@@ -1955685,6 +1955691,20 @@ MonoBehaviour:
   patrullar: {fileID: 0}
   OnSpawn: 1
   DirSpawn: {x: 0, y: 0}
+--- !u!114 &1102281557
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1102281549}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1796e0d00431e4fd391f473f07cdff2c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DatosGeneralesEnemigos
+  Enemigos: {fileID: 11400000, guid: d3e712f1fb86f4e84ad921a6572f9e2e, type: 2}
+  PuedePatrullar: 1
 --- !u!1 &1108977180
 GameObject:
   m_ObjectHideFlags: 0
@@ -2158735,7 +2158755,6 @@ MonoBehaviour:
   Huyendo: 0
   Direccionhuida: {x: 0, y: 0}
   EnemigoStats: {fileID: 11400000, guid: d3e712f1fb86f4e84ad921a6572f9e2e, type: 2}
-  PuedePatrullar: 1
   PuedeAlertar: 0
 --- !u!212 &2066280588
 SpriteRenderer:
@@ -2161141,7 +2161160,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6222412706884658204, guid: 38682a1fa0c6644128eca52304cf155d, type: 3}
       propertyPath: TiempoEnELQueTerminaraTimerSR
-      value: 0.06
+      value: 0.158
       objectReference: {fileID: 0}
     - target: {fileID: 9197679267383742483, guid: 38682a1fa0c6644128eca52304cf155d, type: 3}
       propertyPath: m_Name

@@ -8,9 +8,11 @@ public class DisparadorAlerta : MonoBehaviour
     public EnemieData enemies;
     public Vector2 dir;
     public bool Llegar;
+    public float timering;
     void Start()
     {
         enemies = GetComponent<DatosGeneralesEnemigos>().Enemigos;
+        Llegar = false;
     }
 
     // Update is called once per frame
@@ -20,9 +22,14 @@ public class DisparadorAlerta : MonoBehaviour
         {
             if (alerto.Sealerto == true && Llegar == false)
             {
+                timering += Time.deltaTime;
                 dir = ((Vector2)alerto.JugadorVistoUbi).normalized;
                 transform.position += (Vector3)(dir * enemies.speed * Time.deltaTime);
-                
+                if (timering >= 4)
+                {
+                    timering = 0;
+                    Llegar = true;
+                }
             }
         }
     }
