@@ -1,4 +1,5 @@
 using TMPro;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -8,6 +9,7 @@ public struct SlotGrimorioUI
     public GameObject slot;
     public Image IconoItem;
     public Text InfoItem;
+    public bool ItemCompleto;
 }
 
 
@@ -21,6 +23,9 @@ public class InteractuableMesaAlquimia : MonoBehaviour
     public int indice;//para los numeros de pagina ya me duele la espalda chucha
     public int MaxPage;//para saber cuando mostrar la pagina de la receta desconocida
     public bool ExisteReceta;
+    public bool PuedeCraftear;
+    public bool LibroAbierto;
+
     public ItemPociones[] ItemsDisponibles;
 
     [Header("PaginaPresentacion")]
@@ -37,6 +42,7 @@ public class InteractuableMesaAlquimia : MonoBehaviour
     //pagina derecha
     public TMP_Text TituloPaginaDerecha;
     public SlotGrimorioUI[] Slot;
+    public Button botonCraftear;
 
     [Header("Vista Receta Desconocida")]
     public GameObject PaginaRecetaDesconocida;
@@ -54,6 +60,7 @@ public class InteractuableMesaAlquimia : MonoBehaviour
 
     void Start()
     {
+        LibroAbierto = true;
         if(jugadorObject == null)
         {
             jugadorObject = GameObject.FindGameObjectWithTag("Player");
@@ -76,7 +83,7 @@ public class InteractuableMesaAlquimia : MonoBehaviour
 
     private void BajarIndice(){indice--; CambiarPagina();}
     private void SubirIndice(){indice++; CambiarPagina();}
-    private void Salir() {Destroy(gameObject);}
+    private void Salir() {LibroAbierto = false; Destroy(gameObject);}
 
     private void ValidarIndice()
     {
@@ -227,6 +234,16 @@ public class InteractuableMesaAlquimia : MonoBehaviour
 
             GrimorioParent.enabled = true;
         }
+    }
+
+    public bool EmpezarCrafteo()
+    {
+        for(int i = 0; i < Slot.Length; i++)
+        {
+            if(Slot[i].ItemCompleto == false) return false;
+        }
+
+        return true;
     }
 
     public Canvas BuscarLifeHealthBar()

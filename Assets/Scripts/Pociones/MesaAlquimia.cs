@@ -9,6 +9,8 @@ public class MesaAlquimia : MonoBehaviour
     public Image progressPotionBar;
     public Image panelMesaAlquimia;
 
+    public bool LibroAbierto;
+
     public Collider2D colliderMesaAlquimia;
     
     
@@ -27,15 +29,22 @@ public class MesaAlquimia : MonoBehaviour
         posPrefabLibroRecetasAlquimia.y  = 239f;
         posPrefabLibroRecetasAlquimia.z = 0f;
 
-        progressPotionBar.enabled = false;//para que esté desactivado mientras no esté crafteandose
+        if(progressPotionBar != null)
+        {
+            progressPotionBar.enabled = false;//para que esté desactivado mientras no esté crafteandose
+        }
         
         
-        
+    
     }   
 
     private void Update()
     {
         ActualizarPotionBar();
+        if(InteractuableScript != null)
+        {
+            LibroAbierto = InteractuableScript.LibroAbierto;
+        }
     }
 
     private void SetearPrefab()
@@ -44,9 +53,15 @@ public class MesaAlquimia : MonoBehaviour
         
     }
 
-    void OnClick()
+    void OnMouseDown()
     {
-        Instantiate(prefabLibroRecetasAlquimia, posPrefabLibroRecetasAlquimia, Quaternion.identity);
+        Debug.Log("Has clickeado");
+        if(LibroAbierto == false)
+        {
+            Instantiate(prefabLibroRecetasAlquimia, posPrefabLibroRecetasAlquimia, Quaternion.identity);
+            LibroAbierto = true;
+        }
+
     }
 
     private void ActualizarPotionBar()
@@ -78,6 +93,10 @@ public class MesaAlquimia : MonoBehaviour
         
     }
 
+    private void VolverFalseLibroAbierto()
+    {
+        LibroAbierto = false;
+    }
     private void TerminarCrafteo()
     {
         pocionEnCurso = false;
