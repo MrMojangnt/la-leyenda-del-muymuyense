@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class Patrullar : MonoBehaviour
 {
-    public DatosGeneralesEnemigos arqueroVelocidad;
+    public DatosGeneralesEnemigos DatosEnemigo;
     public float velocidad;
     [SerializeField]private Collider2D AreaDeSpawn;
     public GameObject ObjetoSpawn;
@@ -17,8 +17,8 @@ public class Patrullar : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        arqueroVelocidad = GetComponent<DatosGeneralesEnemigos>();
-        velocidad = arqueroVelocidad.Enemigos.speed;
+        DatosEnemigo = GetComponent<DatosGeneralesEnemigos>();
+        velocidad = DatosEnemigo.Enemigos.speed;
         PosicionSpawn = ObjetoSpawn.GetComponent<Transform>().position;
         AreaDeSpawn = ObjetoSpawn.GetComponent<Collider2D>();
         Spawn = GetComponent<RegresarPuntoSpawn>();
@@ -27,7 +27,7 @@ public class Patrullar : MonoBehaviour
     // Update is called once per frame
      void Update()
     {
-            if (arqueroVelocidad.PuedePatrullar != false){
+            if (DatosEnemigo.PuedePatrullar != false){
             if (AreaDeSpawn == null)
             {
                 Debug.LogWarning("No se ha asignado un area de spawn para el arquero " + gameObject.name);
@@ -57,7 +57,7 @@ public class Patrullar : MonoBehaviour
                 Esperar(0.3f);
                 return;
             }
-            if (arqueroVelocidad.PuedePatrullar == true && Spawn.OnSpawn == true)
+            if (DatosEnemigo.PuedePatrullar == true && Spawn.OnSpawn == true)
             {
                 Mover(nueva);
             }

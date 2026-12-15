@@ -1,3 +1,4 @@
+using System.Threading;
 using UnityEngine;
 
 public class RegresarPuntoSpawn : MonoBehaviour
@@ -5,19 +6,43 @@ public class RegresarPuntoSpawn : MonoBehaviour
     public Patrullar patrullar;
     public bool OnSpawn = true;
     public Vector2 DirSpawn;
+    public float tiempoParaAsentarse;
+
+    private Collider2D zona;
+    private bool regresando = false;
+    private float timering = 0f;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         patrullar = GetComponent<Patrullar>();
+        zona = patrullar.ObjetoSpawn.GetComponent<Collider2D>();
     }
 
     // Update is called once per frame
     void Update()
     {
-        OnSpawn = patrullar.ObjetoSpawn.GetComponent<ZonaSpawnNoSalir>().IsDentro;
-        if (OnSpawn == false)
+        if (zona == null) return;
+
+        bool dentro = zona.OverlapPoint(transform.position);
+
+        if (!dentro)
         {
-            DirSpawn = ((Vector2)(patrullar.ObjetoSpawn.transform.position)*2).normalized ;
+            regresando = true;
+            timering = 0f;
+        } else if (regresando)
+        {
+            timering += Time.deltaTime;
+            if (timering >= tiempoParaAsentarse)
+            {
+                regresando = false;
+                timering = 0f;
+            }
+        }
+
+        OnSpawn = !regresando;
+        if (regresando)
+        {
+            DirSpawn = ((Vector2)patrullar.ObjetoSpawn.transform.position - (Vector2)transform.position).normalized ;
             transform.position += (Vector3)(DirSpawn * patrullar.velocidad * Time.deltaTime);
         }
     }

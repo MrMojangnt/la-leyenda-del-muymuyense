@@ -5,7 +5,7 @@ public class HealthBar: MonoBehaviour
 {
     public Image Lifefill;
     
-    private Characters HealthCharacter;
+    public Characters HealthCharacter;
     private float vidaMaxima;
     private bool isAnEnemy;
     

@@ -12,11 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6d2524c787c7412b2a0be7f8ad3fcf88, type: 3}
   m_Name: EnemieData
   m_EditorClassIdentifier: Assembly-CSharp::EnemieData
-  raza: 0
+  raza: 6
   Name: 
   strenght: 0
-  speed: 0
+  speed: 3
   defense: 0
-  maxHP: 0
+  maxHP: 25
   xp_otorged: 0
   cooldownAtaque: 0
