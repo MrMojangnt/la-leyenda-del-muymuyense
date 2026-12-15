@@ -1,8 +1,5 @@
 using UnityEngine;
 using UnityEngine.Tilemaps;
-using System.Numerics;
-using UnityEditor.Localization.Plugins.XLIFF.V20;
-using JetBrains.Annotations;
 
 
 
@@ -89,5 +86,15 @@ public class BosqueTilemap : MonoBehaviour
             }
         }
     }
-    
+    [ContextMenu("Borrar bosque")]
+    public void Borrar()
+    {
+        if(tilemapArboles == null) return;
+
+        Vector3 a = tilemapArboles.CellToWorld(new Vector3Int(origen.x, origen.y, 0));
+        Vector3 b = tilemapArboles.CellToWorld(new Vector3Int(origen.x + tamano.x, origen.y + tamano.y, 0));
+
+        Gizmos.color = new Color(0f, 1f, 0f, 0.5f);
+        Gizmos.DrawWireCube((a + b) * 0.5f, new Vector3(Mathf.Abs(b.x - a.x), Mathf.Abs(b.y - a.y), 0f));
+    }
 }
