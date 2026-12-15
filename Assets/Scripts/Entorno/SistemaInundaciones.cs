@@ -377,6 +377,7 @@ public class SistemaInundaciones : MonoBehaviour
             ValidarIntegridadZonas();
         }
         ReconstruirIndiceZonas();
+        ReconstruirIndiceElementos();
         InicializarPlanosAguaZonas();
 
         ProgramarProximaEvaluacionDesborde();
@@ -1316,5 +1317,82 @@ public class SistemaInundaciones : MonoBehaviour
         }
     }
     
-     
+    
+    // parte de la gestion y el registro de elementos vulnerables
+
+    public void ValidarIntegridadElementos()
+    {
+        HashSet<string> idsVistos = new HashSet<string>();
+
+        for (int i = elementosAfectados.Count - 1; i>= 0; i--)
+        {
+            ElementoAfectadoAgua elem = elementosAfectados[i];
+
+            if (elem == null)
+            {
+                elementosAfectados.RemoveAt(i);
+                continue;
+            }
+
+            if (string.IsNullOrWhiteSpace(elem.idElemento))
+            {
+                elem.idElemento = $"elem_agua_{i}";
+            }
+            else
+            {
+                elem.idElemento = elem.idElemento.Trim().ToLowerInvariant();
+            }
+
+            if (idsVistos.Contains(elem.idElemento))
+            {
+                elementosAfectados.RemoveAt(i);
+                continue;
+            }
+            idsVistos.Add(elem.idElemento);
+
+            elem.profundidadMinimaAfectacion = Mathf.Max(0.02f, elem.profundidadMinimaAfectacion);
+            elem.tiempoMaximoInmersionSegundos = Mathf.Max(1f, elem.tiempoMaximoInmersionSegundos);
+            elem.tasaRecuperacionEnSeco = Mathf.Max(0f, elem.tasaRecuperacionEnSeco);
+            elem.saludHidrica = Mathf.Clamp01(elem.saludHidrica);
+            elem.tiempoSumergidoAcumulado = Mathf.Max(0f, elem.tiempoSumergidoAcumulado);
+
+            if (string.IsNullOrWhiteSpace(elem.idZonaAsignada) && elem.objetivo != null)
+            {
+                ZonaInundable zonaContenedora = BuscarZonaQueContienePosicion(elem.objetivo.position);
+                if (zonaContenedora != null)
+                {
+                    elem.idZonaAsignada = elem.idZonaAsignada.Trim().ToLowerInvariant();
+                }
+            }
+
+            else if (!string.IsNullOrWhiteSpace(elem.idZonaAsignada))
+            {
+                elem.idZonaAsignada = elem.idZonaAsignada.Trim().ToLowerInvariant();
+            }
+        }
+    }
+
+    public void ReconstruirIndiceElementos()
+    {
+        indiceElementosPorId.Clear();
+
+        for (int i = 0; i < elementosAfectados.Count; i++)
+        {
+            ElementoAfectadoAgua elem = elementosAfectados[i];
+            if (elem == null || string.IsNullOrWhiteSpace(elem.idElemento)) continue;
+            indiceElementosPorId[elem.idElemento] = elem;
+        }
+    }
+
+    public ElementoAfectadoAgua obtenerElementoPorId(string idElemento)
+    {
+        if (string.IsNullOrWhiteSpace(idElemento)) return null;
+        string clave = idElemento.Trim().ToLowerInvariant();
+        indiceElementosPorId.TryGetValue(clave, out ElementoAfectadoAgua elem);
+    }
+
+    public bool RegistrarElementoVulnerable(ElementoAfectadoAgua nuevoElemento)
+    {
+        if (nuevoElemento == null || string.IsNullOrWhiteSpace(nuevoElemento.idElemento)) return false;
+    }
 }
