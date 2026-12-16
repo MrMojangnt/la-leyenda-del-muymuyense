@@ -9,7 +9,9 @@ public class MesaAlquimia : MonoBehaviour
     public Image progressPotionBar;
     public Image panelMesaAlquimia;
 
-    public GameObject jugadorObject;
+    private GameObject jugadorObject;
+    private mainCharacter jugadorScript;
+    private GameObject jugadorHealthBar;
 
     public bool LibroAbierto;
 
@@ -20,16 +22,25 @@ public class MesaAlquimia : MonoBehaviour
     //contenedor del prefab
     public GameObject prefabLibroRecetasAlquimia;
     private Vector3 posPrefabLibroRecetasAlquimia;
-    private InteractuableMesaAlquimia InteractuableScript;
 
     private GameObject Instancia;
 
 
     private void Start()
     {
-        if(jugadorObject != null)
+        jugadorObject = GameObject.FindGameObjectWithTag("Player");
+
+        if(jugadorObject == null) Debug.Log("XD COMO NO VA A HABER JUGADOR");
+
+        jugadorScript = jugadorObject.GetComponentInParent<mainCharacter>();
+                
+        foreach(Transform children in jugadorObject.transform)
         {
-            var HealthBar= jugadorObject;
+            if(children.CompareTag("HealthBar") == true)
+            {
+                jugadorHealthBar = children.gameObject;
+                break;
+            }
         }
 
         if(prefabLibroRecetasAlquimia == null) return;
@@ -46,9 +57,10 @@ public class MesaAlquimia : MonoBehaviour
     
     }   
 
-    private void Update()
+    private void FixedUpdate()
     {
         ActualizarPotionBar();
+        VerificarLibroAbierto();
     }
 
     private void SetearPrefab()
@@ -59,14 +71,13 @@ public class MesaAlquimia : MonoBehaviour
 
     void OnMouseDown()
     {
-        LibroAbierto = VerificarLibroAbierto();
         Debug.Log("Has clickeado");
         if(LibroAbierto == false)
         {
             Instancia = Instantiate(prefabLibroRecetasAlquimia, posPrefabLibroRecetasAlquimia, Quaternion.identity);
             Instancia.transform.SetParent(gameObject.transform);
 
-            
+            MarcarActivo();
             
         }
 
@@ -79,10 +90,13 @@ public class MesaAlquimia : MonoBehaviour
 
         if(grimorio == null)
         {
+            LibroAbierto = false;
             return false;
         }
         else
         {
+            LibroAbierto = true;
+
             return true;
         }
     }
@@ -116,10 +130,7 @@ public class MesaAlquimia : MonoBehaviour
         
     }
 
-    private void VolverFalseLibroAbierto()
-    {
-        LibroAbierto = false;
-    }
+
     private void TerminarCrafteo()
     {
         pocionEnCurso = false;
@@ -135,4 +146,32 @@ public class MesaAlquimia : MonoBehaviour
         return true;
     }
     
+    public Canvas BuscarLifeHealthBar()
+    {
+        var CanvasEnJugadorObject = jugadorObject.transform.GetComponentsInChildren<Canvas>();
+
+        foreach(Canvas CanvasObjects in CanvasEnJugadorObject)
+        {
+            if(CanvasObjects.CompareTag("HealthBar") == true)
+            {
+                return CanvasObjects;
+            }
+        }
+
+        return null;
+    }
+
+    public void MarcarActivo()
+    {
+        LibroAbierto = true;
+        if(LibroAbierto == true)
+        {
+            var barrita = BuscarLifeHealthBar();
+
+            barrita.enabled = false;
+
+            jugadorScript._speed = 0f;
+        }
+    }
+
 }

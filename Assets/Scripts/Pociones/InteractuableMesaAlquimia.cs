@@ -71,7 +71,6 @@ public class InteractuableMesaAlquimia : MonoBehaviour
         indice = 1;
         (MaxPage, ExisteReceta) = ObtenerMaxPageyRecetaExiste();
 
-        MarcarActivo();
         CambiarPagina();
         //Asignar botones
         botonAnterior.onClick.AddListener(BajarIndice);
@@ -221,19 +220,7 @@ public class InteractuableMesaAlquimia : MonoBehaviour
 
         }
     }
-    public void MarcarActivo()
-    {
-        //isactive = tatatata
-        if(IsActive == true)
-        {
-            var barrita = BuscarLifeHealthBar();
-
-            barrita.enabled = false; //para que la barra de vida no se vea mientras el está haciendo la pocion
-
-            GrimorioParent.enabled = true;
-        }
-    }
-
+    
     public bool EmpezarCrafteo()
     {
         for(int i = 0; i < Slot.Length; i++)
@@ -244,22 +231,5 @@ public class InteractuableMesaAlquimia : MonoBehaviour
         return true;
     }
 
-    public Canvas BuscarLifeHealthBar()
-    {
-        Canvas HealthBarPlayer = null;
-        var CanvasEnJugadorObject = jugadorObject.transform.GetComponentsInChildren<Canvas>(true);
-
-        foreach(var i in CanvasEnJugadorObject)
-        {
-            if(i.CompareTag("HealthBar") == true)
-            {
-                HealthBarPlayer = i;
-                break;
-            }
-        }
-
-
-
-        return HealthBarPlayer;
-    }
+    
 }
