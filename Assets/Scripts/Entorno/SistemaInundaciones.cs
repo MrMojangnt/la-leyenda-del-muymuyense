@@ -1390,6 +1390,7 @@ public class SistemaInundaciones : MonoBehaviour
         if (string.IsNullOrWhiteSpace(idElemento)) return null;
         string clave = idElemento.Trim().ToLowerInvariant();
         indiceElementosPorId.TryGetValue(clave, out ElementoAfectadoAgua elem);
+        return elem;
     }
 
     public bool RegistrarElementoVulnerable(ElementoAfectadoAgua nuevoElemento)
@@ -1438,6 +1439,119 @@ public class SistemaInundaciones : MonoBehaviour
 
     public bool RemoverElementoVulnerable(string idElemento)
     {
-        if 
+        if (string.IsNullOrWhiteSpace(idElemento)) return false;
+        string clave = idElemento.Trim().ToLowerInvariant();
+
+        if (!indiceElementosPorId.TryGetValue(clave, out ElementoAfectadoAgua elem)) return false;
+
+        indiceElementosPorId.Remove(clave);
+        elementosAfectados.Remove(elem);
+        return true;
+    }
+
+    public int LimpiarElementosNulosODestruidos()
+    {
+        int removidos = 0;
+
+        for (int i = elementosAfectados.Count - 1; i >= 0; i--)
+        {
+            ElementoAfectadoAgua elem = elementosAfectados[i];
+            if (elem == null || elem.objetivo == null)
+            {
+                if (elem != null && !string.IsNullOrWhiteSpace(elem.idElemento))
+                {
+                    indiceElementosPorId.Remove(elem.idElemento);
+                }
+                elementosAfectados.RemoveAt(i);
+                removidos++;
+            }
+        }
+
+        return removidos;
+    }
+
+    public ZonaInundable BuscarZonaQueContienePosicion(Vector3 posicionMundo)
+    {
+        for (int i = 0; i < zonasInundables.Count; i++)
+        {
+            ZonaInundable zona = zonasInundables[i];
+            if (zona == null || zona.volumenZona == null) continue;
+
+            if (zona.volumenZona.bounds.Contains(posicionMundo))
+            {
+                return zona;
+            }
+        }
+        return null;
+    }
+
+    public void ReasignarZonasDeElementos()
+    {
+        for (int i = 0; i < elementosAfectados.Count; i++)
+        {
+            ElementoAfectadoAgua elem = elementosAfectados[i];
+            if (elem == null || elem.objetivo == null) continue;
+
+            ZonaInundable zona = BuscarZonaQueContienePosicion(elem.objetivo.position);
+            elem.idZonaAsignada = zona != null ? zona.idZona : "";
+        }
+    }
+
+    public void ObtenerElementosPorTipo(TipoElementoAfectadoAgua tipo, List<ElementoAfectadoAgua> resultado)
+    {
+        if (resultado == null) return;
+        resultado.Clear();
+
+        for (int i = 0; i < elementosAfectados.Count; i++)
+        {
+            ElementoAfectadoAgua elem = elementosAfectados[i];
+            if (elem != null && elem.tipo == tipo)
+            {
+                resultado.Add(elem);
+            }
+        }
+    }
+
+    public void ObtenerElementosPorEstado(EstadoElementoSumergido estado, List<ElementoAfectadoAgua> resultado)
+    {
+        if (resultado == null) return;
+        resultado.Clear();
+
+        for (int i = 0; i < elementosAfectados.Count; i++)
+        {
+            ElementoAfectadoAgua elem = elementosAfectados[i];
+            if (elem != null && elem.estadoActual == estado)
+            {
+                resultado.Add(elem);
+            }
+        }
+    }
+
+    public int ObtenerCantidadElementosPorEstado(EstadoElementoSumergido estado)
+    {
+        int conteo = 0;
+        for (int i = 0; i < elementosAfectados.Count; i++)
+        {
+            ElementoAfectadoAgua elem = elementosAfectados[i];
+            if (elem != null && elem.estadoActual == estado)
+            {
+                conteo++;
+            }
+
+        }
+        return conteo;
+    }
+
+    public bool RestaurarSaludElemento(string idElemento)
+    {
+        ElementoAfectadoAgua elem = obtenerElementoPorId(idElemento);
+        if (elem == null) return false;
+
+        elem.saludHidrica = 1f;
+        elem.tiempoSumergidoAcumulado = 0f;
+        elem.estaSumergido = false;
+        elem.profundidadActual = 0f;
+        elem.estadoActual = EstadoElementoSumergido.Saludable;
+        return true;
     }
 }
