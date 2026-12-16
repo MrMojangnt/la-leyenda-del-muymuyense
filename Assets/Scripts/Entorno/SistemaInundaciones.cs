@@ -1716,6 +1716,68 @@ public class SistemaInundaciones : MonoBehaviour
 
     protected void AplicarMuerteOPudricionElemento(ElementoAfectadoAgua elem)
     {
-        if
+        if (elem == null) return;
+
+        elem.saludHidrica = 0f;
+        elem.estadoActual = EstadoElementoSumergido.PodridoOMuerto;
+
+        if (elem.tipo == TipoElementoAfectadoAgua.FogataOFuego)
+        {
+            totalFuegosApagados++;
+            OnFuegoApagadoPorAgua?.Invoke(elem);
+        }
+
+        else
+        {
+            totalElementosPerdidos++;
+            RegistrarPerdidasEnEventosDeZona(elem.idZonaAsignada);
+            OnElementoPodridoOMuerto?.Invoke(elem);
+        }
+
+        if (elem.destruirObjetoAlMorir && elem.objetivo != null)
+        {
+            Destroy(elem.objetivo.gameObject);
+        }
+    }
+
+    protected void RegistrarPerdidaEnEventosDeZona(string idZona)
+    {
+        if (eventosActivos.Count == 0) return;
+
+        for (int i = 0; i < eventosActivos.Count; i++)
+        {
+            EventoInundacionActivo ev = eventosActivos[i];
+            if (ev == null) continue;
+            if (ev.faseActual == FaseEventoInundacion.Finalizado || ev.faseEventoInundacion.Inactivo) continue;
+
+            if (string.IsNullOrEmpty(ev.idZonaObjetivo) || ev.idZonaObjetivo == idZona)
+            {
+                ev.elementosPerdidosDuranteEvento++;
+            }
+        }
+    }
+
+    public bool ForzarPudricionElemento(string idElemento)
+    {
+        ElementoAfectadoAgua elem = obtenerElementoPorId(idElemento);
+        if (elem == null || elem.EstaMuertoOPodrido) return false;
+
+        EstadoElementoSumergido estadoPrevio = elem.estadoActual;
+        elem.saludHidrica = 0f;
+        elem.estadoActual = EstadoElementoSumergido.PodridoOMuerto;
+
+        if (estadoPrevio != elem.estadoActual)
+        {
+            OnEstadoElementoCambiado?.Invoke(elem, elem.estadoActual);
+        }
+
+        AplicarMuerteOPudricionElemento(elem);
+        return true;
+    }
+
+    public int ApagarTodosLosFuegosEnZona(string idZona)
+    {
+        if (string.IsNullOrWhiteSpace(idZona)) return 0;
+        string clave = idZona
     }
 }
