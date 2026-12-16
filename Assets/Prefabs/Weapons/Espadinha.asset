@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   weaponImage: {fileID: 8609469980579411952, guid: bf1fffb56f1348aa3b8c20befca6f348, type: 3}
   nombre: Espadinha
-  damage: 15
+  damage: 18
   potencia: 0
   durabilidad: 180
   alcance: 1.8

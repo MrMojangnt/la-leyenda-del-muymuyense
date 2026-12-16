@@ -96,4 +96,20 @@ public static class MyUtilities
         }
     }
 
+    public static bool VerificarDistancia(GameObject jugador, GameObject target, float distanciaValida)
+    {
+        Vector3 posJugador = jugador.transform.position;
+        Vector3 posTarget = target.transform.position;
+
+        float Distancia = Vector3.Distance(posJugador, posTarget);
+
+        if(Distancia <= distanciaValida)
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
 }

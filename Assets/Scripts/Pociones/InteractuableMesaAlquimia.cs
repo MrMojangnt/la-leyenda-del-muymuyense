@@ -7,7 +7,8 @@ public struct SlotGrimorioUI
 {
     public GameObject slot;
     public Image IconoItem;
-    public TextMeshPro InfoItem;
+    public Text InfoItem;
+    public bool ItemCompleto;
 }
 
 
@@ -21,33 +22,37 @@ public class InteractuableMesaAlquimia : MonoBehaviour
     public int indice;//para los numeros de pagina ya me duele la espalda chucha
     public int MaxPage;//para saber cuando mostrar la pagina de la receta desconocida
     public bool ExisteReceta;
+    public bool PuedeCraftear;
+
     public ItemPociones[] ItemsDisponibles;
 
     [Header("PaginaPresentacion")]
     public GameObject PaginaPresentacion;
-    public TextMeshPro TituloPaginaPresentacion;
+    public TMP_Text TituloPaginaPresentacion;
 
     [Header("Vista Recetas Conocidas")]
     public GameObject PaginaRecetaConocida;
     //pagina izquierda
     public Image IconoPocion;
-    public TextMeshPro NombrePocion;
-    public TextMeshPro DescripcionPocion;
+    public TMP_Text NombrePocion;
+    public TMP_Text DescripcionPocion;
 
     //pagina derecha
-    public Text TituloPaginaDerecha;
+    public TMP_Text TituloPaginaDerecha;
     public SlotGrimorioUI[] Slot;
+    public Button botonCraftear;
 
     [Header("Vista Receta Desconocida")]
     public GameObject PaginaRecetaDesconocida;
     //Pagina izquierda
-    public TextMeshPro TituloPaginaIzquierdaRecetaDesconocida;
+    public TMP_Text TituloPaginaIzquierdaRecetaDesconocida;
     //Pagina derecha
-    public TextMeshPro TituloPaginaDerechaRecetaDesconocida;
+    public TMP_Text TituloPaginaDerechaRecetaDesconocida;
 
     [Header("Botones Navegación")]
     public Button botonAnterior;
     public Button botonSiguiente;
+    public Button botonSalir;
     
 
 
@@ -64,13 +69,18 @@ public class InteractuableMesaAlquimia : MonoBehaviour
         }
         indice = 1;
         (MaxPage, ExisteReceta) = ObtenerMaxPageyRecetaExiste();
+
+        CambiarPagina();
+        SetearTexto();
         //Asignar botones
         botonAnterior.onClick.AddListener(BajarIndice);
         botonSiguiente.onClick.AddListener(SubirIndice);
+        botonSalir.onClick.AddListener(Salir);
     }
 
     private void BajarIndice(){indice--; CambiarPagina();}
     private void SubirIndice(){indice++; CambiarPagina();}
+    private void Salir() {Destroy(gameObject);}
 
     private void ValidarIndice()
     {
@@ -83,6 +93,7 @@ public class InteractuableMesaAlquimia : MonoBehaviour
             indice = MaxPage;
         }
     }
+
     private void CambiarPagina()
     {
         ValidarIndice();
@@ -92,28 +103,39 @@ public class InteractuableMesaAlquimia : MonoBehaviour
             PaginaPresentacion.SetActive(true);
             PaginaRecetaConocida.SetActive(false);
             PaginaRecetaDesconocida.SetActive(false);
+
+            botonAnterior.enabled = false;
+            botonSiguiente.enabled = true;
         }
-        else if(indice == 2)
+        else if(indice  >= 2 && indice < MaxPage && ExisteReceta == true)
         {
             PaginaPresentacion.SetActive(false);
-            if(ExisteReceta == true)
+            PaginaRecetaConocida.SetActive(true);
+            PaginaRecetaDesconocida.SetActive(false);
+
+            botonAnterior.enabled = true;
+            botonSiguiente.enabled = true;
+            if(libroRecetas!= null && libroRecetas.recetas != null && libroRecetas.recetas.Count > 0)
             {
-                PaginaRecetaConocida.SetActive(true);
-                PaginaRecetaDesconocida.SetActive(false);
-            }
-            else
-            {
-                PaginaRecetaConocida.SetActive(false);
-                PaginaRecetaDesconocida.SetActive(true);
+                int temp = indice -2;
+                if(temp >= 0 && temp < libroRecetas.recetas.Count)
+                {
+                    SetearRecetas();
+                    SetearSlots(libroRecetas.recetas[temp]);
+                }
             }
         }
-        else if(indice == MaxPage)
+        else if(indice >= 2 && indice == MaxPage)
         {
             PaginaPresentacion.SetActive(false);
             PaginaRecetaConocida.SetActive(false);
             PaginaRecetaDesconocida.SetActive(true);
+        
+            botonAnterior.enabled = true;
+            botonSiguiente.enabled = false;
         }
     }
+
 
     private (int, bool) ObtenerMaxPageyRecetaExiste()
     {
@@ -153,6 +175,10 @@ public class InteractuableMesaAlquimia : MonoBehaviour
 
         if(libroRecetas.recetas.Count == 0) return;
         var temp = indice -2;
+
+        if(temp < 0 || temp >= libroRecetas.recetas.Count) return;
+
+        if(libroRecetas.recetas[temp] == null || libroRecetas.recetas[temp].pocionResultante == null) return;
 
         //paginas izquierdas
         IconoPocion.sprite = libroRecetas.recetas[temp].pocionResultante.pocionImagen;
@@ -195,38 +221,31 @@ public class InteractuableMesaAlquimia : MonoBehaviour
 
             if(tieneMaterial == false) continue;
 
+            MaterialItem materialReceta = receta.MaterialesRequeridos[i];
+            ItemPociones itemInfo = ObtenerItemPorMaterial(materialReceta);
 
-        }
-    }
-    public void MarcarActivo()
-    {
-        //isactive = tatatata
-        if(IsActive == true)
-        {
-            var barrita = BuscarLifeHealthBar();
-
-            barrita.enabled = false; //para que la barra de vida no se vea mientras el está haciendo la pocion
-
-            GrimorioParent.enabled = true;
-        }
-    }
-
-    public Canvas BuscarLifeHealthBar()
-    {
-        Canvas HealthBarPlayer = null;
-        var CanvasEnJugadorObject = jugadorObject.transform.GetComponentsInChildren<Canvas>(true);
-
-        foreach(var i in CanvasEnJugadorObject)
-        {
-            if(i.CompareTag("HealthBar") == true)
+            if(Slot[i].IconoItem != null)
             {
-                HealthBarPlayer = i;
-                break;
+                Slot[i].IconoItem.sprite = itemInfo != null ? itemInfo.ItemImagen : null;
             }
+            
+            if(Slot[i].InfoItem != null)
+            {
+                Slot[i].InfoItem.text = itemInfo != null ? itemInfo.nombreItem : materialReceta.ToString();
+            }
+
+        }
+    }
+    
+    public bool EmpezarCrafteo()
+    {
+        for(int i = 0; i < Slot.Length; i++)
+        {
+            if(Slot[i].ItemCompleto == false) return false;
         }
 
-
-
-        return HealthBarPlayer;
+        return true;
     }
+
+    
 }
