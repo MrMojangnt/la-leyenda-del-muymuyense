@@ -5191,7 +5191,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InteractuablePlayer
   CanInteract: 1
-  ObjetoInteractuador: {fileID: 2117105947}
+  ObjetoInteractuador: {fileID: 0}
   UbicacionNPC: {fileID: 0}
   PanelDeDialogo: {fileID: 0}
   TextoDeDialogo: {fileID: 0}
@@ -16672,7 +16672,6 @@ GameObject:
   m_Component:
   - component: {fileID: 2117105946}
   - component: {fileID: 2117105945}
-  - component: {fileID: 2117105947}
   - component: {fileID: 2117105948}
   - component: {fileID: 2117105949}
   m_Layer: 0
@@ -16757,37 +16756,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2117105947
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2117105944}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c4bf91adcc9aa4e208c3893226b4485b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Interactuador
-  IsDialog: 0
-  IsInteractuable: 1
-  AleatoriosDialogos: 0
-  Dialogos: []
-  ImagenDelNpc: {fileID: 0}
-  NombreDelNpc: juanito
-  rol: 0
-  DatosVendedor:
-    CantidadProductos: 0
-    Productos: []
-  DatosCazaRecompensas:
-    cazados: []
-  DatosCriminal:
-    cazado: {fileID: 0}
-    visto: 0
-  DatosNoPlayableCharacter:
-    Gustos: {fileID: 0}
-  DatosDelContratista:
-    oficio: {fileID: 0}
 --- !u!61 &2117105948
 BoxCollider2D:
   m_ObjectHideFlags: 0

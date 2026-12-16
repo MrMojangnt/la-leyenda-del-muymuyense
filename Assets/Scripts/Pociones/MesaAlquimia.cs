@@ -11,7 +11,7 @@ public class MesaAlquimia : MonoBehaviour
 
     private GameObject jugadorObject;
     private mainCharacter jugadorScript;
-    private GameObject jugadorHealthBar;
+    private Canvas jugadorHealthBar;
 
     public bool LibroAbierto;
 
@@ -34,15 +34,9 @@ public class MesaAlquimia : MonoBehaviour
 
         jugadorScript = jugadorObject.GetComponentInParent<mainCharacter>();
                 
-        foreach(Transform children in jugadorObject.transform)
-        {
-            if(children.CompareTag("HealthBar") == true)
-            {
-                jugadorHealthBar = children.gameObject;
-                break;
-            }
-        }
+        jugadorHealthBar = BuscarLifeHealthBar();
 
+        
         if(prefabLibroRecetasAlquimia == null) return;
         posPrefabLibroRecetasAlquimia.x = 382.5f;
         posPrefabLibroRecetasAlquimia.y  = 239f;
@@ -71,15 +65,18 @@ public class MesaAlquimia : MonoBehaviour
 
     void OnMouseDown()
     {
-        Debug.Log("Has clickeado");
-        if(LibroAbierto == false)
+        if(MyUtilities.VerificarDistancia(jugadorObject, transform.gameObject, 3.5f) == true)
         {
-            Instancia = Instantiate(prefabLibroRecetasAlquimia, posPrefabLibroRecetasAlquimia, Quaternion.identity);
-            Instancia.transform.SetParent(gameObject.transform);
+            Debug.Log("Has clickeado");
+            if(LibroAbierto == false)
+            {
+                Instancia = Instantiate(prefabLibroRecetasAlquimia, posPrefabLibroRecetasAlquimia, Quaternion.identity);
+                Instancia.transform.SetParent(gameObject.transform);
 
-            MarcarActivo();
-            
+                MarcarActivo();
+            }
         }
+        
 
 
     }
@@ -90,8 +87,7 @@ public class MesaAlquimia : MonoBehaviour
 
         if(grimorio == null)
         {
-            LibroAbierto = false;
-            jugadorScript._speed = 6f;
+            MarcarInactivo();
             return false;
         }
         else
@@ -160,6 +156,13 @@ public class MesaAlquimia : MonoBehaviour
         }
 
         return null;
+    }
+
+    public void MarcarInactivo()
+    {
+        LibroAbierto = false;
+        jugadorHealthBar.enabled = true;
+        jugadorScript._speed = 6f;    
     }
 
     public void MarcarActivo()

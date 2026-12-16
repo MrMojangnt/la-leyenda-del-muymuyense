@@ -1,5 +1,4 @@
 using TMPro;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -72,6 +71,7 @@ public class InteractuableMesaAlquimia : MonoBehaviour
         (MaxPage, ExisteReceta) = ObtenerMaxPageyRecetaExiste();
 
         CambiarPagina();
+        SetearTexto();
         //Asignar botones
         botonAnterior.onClick.AddListener(BajarIndice);
         botonSiguiente.onClick.AddListener(SubirIndice);
@@ -93,6 +93,7 @@ public class InteractuableMesaAlquimia : MonoBehaviour
             indice = MaxPage;
         }
     }
+
     private void CambiarPagina()
     {
         ValidarIndice();
@@ -102,28 +103,39 @@ public class InteractuableMesaAlquimia : MonoBehaviour
             PaginaPresentacion.SetActive(true);
             PaginaRecetaConocida.SetActive(false);
             PaginaRecetaDesconocida.SetActive(false);
+
+            botonAnterior.enabled = false;
+            botonSiguiente.enabled = true;
         }
-        else if(indice == 2)
+        else if(indice  >= 2 && indice < MaxPage && ExisteReceta == true)
         {
             PaginaPresentacion.SetActive(false);
-            if(ExisteReceta == true)
+            PaginaRecetaConocida.SetActive(true);
+            PaginaRecetaDesconocida.SetActive(false);
+
+            botonAnterior.enabled = true;
+            botonSiguiente.enabled = true;
+            if(libroRecetas!= null && libroRecetas.recetas != null && libroRecetas.recetas.Count > 0)
             {
-                PaginaRecetaConocida.SetActive(true);
-                PaginaRecetaDesconocida.SetActive(false);
-            }
-            else
-            {
-                PaginaRecetaConocida.SetActive(false);
-                PaginaRecetaDesconocida.SetActive(true);
+                int temp = indice -2;
+                if(temp >= 0 && temp < libroRecetas.recetas.Count)
+                {
+                    SetearRecetas();
+                    SetearSlots(libroRecetas.recetas[temp]);
+                }
             }
         }
-        else if(indice == MaxPage)
+        else if(indice >= 2 && indice == MaxPage)
         {
             PaginaPresentacion.SetActive(false);
             PaginaRecetaConocida.SetActive(false);
             PaginaRecetaDesconocida.SetActive(true);
+        
+            botonAnterior.enabled = true;
+            botonSiguiente.enabled = false;
         }
     }
+
 
     private (int, bool) ObtenerMaxPageyRecetaExiste()
     {
@@ -163,6 +175,10 @@ public class InteractuableMesaAlquimia : MonoBehaviour
 
         if(libroRecetas.recetas.Count == 0) return;
         var temp = indice -2;
+
+        if(temp < 0 || temp >= libroRecetas.recetas.Count) return;
+
+        if(libroRecetas.recetas[temp] == null || libroRecetas.recetas[temp].pocionResultante == null) return;
 
         //paginas izquierdas
         IconoPocion.sprite = libroRecetas.recetas[temp].pocionResultante.pocionImagen;
