@@ -37,8 +37,8 @@ public class ProceduralMap : MonoBehaviour
     public TileBase[] mushrooms;
     public TileBase[] smallRocks;
 
-    [Header("Objetos grandes (prefabs con SpriteRenderer)")]
-    public Transform objectsPatent;
+    [UnityEngine.Serialization.FormerlySerializedAs("objectsPatent")]
+    public Transform objectsParent;
     public GameObject[] treePrefabs;
     public GameObject[] pinePrefabs;
     public GameObject[] bigRockPrefabs;
@@ -206,7 +206,11 @@ public class ProceduralMap : MonoBehaviour
             for (int ox = 0; ox <= 1; ox++)
               for (int oy = 0;  oy <= 1; oy++)
                 {
-                    int px = 
+                    int px = cur.x + ox, py = cur.y + oy;
+                    if  (px >= width || py >= height) continue;
+                    if (biomes[px, py] == Biome.Water || biomes[px, py] == Biome.Mountain) continue;
+                    pathMap.SetTile(new Vector3Int(px, py, 0), pathTile);
+                    occupied[px, py] = true;
                 }
         }
     }
@@ -225,9 +229,9 @@ public class ProceduralMap : MonoBehaviour
     }
     bool AreaIs(int cx, int cy, int r, Biome b)
     {
-        for (int x = cx, int cy, int r, Biome b)
-        for (int y = cy - r; y <= cy + r; y++)
-        if (biomes[x, y] != b || occupied[x, y]) return false;
+        for (int x = cx - r; x <= cx + r; x++)
+           for (int y = cy - r; y <= cy + r; y++)
+             if (biomes[x, y] != b || occupied[x, y]) return false;
         return true;
     }
     void MarkArea(int cx, int cy, int r)
@@ -247,7 +251,7 @@ public class ProceduralMap : MonoBehaviour
                 switch (biomes[x, y])
                 {
                     case Biome.Forest:
-                    if (r < forestTreeDensity && FreeAround(x, y, forestTreeDensity))
+                    if (r < forestTreeDensity && FreeAround(x, y, forestTreeSpacing))
                         {
                             var list = rng.NextDouble() < 0.6 ? treePrefabs : pinePrefabs;
                             TryTree(list, x, y);
@@ -309,9 +313,9 @@ public class ProceduralMap : MonoBehaviour
     {
             groundMap.ClearAllTiles();waterMap.ClearAllTiles(); clifMap.ClearAllTiles();
             pathMap.ClearAllTiles(); decoMap.ClearAllTiles();
-            if (objectsPatent != null)
-              for (int i = objectsPatent.childCount - 1; i >= 0; i--)
-                DestroyImmediate(objectsPatent.GetChild(i).gameObject);
+            if (objectsParent != null)
+              for (int i = objectsParent.childCount - 1; i >= 0; i--)
+                DestroyImmediate(objectsParent.GetChild(i).gameObject);
     }
 }
 
