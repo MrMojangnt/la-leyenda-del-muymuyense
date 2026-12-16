@@ -109,63 +109,36 @@ public class MesaAlquimia : MonoBehaviour
 
     private void CalcularMaximaDuracion()
     {
-        int multiplicador; //de hecho pretende restar pero no sé que nombre ponerle
-        switch (jugadorScript._wisdom)
+        if(jugadorScript._wisdom > 100) jugadorScript._wisdom = 100;
+
+        int multiplicador = jugadorScript._wisdom switch //el nombre como ya dije es porque no se me ocurre otro XD
         {
-            case 0:
-                multiplicador = -45;
-                break;
-            case int when jugadorScript._wisdom > 0 && jugadorScript._wisdom <= 5:
-                multiplicador = -40;
-                break;
-            case int when jugadorScript._wisdom > 5 && jugadorScript._wisdom <= 10:
-                multiplicador = -35;
-                break;
-            case int when jugadorScript._wisdom > 10 && jugadorScript._wisdom <= 15:
-                multiplicador = -30;
-                break;
-            case int when jugadorScript._wisdom > 15 && jugadorScript._wisdom <= 20:
-                multiplicador = -25;
-                break;
-            case int when jugadorScript._wisdom > 20 && jugadorScript._wisdom <= 25:
-                multiplicador = -20;
-                break;
-            case int when jugadorScript._wisdom > 25 && jugadorScript._wisdom <= 30:
-                multiplicador = -15;
-                break;
-            case int when jugadorScript._wisdom > 30 && jugadorScript._wisdom <= 35:
-                multiplicador = -10;
-                break;
-            case int when jugadorScript._wisdom > 35 && jugadorScript._wisdom <= 40:
-                multiplicador = -5;
-                break;
-            case int when jugadorScript._wisdom > 40 && jugadorScript._wisdom <= 45:
-                multiplicador = 0;
-                break;
-            case int when jugadorScript._wisdom > 45 && jugadorScript._wisdom <= 50:
-                multiplicador = 5;
-                break;
-            case int when jugadorScript._wisdom > 50 && jugadorScript._wisdom <= 55:
-                multiplicador = 10;
-                break;
-            case int when jugadorScript._wisdom > 55 && jugadorScript._wisdom <= 60:
-                multiplicador = 15;
-                break;
-            case int when jugadorScript._wisdom > 60 && jugadorScript._wisdom <= 65:
-                multiplicador = 20;
-                break;
-            case int when jugadorScript._wisdom > 65 && jugadorScript._wisdom < 70:
-                multiplicador = 25;
-                break;
-            case int when jugadorScript._wisdom >= 70:
-                multiplicador = 30;
-                break;
-            default:
-                multiplicador = -45;
-                break;
-        }
+            0 => -45,
+            int when jugadorScript._wisdom > 0 && jugadorScript._wisdom <= 5 => -40,
+            int when jugadorScript._wisdom > 5 && jugadorScript._wisdom <= 10 => -35,
+            int when jugadorScript._wisdom > 10 && jugadorScript._wisdom <= 15 => -30,
+            int when jugadorScript._wisdom > 15 && jugadorScript._wisdom <= 20 => -25,
+            int when jugadorScript._wisdom > 20 && jugadorScript._wisdom <= 25 => -20,
+            int when jugadorScript._wisdom > 25 && jugadorScript._wisdom <= 30 => -15,
+            int when jugadorScript._wisdom > 30 && jugadorScript._wisdom <= 35 => -10,
+            int when jugadorScript._wisdom > 35 && jugadorScript._wisdom <= 40 => -5,
+            int when jugadorScript._wisdom > 40 && jugadorScript._wisdom <= 45 => 0,
+            int when jugadorScript._wisdom > 45 && jugadorScript._wisdom <= 50 => 5,
+            int when jugadorScript._wisdom > 50 && jugadorScript._wisdom <= 55 => 10,
+            int when jugadorScript._wisdom > 55 && jugadorScript._wisdom <= 60 => 15,
+            int when jugadorScript._wisdom > 60 && jugadorScript._wisdom <= 65 => 20,
+            int when jugadorScript._wisdom > 65 && jugadorScript._wisdom < 70 => 25,
+            int when jugadorScript._wisdom >= 70 => 30,
+            _ => -45
+        };
+
 
         maxDuracion -= multiplicador;
+
+        if(maxDuracion <= 0)
+        {
+            maxDuracion = 10;
+        }
     }
     
 
