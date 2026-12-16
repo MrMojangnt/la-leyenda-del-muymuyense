@@ -1,9 +1,13 @@
 using System.Collections.Generic;
+using System.Numerics;
 using TMPro;
 using Unity.VisualScripting.Dependencies.NCalc;
 using UnityEditor.Localization.Plugins.XLIFF.V12;
+using UnityEditor.SpeedTree.Importer;
 using UnityEngine;
+using UnityEngine.Experimental.GlobalIllumination;
 using UnityEngine.Tilemaps;
+using UnityEngine.UIElements;
 
 public class ProceduralMap : MonoBehaviour
 {
@@ -162,8 +166,93 @@ public class ProceduralMap : MonoBehaviour
                     cPos.Add(p); cTiles.Add(cliffTile);
                 }
             } 
-        groundMap.SetTiles(g.Pos.ToArray)
+        groundMap.SetTiles(g.Pos.ToArray), gTiles.ToArray());
+        waterMap.SetTiles(wPos.ToArray(), wTiles.ToArray());
+        clifMap.SetTiles(cPos.ToArray(), cTiles.ToArray());
     }
 
+    void DrawPaths()
+    {
+        if (pathTile == null) return;
+        var point = new List<Vector2Int>();
+        int tries = 0;
+        while (points.Count < pathsCount + 1 && tries++ < 2000)
+        {
+            int x = rng.Next(10, width -10), y = rng.Next(10, height - 10);
+            if (biomes[x, y] == Biome.Meadow || biomes[x, y] == Biome.Forest)
+            points.Add(new Vector2Int(x, y));
+        }
+        for (int i = 0; i < points.Count - 1; i++)
+        WalkPath(points[i], points[i + 1]);
+    }
 
+    void WalkPath(Vector2Int a, Vector2Int b)
+    {
+        var cur = a;
+        int guard = 0;
+        while (cur != b && guard++ < width * height)
+        {
+            Vector2Int dir;
+            if (rng.NextDouble() < 0.25)
+               dir = rng.Next(4) switch { 0 => Vector2Int.up, 1 => Vector2Int.down, 2 => Vector2Int.left, _ => Vector2Int.right };
+            
+            else
+            {
+                int dx = b.x - cur.x, dy = b.y - cur.y;
+                dir = Mathf.Abs(dx) > Mathf.Abs(dy) ? new Vector2Int((int)Mathf.Sign(dx), 0)
+                                                    : new Vector2Int(0, (int)Mathf.Sign(dy));
+
+            }
+            var next = cur + dir;
+            if (next.x < 1 || next.y < 1 || next.x >= width - 1 || next.y >= height - 1)continue;
+            if (biomes[next.x, next.y] == Biome.Water || biomes[next.x, next.y] == Biome.Mountain) continue;
+            pathMap.SetTile(new Vector3Int(px, py, 0), pathTile);
+            occupied[px, py] = true;
+        }
+    }
+    void PlaceHouses()
+    {
+        if (housePrefab == null) return;
+        int placed = 0, tries = 0;
+        while (placed < housesCount && tries++ < 3000)
+        {
+            int x = rng.Next(6, width - 6), y = rng.Next(6, height - 6);
+            if (!AreaIs(x, y, 3, Biome.Meadow)) continue;
+            SpawnObject(housePrefab, x, y);
+            MarkArea(x, y, 3);
+            placed++;
+        }
+    }
+    bool AreaIs(int cx, int cy, int r, Biome b)
+    {
+        for (int x = cx, int cy, int r, Biome b)
+        for (int y = cy - r; y <= cy + r; y++)
+        if (biomes[x, y] != b || occupied[x, y]) return false;
+        return true;
+    }
+    void MarkArea(int cx, int cy, int r)
+    {
+        for (int x = cx - r; x <= cx + r; x++)
+        for (int y = cy - r; y <= cy + r; y++)
+        occupied[x, y] = true;
+    }
+    void ScatterDecoration()
+    {
+        for (int x = 0; x < width; x++)
+        for  (int y = 0; y < height; y++)
+            {
+                if (occupied[x, y]) continue;
+                float r = (float)rng.NextDouble();
+
+                switch (biomes[x, y])
+                {
+                    case Biome.Forest:
+                    if (r < forestTreeDensity && FreeAround(x, y, forestTreeDensity))
+                        {
+                            var list = rng.NextDouble() < 0.6 ? treerdddddd
+                        }
+                }
+            }
+    }
 }
+
