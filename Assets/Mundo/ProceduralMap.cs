@@ -1,13 +1,6 @@
 using System.Collections.Generic;
-using System.Numerics;
-using TMPro;
-using Unity.VisualScripting.Dependencies.NCalc;
-using UnityEditor.Localization.Plugins.XLIFF.V12;
-using UnityEditor.SpeedTree.Importer;
 using UnityEngine;
-using UnityEngine.Experimental.GlobalIllumination;
 using UnityEngine.Tilemaps;
-using UnityEngine.UIElements;
 
 public class ProceduralMap : MonoBehaviour
 {
@@ -15,7 +8,7 @@ public class ProceduralMap : MonoBehaviour
     public int width = 200;
     public int height = 200;
     public int seed = 0;
-    public bool randomSeed = true;
+    public bool randomSpeed = true;
 
     [Header("Ruido")]
     public float elevetaionScale = 0.02f;
@@ -36,7 +29,7 @@ public class ProceduralMap : MonoBehaviour
 
     [Header("Tiles)")]
     public TileBase[] grassTiles;
-    public TileBase[] waterTile;
+    public TileBase waterTile;
     public TileBase cliffTile;
 
     public TileBase pathTile;
@@ -113,11 +106,11 @@ public class ProceduralMap : MonoBehaviour
                 else if (e > mountainLevel) b = Biome.Mountain;
                 else if (m > foreastMoisture) b = Biome.Forest;
                 else b = Biome.Meadow;
-                biome[x, y] = b;
+                biomes[x, y] = b;
             }
     }
 
-    void SmoothBiomes(int iterator)
+    void SmoothBiomes(int iterations)
     {
         for (int it = 0; it < iterations; it++)
         {
@@ -125,7 +118,7 @@ public class ProceduralMap : MonoBehaviour
             for (int x = 1; x < width - 1; x++)
              for(int y = 1; y < height - 1; y++)
                 {
-                    var count = new Dictionary<Biome, int>();
+                    var counts = new Dictionary<Biome, int>();
                     for (int dx = -1; dx <= 1; dx++)
                         for (int dy = -1; dy <= 1; dy++)
                         {
@@ -166,7 +159,7 @@ public class ProceduralMap : MonoBehaviour
                     cPos.Add(p); cTiles.Add(cliffTile);
                 }
             } 
-        groundMap.SetTiles(g.Pos.ToArray), gTiles.ToArray());
+        groundMap.SetTiles(gPos.ToArray(), gTiles.ToArray());
         waterMap.SetTiles(wPos.ToArray(), wTiles.ToArray());
         clifMap.SetTiles(cPos.ToArray(), cTiles.ToArray());
     }
@@ -174,7 +167,7 @@ public class ProceduralMap : MonoBehaviour
     void DrawPaths()
     {
         if (pathTile == null) return;
-        var point = new List<Vector2Int>();
+        var points = new List<Vector2Int>();
         int tries = 0;
         while (points.Count < pathsCount + 1 && tries++ < 2000)
         {
@@ -184,6 +177,7 @@ public class ProceduralMap : MonoBehaviour
         }
         for (int i = 0; i < points.Count - 1; i++)
         WalkPath(points[i], points[i + 1]);
+
     }
 
     void WalkPath(Vector2Int a, Vector2Int b)
@@ -206,8 +200,14 @@ public class ProceduralMap : MonoBehaviour
             var next = cur + dir;
             if (next.x < 1 || next.y < 1 || next.x >= width - 1 || next.y >= height - 1)continue;
             if (biomes[next.x, next.y] == Biome.Water || biomes[next.x, next.y] == Biome.Mountain) continue;
-            pathMap.SetTile(new Vector3Int(px, py, 0), pathTile);
-            occupied[px, py] = true;
+
+            cur = next;
+
+            for (int ox = 0; ox <= 1; ox++)
+              for (int oy = 0;  oy <= 1; oy++)
+                {
+                    int px = 
+                }
         }
     }
     void PlaceHouses()
@@ -249,10 +249,69 @@ public class ProceduralMap : MonoBehaviour
                     case Biome.Forest:
                     if (r < forestTreeDensity && FreeAround(x, y, forestTreeDensity))
                         {
-                            var list = rng.NextDouble() < 0.6 ? treerdddddd
+                            var list = rng.NextDouble() < 0.6 ? treePrefabs : pinePrefabs;
+                            TryTree(list, x, y);
                         }
+                        else if (r < forestTreeDensity + 0.03f) SetDeco(x, y, mushrooms);
+                        break;
+
+                    case Biome.Meadow:
+                     if (r < meadowTreeDensity && FreeAround(x, y, meadowTreeSpacing))
+                         TryTree(treePrefabs, x, y);
+                    
+                     else if (r < 0.12f) SetDeco(x, y, flowers);
+                     break;
+
+                    case Biome.Mountain:
+                      if (r < mountainRockDensity && bigRockPrefabs != null && bigRockPrefabs.Length > 0
+                      && FreeAround(x, y, 3))
+                        {
+                            SpawnObject(bigRockPrefabs[rng.Next(bigRockPrefabs.Length)], x, y);
+                            occupied[x, y] = true;
+                        }
+                        else if (r < mountainRockDensity + 0.05f) SetDeco(x, y, smallRocks);
+                        else if (r < mountainRockDensity + 0.07f) TryTree(pinePrefabs, x, y);
+                        break;
+
                 }
             }
+    }
+    void TryTree(GameObject[] list, int x, int y)
+    {
+       if (list == null || list.Length == 0) return;
+       SpawnObject(list[rng.Next(list.Length)], x, y);
+       occupied[x, y] = true;
+    }
+        
+
+   void SetDeco(int x, int y, TileBase[] tiles)
+    {
+            if (tiles == null || tiles.Length == 0) return;
+            decoMap.SetTile(new Vector3Int(x, y, 0), tiles[rng.Next(tiles.Length)]);
+    }
+
+    bool FreeAround(int cx, int cy, int radius)
+    {
+            for (int x = Mathf.Max(0, cx - radius); x <= Mathf.Min(width - 1, cx + radius); x++)
+            for (int y = Mathf.Max(0, cy - radius); y <= Mathf.Min(height - 1, cy + radius); y++)
+            if (occupied[x, y]) return false;
+            return true;
+    }
+    void SpawnObject(GameObject prefab, int x, int y)
+    {
+            var pos = groundMap.GetCellCenterWorld(new Vector3Int(x, y, 0));
+            var go = Instantiate(prefab, pos, Quaternion.identity, objectsParent);
+            foreach (var sr in go.GetComponentsInChildren<SpriteRenderer>())
+            sr.sortingOrder = -Mathf.RoundToInt(pos.y * 100f);
+    }
+
+    void ClearAll()
+    {
+            groundMap.ClearAllTiles();waterMap.ClearAllTiles(); clifMap.ClearAllTiles();
+            pathMap.ClearAllTiles(); decoMap.ClearAllTiles();
+            if (objectsPatent != null)
+              for (int i = objectsPatent.childCount - 1; i >= 0; i--)
+                DestroyImmediate(objectsPatent.GetChild(i).gameObject);
     }
 }
 
