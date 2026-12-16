@@ -1,3 +1,4 @@
+using Unity.VisualScripting.Antlr3.Runtime.Tree;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -30,9 +31,17 @@ public class MesaAlquimia : MonoBehaviour
     {
         jugadorObject = GameObject.FindGameObjectWithTag("Player");
 
-        if (jugadorObject == null) Debug.Log("XD COMO NO VA A HABER JUGADOR");
+        if (jugadorObject == null)
+        {
+            Debug.Log("XD COMO NO VA A HABER JUGADOR");
+            return;
+        }
 
         jugadorScript = jugadorObject.GetComponentInParent<mainCharacter>();
+
+        if(jugadorScript == null) return;
+
+        CalcularMaximaDuracion();
 
         jugadorHealthBar = BuscarLifeHealthBar();
 
@@ -100,64 +109,65 @@ public class MesaAlquimia : MonoBehaviour
 
     private void CalcularMaximaDuracion()
     {
-        int multiplicador; //de hecho pretende restar pero no sé que nombre ponerle 
+        int multiplicador; //de hecho pretende restar pero no sé que nombre ponerle
         switch (jugadorScript._wisdom)
         {
             case 0:
-                multiplicador = -40;
+                multiplicador = -45;
                 break;
             case int when jugadorScript._wisdom > 0 && jugadorScript._wisdom <= 5:
-                multiplicador = -35;
+                multiplicador = -40;
                 break;
             case int when jugadorScript._wisdom > 5 && jugadorScript._wisdom <= 10:
-                multiplicador = -30;
+                multiplicador = -35;
                 break;
             case int when jugadorScript._wisdom > 10 && jugadorScript._wisdom <= 15:
-                multiplicador = -25;
+                multiplicador = -30;
                 break;
             case int when jugadorScript._wisdom > 15 && jugadorScript._wisdom <= 20:
-                multiplicador = -20;
+                multiplicador = -25;
                 break;
             case int when jugadorScript._wisdom > 20 && jugadorScript._wisdom <= 25:
-                multiplicador = -15;
+                multiplicador = -20;
                 break;
             case int when jugadorScript._wisdom > 25 && jugadorScript._wisdom <= 30:
-                multiplicador = -10;
+                multiplicador = -15;
                 break;
             case int when jugadorScript._wisdom > 30 && jugadorScript._wisdom <= 35:
-                multiplicador = -5;
+                multiplicador = -10;
                 break;
             case int when jugadorScript._wisdom > 35 && jugadorScript._wisdom <= 40:
-                multiplicador = 0;
+                multiplicador = -5;
                 break;
             case int when jugadorScript._wisdom > 40 && jugadorScript._wisdom <= 45:
-                multiplicador = 5;
+                multiplicador = 0;
                 break;
             case int when jugadorScript._wisdom > 45 && jugadorScript._wisdom <= 50:
-                multiplicador = 10;
+                multiplicador = 5;
                 break;
             case int when jugadorScript._wisdom > 50 && jugadorScript._wisdom <= 55:
-                multiplicador = 15;
+                multiplicador = 10;
                 break;
             case int when jugadorScript._wisdom > 55 && jugadorScript._wisdom <= 60:
-                multiplicador = 20;
+                multiplicador = 15;
                 break;
             case int when jugadorScript._wisdom > 60 && jugadorScript._wisdom <= 65:
-                multiplicador = 25;
+                multiplicador = 20;
                 break;
             case int when jugadorScript._wisdom > 65 && jugadorScript._wisdom < 70:
-                multiplicador = 30;
+                multiplicador = 25;
                 break;
             case int when jugadorScript._wisdom >= 70:
-                multiplicador = 35;
+                multiplicador = 30;
                 break;
             default:
-                multiplicador = -40;
+                multiplicador = -45;
                 break;
         }
 
         maxDuracion -= multiplicador;
     }
+    
 
     private void ActualizarPotionBar()
     {
@@ -172,6 +182,7 @@ public class MesaAlquimia : MonoBehaviour
     }
     private void EmpezarCrafteo()
     {
+
         if (pocionEnCurso == true) return;
 
         if (VerificarCrafteo())
