@@ -410,7 +410,7 @@ public class SistemaInundaciones : MonoBehaviour
 
         ActualizarLodoYRecuperacionTerreno(dt);
 
-        ActualizarElementosAfectadorPorAgua(dt);
+        ActualizarElementosAfectadosPorAgua(dt);
 
         if (habilitarEventosPropios)
         {
@@ -1575,7 +1575,7 @@ public class SistemaInundaciones : MonoBehaviour
             if (elem == null || elem.objetivo == null) continue;
             if (elem.EstaMuertoOPodrido) continue;
 
-            float profundidad = CalcularProfundidasParaElemento(elem);
+            float profundidad = CalcularProfundidadParaElemento(elem);
             elem.profundidadActual = profundidad;
             elem.estaSumergido = profundidad >= elem.profundidadMinimaAfectacion;
 
@@ -1613,11 +1613,11 @@ public class SistemaInundaciones : MonoBehaviour
 
     protected float CalcularProfundidadParaElemento(ElementoAfectadoAgua elem)
     {
-        if (elem == null || elem.objetivo === null) return 0f;
+        if (elem == null || elem.objetivo == null) return 0f;
 
 
         ZonaInundable zona = null;
-        if (!string.IsNullOrWhiteSpace(elem.idZonaAsignada)) ;
+        if (!string.IsNullOrWhiteSpace(elem.idZonaAsignada)) 
         {
             zona = ObtenerZonaPorId(elem.idZonaAsignada);
         }
@@ -1703,7 +1703,7 @@ public class SistemaInundaciones : MonoBehaviour
 
         if (elem.saludHidrica <= umbralSaludDanado)
         {
-            return EstadoElementoSumergido.DonadoPorAgua;
+            return EstadoElementoSumergido.DanadoPorAgua;
         }
 
         if (elem.saludHidrica <= umbralSaludEstresHidrico)
@@ -1730,7 +1730,7 @@ public class SistemaInundaciones : MonoBehaviour
         else
         {
             totalElementosPerdidos++;
-            RegistrarPerdidasEnEventosDeZona(elem.idZonaAsignada);
+            RegistrarPerdidaEnEventosDeZona(elem.idZonaAsignada);
             OnElementoPodridoOMuerto?.Invoke(elem);
         }
 
@@ -1748,7 +1748,7 @@ public class SistemaInundaciones : MonoBehaviour
         {
             EventoInundacionActivo ev = eventosActivos[i];
             if (ev == null) continue;
-            if (ev.faseActual == FaseEventoInundacion.Finalizado || ev.faseEventoInundacion.Inactivo) continue;
+            if (ev.faseActual == FaseEventoInundacion.Finalizado || ev.faseActual == FaseEventoInundacion.Inactivo) continue;
 
             if (string.IsNullOrEmpty(ev.idZonaObjetivo) || ev.idZonaObjetivo == idZona)
             {
@@ -1778,6 +1778,19 @@ public class SistemaInundaciones : MonoBehaviour
     public int ApagarTodosLosFuegosEnZona(string idZona)
     {
         if (string.IsNullOrWhiteSpace(idZona)) return 0;
-        string clave = idZona
+        string clave = idZona.Trim().ToLowerInvariant();
+        int apagados = 0;
+
+        for (int i = 0; i < elementosAfectados.Count; i++)
+        {
+            ElementoAfectadoAgua elem = elementosAfectados[i];
+            if (elem == null ||elem.EstaMuertoOPodrido) continue;
+            if (elem.tipo != TipoElementoAfectadoAgua.FogataOFuego) continue;
+            if (elem.idZonaAsignada != clave) continue;
+
+            AplicarMuerteOPudricionElemento(elem);
+            apagados++;
+        }
+        return apagados;
     }
 }
