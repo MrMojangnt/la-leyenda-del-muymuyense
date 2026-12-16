@@ -91,6 +91,7 @@ public class MesaAlquimia : MonoBehaviour
         if(grimorio == null)
         {
             LibroAbierto = false;
+            jugadorScript._speed = 6f;
             return false;
         }
         else
