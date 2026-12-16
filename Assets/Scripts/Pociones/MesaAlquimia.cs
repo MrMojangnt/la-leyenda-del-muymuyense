@@ -9,6 +9,8 @@ public class MesaAlquimia : MonoBehaviour
     public Image progressPotionBar;
     public Image panelMesaAlquimia;
 
+    public GameObject jugadorObject;
+
     public bool LibroAbierto;
 
     public Collider2D colliderMesaAlquimia;
@@ -20,10 +22,16 @@ public class MesaAlquimia : MonoBehaviour
     private Vector3 posPrefabLibroRecetasAlquimia;
     private InteractuableMesaAlquimia InteractuableScript;
 
+    private GameObject Instancia;
 
 
     private void Start()
     {
+        if(jugadorObject != null)
+        {
+            var HealthBar= jugadorObject;
+        }
+
         if(prefabLibroRecetasAlquimia == null) return;
         posPrefabLibroRecetasAlquimia.x = 382.5f;
         posPrefabLibroRecetasAlquimia.y  = 239f;
@@ -41,10 +49,6 @@ public class MesaAlquimia : MonoBehaviour
     private void Update()
     {
         ActualizarPotionBar();
-        if(InteractuableScript != null)
-        {
-            LibroAbierto = InteractuableScript.LibroAbierto;
-        }
     }
 
     private void SetearPrefab()
@@ -55,13 +59,32 @@ public class MesaAlquimia : MonoBehaviour
 
     void OnMouseDown()
     {
+        LibroAbierto = VerificarLibroAbierto();
         Debug.Log("Has clickeado");
         if(LibroAbierto == false)
         {
-            Instantiate(prefabLibroRecetasAlquimia, posPrefabLibroRecetasAlquimia, Quaternion.identity);
-            LibroAbierto = true;
+            Instancia = Instantiate(prefabLibroRecetasAlquimia, posPrefabLibroRecetasAlquimia, Quaternion.identity);
+            Instancia.transform.SetParent(gameObject.transform);
+
+            
+            
         }
 
+
+    }
+
+    private bool VerificarLibroAbierto()
+    {
+        var grimorio = GameObject.FindGameObjectWithTag("Grimorio");
+
+        if(grimorio == null)
+        {
+            return false;
+        }
+        else
+        {
+            return true;
+        }
     }
 
     private void ActualizarPotionBar()

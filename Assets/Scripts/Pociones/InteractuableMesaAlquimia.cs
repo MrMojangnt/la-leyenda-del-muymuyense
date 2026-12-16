@@ -24,7 +24,6 @@ public class InteractuableMesaAlquimia : MonoBehaviour
     public int MaxPage;//para saber cuando mostrar la pagina de la receta desconocida
     public bool ExisteReceta;
     public bool PuedeCraftear;
-    public bool LibroAbierto;
 
     public ItemPociones[] ItemsDisponibles;
 
@@ -60,7 +59,6 @@ public class InteractuableMesaAlquimia : MonoBehaviour
 
     void Start()
     {
-        LibroAbierto = true;
         if(jugadorObject == null)
         {
             jugadorObject = GameObject.FindGameObjectWithTag("Player");
@@ -83,7 +81,7 @@ public class InteractuableMesaAlquimia : MonoBehaviour
 
     private void BajarIndice(){indice--; CambiarPagina();}
     private void SubirIndice(){indice++; CambiarPagina();}
-    private void Salir() {LibroAbierto = false; Destroy(gameObject);}
+    private void Salir() {Destroy(gameObject);}
 
     private void ValidarIndice()
     {

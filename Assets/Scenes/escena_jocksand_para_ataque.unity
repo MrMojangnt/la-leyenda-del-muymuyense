@@ -16674,6 +16674,7 @@ GameObject:
   - component: {fileID: 2117105945}
   - component: {fileID: 2117105947}
   - component: {fileID: 2117105948}
+  - component: {fileID: 2117105949}
   m_Layer: 0
   m_Name: pixel-art-alchemy-lab-with-bubbling-potions-vector_0
   m_TagString: Untagged
@@ -16833,6 +16834,25 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 9.8, y: 9.8}
   m_EdgeRadius: 0
+--- !u!114 &2117105949
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2117105944}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5cb6bdf5e947dfb12bffd085f31a4556, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MesaAlquimia
+  TemporizadorPocion: 0
+  pocionEnCurso: 0
+  progressPotionBar: {fileID: 0}
+  panelMesaAlquimia: {fileID: 0}
+  LibroAbierto: 0
+  colliderMesaAlquimia: {fileID: 2117105948}
+  prefabLibroRecetasAlquimia: {fileID: 4277648213352918252, guid: d6f0f2803fc185bda948f487c2cf111f, type: 3}
 --- !u!1001 &288350331215822958
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -17064,107 +17084,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 5cb2971978472cdf5920dda83727fee4, type: 3}
---- !u!1001 &764668478426098507
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 1849511212636862299, guid: d6f0f2803fc185bda948f487c2cf111f, type: 3}
-      propertyPath: jugadorObject
-      value: 
-      objectReference: {fileID: 1529418286}
-    - target: {fileID: 4152406851982096516, guid: d6f0f2803fc185bda948f487c2cf111f, type: 3}
-      propertyPath: m_Pivot.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4152406851982096516, guid: d6f0f2803fc185bda948f487c2cf111f, type: 3}
-      propertyPath: m_Pivot.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4152406851982096516, guid: d6f0f2803fc185bda948f487c2cf111f, type: 3}
-      propertyPath: m_AnchorMax.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4152406851982096516, guid: d6f0f2803fc185bda948f487c2cf111f, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4152406851982096516, guid: d6f0f2803fc185bda948f487c2cf111f, type: 3}
-      propertyPath: m_AnchorMin.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4152406851982096516, guid: d6f0f2803fc185bda948f487c2cf111f, type: 3}
-      propertyPath: m_AnchorMin.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4152406851982096516, guid: d6f0f2803fc185bda948f487c2cf111f, type: 3}
-      propertyPath: m_SizeDelta.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4152406851982096516, guid: d6f0f2803fc185bda948f487c2cf111f, type: 3}
-      propertyPath: m_SizeDelta.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4152406851982096516, guid: d6f0f2803fc185bda948f487c2cf111f, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4152406851982096516, guid: d6f0f2803fc185bda948f487c2cf111f, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4152406851982096516, guid: d6f0f2803fc185bda948f487c2cf111f, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4152406851982096516, guid: d6f0f2803fc185bda948f487c2cf111f, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 4152406851982096516, guid: d6f0f2803fc185bda948f487c2cf111f, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4152406851982096516, guid: d6f0f2803fc185bda948f487c2cf111f, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4152406851982096516, guid: d6f0f2803fc185bda948f487c2cf111f, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4152406851982096516, guid: d6f0f2803fc185bda948f487c2cf111f, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4152406851982096516, guid: d6f0f2803fc185bda948f487c2cf111f, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4152406851982096516, guid: d6f0f2803fc185bda948f487c2cf111f, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4152406851982096516, guid: d6f0f2803fc185bda948f487c2cf111f, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4152406851982096516, guid: d6f0f2803fc185bda948f487c2cf111f, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4277648213352918252, guid: d6f0f2803fc185bda948f487c2cf111f, type: 3}
-      propertyPath: m_Name
-      value: LibroAlquimia
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: d6f0f2803fc185bda948f487c2cf111f, type: 3}
 --- !u!1001 &821108807238737316
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -17303,5 +17222,4 @@ SceneRoots:
   - {fileID: 1774602087}
   - {fileID: 1566858506}
   - {fileID: 2117105946}
-  - {fileID: 764668478426098507}
   - {fileID: 835241735}
