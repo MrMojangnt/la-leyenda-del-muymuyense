@@ -410,6 +410,8 @@ public class SistemaInundaciones : MonoBehaviour
 
         ActualizarLodoYRecuperacionTerreno(dt);
 
+        ActualizarElementosAfectadorPorAgua(dt);
+
         if (habilitarEventosPropios)
         {
             tiempoHastaProximaEvaluacion -= dt;
@@ -1554,4 +1556,140 @@ public class SistemaInundaciones : MonoBehaviour
         elem.estadoActual = EstadoElementoSumergido.Saludable;
         return true;
     }
+
+    // apartado de repercisopnes como ne la cosecja, vegentacion, estructuras y fuego
+
+    protected void ActualizarElementosAfectadosPorAgua(float dt)
+    {
+        if (!habilitarDanoAElementos || elementosAfectados.Count == 0)
+        {
+            elementosEnEstresCount = 0;
+            return;
+        }
+
+        int enEstres = 0;
+
+        for (int i = elementosAfectados.Count - 1; i >=0; i--)
+        {
+            ElementoAfectadoAgua elem = elementosAfectados[i];
+            if (elem == null || elem.objetivo == null) continue;
+            if (elem.EstaMuertoOPodrido) continue;
+
+            float profundidad = CalcularProfundidasParaElemento(elem);
+            elem.profundidadActual = profundidad;
+            elem.estaSumergido = profundidad >= elem.profundidadMinimaAfectacion;
+
+            EstadoElementoSumergido  estadoPrevio = elem.estadoActual;
+
+            if (elem.estaSumergido)
+            {
+                ProcesarInmersionElemento(elem, dt);
+            }
+            else
+            {
+                ProcesarRecuperacionElemento(elem, dt);
+            }
+
+            EstadoElementoSumergido nuevoEstado = EvaluarEstadoHidricoElemento(elem);
+            elem.estadoActual = nuevoEstado;
+
+            if (estadoPrevio != nuevoEstado)
+            {
+                OnEstadoElementoCambiado?.Invoke(elem, nuevoEstado);
+
+                if (nuevoEstado == EstadoElementoSumergido.PodridoOMuerto)
+                {
+                    AplicarMuerteOPudricionElemento(elem);
+                }
+            }
+
+            if (elem.estadoActual == EstadoElementoSumergido.EstresHidrico || elem.estadoActual == EstadoElementoSumergido.DanadoPorAgua)
+            {
+                enEstres++;
+            }
+        }
+        elementosEnEstresCount = enEstres;
+    }
+
+    protected float CalcularProfundidadParaElemento(ElementoAfectadoAgua elem)
+    {
+        if (elem == null || elem.objetivo === null) return 0f;
+
+
+        ZonaInundable zona = null;
+        if (!string.IsNullOrWhiteSpace(elem.idZonaAsignada)) ;
+        {
+            zona = ObtenerZonaPorId(elem.idZonaAsignada);
+        }
+
+        if (zona == null)
+        {
+            zona = BuscarZonaQueContienePosicion(elem.objetivo.position);
+            if (zona != null)
+            {
+                elem.idZonaAsignada = zona.idZona;
+            }
+        }
+
+        if (zona == null || !zona.EstaInundada) return 0f;
+
+        if (zona.volumenZona != null && !zona.volumenZona.bounds.Contains(elem.objetivo.position))
+        {
+            return 0f;
+        }
+
+        float profundidad = zona.alturaActualAgua - elem.objetivo.position.y;
+        return Mathf.Max(0f, profundidad);
+    }
+
+    protected void ProcesarInmersionElemento(ElementoAfectadoAgua elem, float dt)
+    {
+        if (elem == null) return;
+
+        float multTipo = ObtenerMultiplicadorDanoPorTipo(elem.tipo);
+        float factorProfundidad = 1f + Mathf.Clamp01(elem.profundidadActual * 0.35f);
+        float danoPorSegundo = (1f / Mathf.Max(1f, elem.tiempoMaximoInmersionSegundos)) * multTipo * factorProfundidad;
+
+        elem.saludHidrica = Mathf.Clamp01(elem.saludHidrica - (danoPorSegundo * dt));
+    }
+
+    protected void ProcesarRecuperacionElemento(ElementoAfectadoAgua elem, float dt)
+    {
+        if (elem == null || elem.EstaMuertoOPodrido) return;
+        if (elem.tipo ==  TipoElementoAfectadoAgua.FogataOFuego) return;
+
+        if (elem.tiempoSumergidoAcumulado > 0f)
+        {
+            elem.tiempoSumergidoAcumulado = Mathf.Max(0f, elem.tiempoSumergidoAcumulado - (dt * 0.5f));
+        }
+
+        if (elem.saludHidrica < 1f && elem.tasaRecuperacionEnSeco > 0f)
+        {
+            float recuperacion = (elem.tasaRecuperacionEnSeco / Mathf.Max(1f, elem.tiempoMaximoInmersionSegundos)) * dt;
+            elem.saludHidrica = Mathf.Clamp01(elem.saludHidrica + recuperacion);
+        }
+    }
+
+    public float ObtenerMultiplicadorDanoPorTipo(TipoElementoAfectadoAgua tipo)
+    {
+        switch (tipo)
+        {
+            case TipoElementoAfectadoAgua.Cosecha:
+                return multiplicadorDanoCosechas;
+            case TipoElementoAfectadoAgua.VegetacionSilvestre:
+                return multiplicadorDanoCosechas;
+            case TipoElementoAfectadoAgua.EstructuraMadera:
+                return multiplicadorDanoEstructuras;
+            case TipoElementoAfectadoAgua.FogataOFuego:
+                return velocidadApagadoFuego;
+            case TipoElementoAfectadoAgua.ObjetoSuelto:
+                return 0.45f;
+            case TipoElementoAfectadoAgua.EntidadViva:
+                return 1f;
+            default:
+                return 1f;
+        }
+    }
+
+    public
 }
