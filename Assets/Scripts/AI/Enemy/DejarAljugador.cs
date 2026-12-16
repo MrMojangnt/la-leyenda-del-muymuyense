@@ -3,9 +3,9 @@ using UnityEngine;
 
 public class DejarAljugador : MonoBehaviour
 {
-    public SeguirAlJugador Seguimiento;
-    public Patrullar patrullaje;
-    public DatosGeneralesEnemigos Data;
+    private SeguirAlJugador Seguimiento;
+    private Patrullar patrullaje;
+    private DatosGeneralesEnemigos Data;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {

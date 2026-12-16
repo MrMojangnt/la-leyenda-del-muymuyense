@@ -2,11 +2,11 @@ using UnityEngine;
 
 public class Patrullar : MonoBehaviour
 {
-    public DatosGeneralesEnemigos DatosEnemigo;
+    private DatosGeneralesEnemigos DatosEnemigo;
     public float velocidad;
-    [SerializeField]private Collider2D AreaDeSpawn;
+    private Collider2D AreaDeSpawn;
     public GameObject ObjetoSpawn;
-    [SerializeField] private Vector2 PosicionSpawn;
+    private Vector2 PosicionSpawn;
     public LayerMask Obstaculos;
     public float radio = 0.3f;
     public int intentos = 10;

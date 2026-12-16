@@ -8,10 +8,10 @@ public class SeguirAlJugador : MonoBehaviour
     public float velocidad;
     public bool PlayerSeen= false;
     public bool HaveEverSeen;
-    public Movimiento Jugador;
+    private Movimiento Jugador;
     public Vector2 PosicionIniciale;
-    public Patrullar Patrullaje;
-    public DatosGeneralesEnemigos Data;
+    private Patrullar Patrullaje;
+    private DatosGeneralesEnemigos Data;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
     {

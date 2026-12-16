@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class RegresarPuntoSpawn : MonoBehaviour
 {
-    public Patrullar patrullar;
+    private Patrullar patrullar;
     public bool OnSpawn = true;
     public Vector2 DirSpawn;
     public float tiempoParaAsentarse;

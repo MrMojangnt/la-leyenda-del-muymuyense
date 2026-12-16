@@ -4,9 +4,9 @@ using UnityEngine;
 
 public class SistemaGeneralDeAtaques : MonoBehaviour
 {
-    public DatosGeneralesEnemigos Data;
+    private DatosGeneralesEnemigos Data;
     [Header("Para Atacar")]
-    public int ataqueInicial;
+    private int ataqueInicial;
     public int AtaqueTotal;
     private int Extra;
     [Header("Probabilidades")]
