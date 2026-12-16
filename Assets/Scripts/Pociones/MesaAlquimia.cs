@@ -1,5 +1,5 @@
 using UnityEngine;
-using UnityEngine.UI;   
+using UnityEngine.UI;
 
 public class MesaAlquimia : MonoBehaviour
 {
@@ -16,9 +16,9 @@ public class MesaAlquimia : MonoBehaviour
     public bool LibroAbierto;
 
     public Collider2D colliderMesaAlquimia;
-    
-    
-    
+
+
+
     //contenedor del prefab
     public GameObject prefabLibroRecetasAlquimia;
     private Vector3 posPrefabLibroRecetasAlquimia;
@@ -30,26 +30,26 @@ public class MesaAlquimia : MonoBehaviour
     {
         jugadorObject = GameObject.FindGameObjectWithTag("Player");
 
-        if(jugadorObject == null) Debug.Log("XD COMO NO VA A HABER JUGADOR");
+        if (jugadorObject == null) Debug.Log("XD COMO NO VA A HABER JUGADOR");
 
         jugadorScript = jugadorObject.GetComponentInParent<mainCharacter>();
-                
+
         jugadorHealthBar = BuscarLifeHealthBar();
 
-        
-        if(prefabLibroRecetasAlquimia == null) return;
+
+        if (prefabLibroRecetasAlquimia == null) return;
         posPrefabLibroRecetasAlquimia.x = 382.5f;
-        posPrefabLibroRecetasAlquimia.y  = 239f;
+        posPrefabLibroRecetasAlquimia.y = 239f;
         posPrefabLibroRecetasAlquimia.z = 0f;
 
-        if(progressPotionBar != null)
+        if (progressPotionBar != null)
         {
             progressPotionBar.enabled = false;//para que esté desactivado mientras no esté crafteandose
         }
-        
-        
-    
-    }   
+
+
+
+    }
 
     private void FixedUpdate()
     {
@@ -60,15 +60,15 @@ public class MesaAlquimia : MonoBehaviour
     private void SetearPrefab()
     {
         //el nombre del prefab es LibroAlquimia
-        
+
     }
 
     void OnMouseDown()
     {
-        if(MyUtilities.VerificarDistancia(jugadorObject, transform.gameObject, 3.5f) == true)
+        if (MyUtilities.VerificarDistancia(jugadorObject, transform.gameObject, 3.5f) == true)
         {
             Debug.Log("Has clickeado");
-            if(LibroAbierto == false)
+            if (LibroAbierto == false)
             {
                 Instancia = Instantiate(prefabLibroRecetasAlquimia, posPrefabLibroRecetasAlquimia, Quaternion.identity);
                 Instancia.transform.SetParent(gameObject.transform);
@@ -76,7 +76,7 @@ public class MesaAlquimia : MonoBehaviour
                 MarcarActivo();
             }
         }
-        
+
 
 
     }
@@ -85,7 +85,7 @@ public class MesaAlquimia : MonoBehaviour
     {
         var grimorio = GameObject.FindGameObjectWithTag("Grimorio");
 
-        if(grimorio == null)
+        if (grimorio == null)
         {
             MarcarInactivo();
             return false;
@@ -98,20 +98,81 @@ public class MesaAlquimia : MonoBehaviour
         }
     }
 
+    private void CalcularMaximaDuracion()
+    {
+        int multiplicador; //de hecho pretende restar pero no sé que nombre ponerle 
+        switch (jugadorScript._wisdom)
+        {
+            case 0:
+                multiplicador = -40;
+                break;
+            case int when jugadorScript._wisdom > 0 && jugadorScript._wisdom <= 5:
+                multiplicador = -35;
+                break;
+            case int when jugadorScript._wisdom > 5 && jugadorScript._wisdom <= 10:
+                multiplicador = -30;
+                break;
+            case int when jugadorScript._wisdom > 10 && jugadorScript._wisdom <= 15:
+                multiplicador = -25;
+                break;
+            case int when jugadorScript._wisdom > 15 && jugadorScript._wisdom <= 20:
+                multiplicador = -20;
+                break;
+            case int when jugadorScript._wisdom > 20 && jugadorScript._wisdom <= 25:
+                multiplicador = -15;
+                break;
+            case int when jugadorScript._wisdom > 25 && jugadorScript._wisdom <= 30:
+                multiplicador = -10;
+                break;
+            case int when jugadorScript._wisdom > 30 && jugadorScript._wisdom <= 35:
+                multiplicador = -5;
+                break;
+            case int when jugadorScript._wisdom > 35 && jugadorScript._wisdom <= 40:
+                multiplicador = 0;
+                break;
+            case int when jugadorScript._wisdom > 40 && jugadorScript._wisdom <= 45:
+                multiplicador = 5;
+                break;
+            case int when jugadorScript._wisdom > 45 && jugadorScript._wisdom <= 50:
+                multiplicador = 10;
+                break;
+            case int when jugadorScript._wisdom > 50 && jugadorScript._wisdom <= 55:
+                multiplicador = 15;
+                break;
+            case int when jugadorScript._wisdom > 55 && jugadorScript._wisdom <= 60:
+                multiplicador = 20;
+                break;
+            case int when jugadorScript._wisdom > 60 && jugadorScript._wisdom <= 65:
+                multiplicador = 25;
+                break;
+            case int when jugadorScript._wisdom > 65 && jugadorScript._wisdom < 70:
+                multiplicador = 30;
+                break;
+            case int when jugadorScript._wisdom >= 70:
+                multiplicador = 35;
+                break;
+            default:
+                multiplicador = -40;
+                break;
+        }
+
+        maxDuracion -= multiplicador;
+    }
+
     private void ActualizarPotionBar()
     {
-        if(progressPotionBar == null) return;
-        if(pocionEnCurso == false) return;
+        if (progressPotionBar == null) return;
+        if (pocionEnCurso == false) return;
 
         TemporizadorPocion += Time.deltaTime;
         progressPotionBar.fillAmount = TemporizadorPocion / maxDuracion;
 
-        if(TemporizadorPocion >= maxDuracion) TerminarCrafteo();
+        if (TemporizadorPocion >= maxDuracion) TerminarCrafteo();
 
     }
     private void EmpezarCrafteo()
     {
-        if(pocionEnCurso == true) return;
+        if (pocionEnCurso == true) return;
 
         if (VerificarCrafteo())
         {
@@ -124,7 +185,7 @@ public class MesaAlquimia : MonoBehaviour
             progressPotionBar.enabled = true;
         }
 
-        
+
     }
 
 
@@ -139,17 +200,17 @@ public class MesaAlquimia : MonoBehaviour
     public bool VerificarCrafteo()
     {
         //if se puede craftear xd, no están hechos los scriptable objects
-       // if(Slot1) return false; //para evitar error de compilacion xd
+        // if(Slot1) return false; //para evitar error de compilacion xd
         return true;
     }
-    
+
     public Canvas BuscarLifeHealthBar()
     {
         var CanvasEnJugadorObject = jugadorObject.transform.GetComponentsInChildren<Canvas>();
 
-        foreach(Canvas CanvasObjects in CanvasEnJugadorObject)
+        foreach (Canvas CanvasObjects in CanvasEnJugadorObject)
         {
-            if(CanvasObjects.CompareTag("HealthBar") == true)
+            if (CanvasObjects.CompareTag("HealthBar") == true)
             {
                 return CanvasObjects;
             }
@@ -162,13 +223,13 @@ public class MesaAlquimia : MonoBehaviour
     {
         LibroAbierto = false;
         jugadorHealthBar.enabled = true;
-        jugadorScript._speed = 6f;    
+        jugadorScript._speed = 6f;
     }
 
     public void MarcarActivo()
     {
         LibroAbierto = true;
-        if(LibroAbierto == true)
+        if (LibroAbierto == true)
         {
             var barrita = BuscarLifeHealthBar();
 

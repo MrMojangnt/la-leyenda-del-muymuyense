@@ -29,7 +29,7 @@ public class WeaponController: MonoBehaviour
     //propiedades
     public Vector2 pointerPosition  {get; set;}
 
-   
+
 
 
     void Start()
@@ -145,7 +145,7 @@ public class WeaponController: MonoBehaviour
         (Vector2)firePoint.position : (Vector2)transform.position;
 
         Vector2 target = pointerPosition;
-        Vector2 direccion = target - puntoOrigen;
+        Vector2 direccion = (target - puntoOrigen).normalized;
 
         if(direccion.sqrMagnitude < 0.0001f)
         {
