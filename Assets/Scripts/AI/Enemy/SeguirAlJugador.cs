@@ -1,4 +1,5 @@
 using UnityEditor.Localization.Plugins.XLIFF.V12;
+using UnityEditor.Localization.Plugins.XLIFF.V20;
 using UnityEngine;
 
 public class SeguirAlJugador : MonoBehaviour
@@ -9,6 +10,8 @@ public class SeguirAlJugador : MonoBehaviour
     public bool HaveEverSeen;
     public Movimiento Jugador;
     public Vector2 PosicionIniciale;
+    public Patrullar Patrullaje;
+    public DatosGeneralesEnemigos Data;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
     {
@@ -16,15 +19,22 @@ public class SeguirAlJugador : MonoBehaviour
     }
     void Start()
     {
+        Data = GetComponentInParent<DatosGeneralesEnemigos>();
+        Patrullaje = GetComponentInParent<Patrullar>();
         PosicionIniciale = transform.position;
+        velocidad = Data.Enemigos.speed;
     }
 
     // Update is called once per frame
     void Update()
     {
-        if (PlayerSeen == true)
+        if (PlayerSeen == true && Data.PuedePatrullar == true)
         {
-
+            Patrullaje.PuedeSeguirPatrullando = false;
+            transform.parent.position = Vector2.MoveTowards(transform.parent.position,Jugador.transform.position, velocidad * Time.deltaTime);
+        }
+        if (PlayerSeen == true && Data.PuedePatrullar == false)
+        {
             transform.parent.position = Vector2.MoveTowards(transform.parent.position,Jugador.transform.position, velocidad * Time.deltaTime);
         }
     }

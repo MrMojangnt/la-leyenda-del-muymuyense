@@ -7,7 +7,7 @@ public class RegresarPuntoSpawn : MonoBehaviour
     public bool OnSpawn = true;
     public Vector2 DirSpawn;
     public float tiempoParaAsentarse;
-
+    private SeguirAlJugador SeguirPlayer;
     private Collider2D zona;
     private bool regresando = false;
     private float timering = 0f;
@@ -16,6 +16,7 @@ public class RegresarPuntoSpawn : MonoBehaviour
     {
         patrullar = GetComponent<Patrullar>();
         zona = patrullar.ObjetoSpawn.GetComponent<Collider2D>();
+        SeguirPlayer = GetComponentInChildren<SeguirAlJugador>();
     }
 
     // Update is called once per frame
@@ -25,7 +26,7 @@ public class RegresarPuntoSpawn : MonoBehaviour
 
         bool dentro = zona.OverlapPoint(transform.position);
 
-        if (!dentro)
+        if (!dentro && SeguirPlayer.PlayerSeen == false)
         {
             regresando = true;
             timering = 0f;

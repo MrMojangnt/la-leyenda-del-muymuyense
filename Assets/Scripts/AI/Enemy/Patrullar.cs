@@ -13,6 +13,8 @@ public class Patrullar : MonoBehaviour
     private Vector2 destino;
     public bool moviendo;
     public float esperaHasta;
+    [Header("Trigger para detener el patrullaje")]
+    public bool PuedeSeguirPatrullando = true;
     private RegresarPuntoSpawn Spawn;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -57,7 +59,7 @@ public class Patrullar : MonoBehaviour
                 Esperar(0.3f);
                 return;
             }
-            if (DatosEnemigo.PuedePatrullar == true && Spawn.OnSpawn == true)
+            if (DatosEnemigo.PuedePatrullar == true && Spawn.OnSpawn == true && PuedeSeguirPatrullando == true)
             {
                 Mover(nueva);
             }
