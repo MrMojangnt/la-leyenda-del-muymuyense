@@ -1691,5 +1691,31 @@ public class SistemaInundaciones : MonoBehaviour
         }
     }
 
-    public
+    public EstadoElementoSumergido EvaluarEstadoHidricoElemento(ElementoAfectadoAgua elem)
+    {
+        if (elem == null) return EstadoElementoSumergido.Saludable;
+
+
+        if (elem.saludHidrica <= 0.001f)
+        {
+            return EstadoElementoSumergido.PodridoOMuerto;
+        }
+
+        if (elem.saludHidrica <= umbralSaludDanado)
+        {
+            return EstadoElementoSumergido.DonadoPorAgua;
+        }
+
+        if (elem.saludHidrica <= umbralSaludEstresHidrico)
+        {
+            return EstadoElementoSumergido.EstresHidrico;
+        }
+
+        return EstadoElementoSumergido.Saludable;
+    }
+
+    protected void AplicarMuerteOPudricionElemento(ElementoAfectadoAgua elem)
+    {
+        if
+    }
 }
