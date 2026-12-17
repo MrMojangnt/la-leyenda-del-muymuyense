@@ -24,6 +24,11 @@ public class InteractuableMesaAlquimia : MonoBehaviour
     public bool ExisteReceta;
     public bool PuedeCraftear;
 
+    [Header("Tiempo de Fabricación")]
+    public float TemporizadorPocion;
+    private float maxDuracion;
+    public bool pocionEnCurso;
+
     public ItemPociones[] ItemsDisponibles;
 
     [Header("PaginaPresentacion")]
@@ -75,14 +80,28 @@ public class InteractuableMesaAlquimia : MonoBehaviour
         CambiarPagina();
         SetearTexto();
         //Asignar botones
-        botonAnterior.onClick.AddListener(BajarIndice);
-        botonSiguiente.onClick.AddListener(SubirIndice);
-        botonSalir.onClick.AddListener(Salir);
+        if(botonAnterior != null && botonSiguiente != null && botonSalir != null)
+        {
+            botonAnterior.onClick.AddListener(BajarIndice);
+            botonSiguiente.onClick.AddListener(SubirIndice);
+
+            if(pocionEnCurso == false)
+            {
+                botonSalir.onClick.RemoveAllListeners();
+                botonSalir.onClick.AddListener(Salir);
+            }
+            else
+            {
+                botonSalir.onClick.RemoveAllListeners();
+                botonSalir.onClick.AddListener(DesactivarLibro);
+            }
+        }
     }
 
     private void BajarIndice(){indice--; CambiarPagina();}
     private void SubirIndice(){indice++; CambiarPagina();}
     private void Salir() {Destroy(gameObject);}
+    private void DesactivarLibro() {gameObject.SetActive(false);}
 
     private void ValidarIndice()
     {
@@ -241,7 +260,25 @@ public class InteractuableMesaAlquimia : MonoBehaviour
         }
     }
     
-    public bool EmpezarCrafteo()
+    private void EmpezarCrafteo()
+    {
+        if(pocionEnCurso == true) return;
+
+        if(VerificarCrafteo() == true)
+        {
+            maxDuracion = Random.Range(25f, 35f);
+
+            TemporizadorPocion = 0f;
+            progressPotionBar.fillAmount = 0f;
+
+            pocionEnCurso = true;
+            progressPotionBar.enabled = true;
+
+            botonSalir.onClick.RemoveAllListeners();
+            botonSalir.onClick.AddListener(DesactivarLibro);
+        }
+    }
+    public bool VerificarCrafteo()
     {
         for(int i = 0; i < Slot.Length; i++)
         {
