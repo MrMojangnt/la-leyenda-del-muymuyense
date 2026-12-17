@@ -13866,6 +13866,7 @@ GameObject:
   - component: {fileID: 2044515814}
   - component: {fileID: 2044515813}
   - component: {fileID: 2044515812}
+  - component: {fileID: 2044515818}
   m_Layer: 0
   m_Name: GestorEntorno
   m_TagString: Untagged
@@ -13880,7 +13881,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2044515811}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a7237922b1fdb584db75d4d3534916af, type: 3}
   m_Name: 
@@ -13895,14 +13896,14 @@ MonoBehaviour:
   duracionPicoMax: 12
   radioBaseSismo: 25
   radioExtraPorMagnitud: 4.5
-  centroZonalSismica: {x: 0, y: 0}
+  centroZonalSismica: {x: -196, y: 22}
   radiozonaSismica: 30
   velocidadOndaBase: 12
   intervaloEmisionOndas: 1.4
   maxOndasSimultaneas: 6
   grosorFrenteOndas: 2.5
   exponenteAtenuacion: 1.2
-  objetivoCamara: {fileID: 0}
+  objetivoCamara: {fileID: 1566858506}
   amplitudMaxVibracion: 0.65
   frecuenciaVibracion: 22
   suavizadoVibracion: 6
@@ -13912,7 +13913,7 @@ MonoBehaviour:
     m_Bits: 0
   capaEntidades:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 4294967295
   intervaloImpactoSismico: 0.75
   danoBaseEstructuras: 12
   multiplicadorDanoInfernal: 1.6
@@ -13991,15 +13992,15 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2044515811}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e882906cac2da5b49ba5bd7a2429fc14, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SistemaHuracan
-  objetivoCentral: {fileID: 0}
+  objetivoCentral: {fileID: 1529418288}
   capaEntidadesAfectadas:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 4294967295
   capaTechosRefugio:
     serializedVersion: 2
     m_Bits: 0
@@ -14157,7 +14158,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a8d119781f182aa4d80e926c99b111f8, type: 2}
   - {fileID: 11400000, guid: c2afab0356e3e5542808f4f774ba758c, type: 2}
   - {fileID: 11400000, guid: 78e715d0dc39c3c418d97a3b897864de, type: 2}
-  climaInicial: {fileID: 11400000, guid: a8d119781f182aa4d80e926c99b111f8, type: 2}
+  climaInicial: {fileID: 11400000, guid: 78e715d0dc39c3c418d97a3b897864de, type: 2}
   velocidadTransicion: 1.5
   intensidadRafaga: 5
   frecuenciaRafagas: 0.5
@@ -14182,6 +14183,55 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2044515818
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2044515811}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76b346dd90c672543a10b59198c37818, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SistemaTormentaElectrica
+  objectivoCentral: {fileID: 1529418288}
+  capaObjetivosDanables:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  capaAtractoresRayos:
+    serializedVersion: 2
+    m_Bits: 0
+  capaTechosRefugio:
+    serializedVersion: 2
+    m_Bits: 0
+  radioAparicion: 14
+  distanciaMinimaAlJugador: 3
+  distanciaMinimaEntreRayos: 3
+  probabilidadAtraccion: 0.45
+  radioBusquedaAtractores: 4
+  intervaloMinBase: 4
+  intervaloMaxBase: 9
+  TiempoAvisoBase: 1.4
+  prefabAvisoSuelo: {fileID: 0}
+  prefabEfectoRayo: {fileID: 0}
+  prefabSueloQuemado: {fileID: 0}
+  prefabFuego: {fileID: 0}
+  radioImpactoBase: 2.2
+  danoBase: 25
+  danoMinimoEnBorde: 0.35
+  fuerzaEmpuje: 8
+  probabilidadFuegoBase: 0.6
+  reduccionFuegoPorLluvia: 0.5
+  radioSaltoArco: 4.5
+  multiplicadorDanoArco: 0.9
+  retardoTruenoMin: 0.2
+  retardoTruenoMax: 1.6
+  incendiosIniciados: 0
+  entidadesAlcanzadas: 0
+  tormentaActiva: 0
+  tiempoParaSiguienteRayo: 0
+  rayosCaidosEnEstaTormenta: 0
 --- !u!114 &2082775106 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8961434236377608523, guid: 38b8c265eb2a470bca69ceecc2ded282, type: 3}
@@ -17168,11 +17218,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2061536532526252096, guid: 459698edaef6dcce18d277c178934526, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -195.29
+      value: -195.05
       objectReference: {fileID: 0}
     - target: {fileID: 2061536532526252096, guid: 459698edaef6dcce18d277c178934526, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 19.86
+      value: 20.25
       objectReference: {fileID: 0}
     - target: {fileID: 2061536532526252096, guid: 459698edaef6dcce18d277c178934526, type: 3}
       propertyPath: m_LocalPosition.z
