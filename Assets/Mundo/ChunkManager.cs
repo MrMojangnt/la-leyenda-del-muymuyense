@@ -1,8 +1,5 @@
 using System.Collections.Generic;
-using Unity.VisualScripting;
-using UnityEditor.Localization.Plugins.XLIFF.V12;
 using UnityEngine;
-using UnityEngine.Animations;
 using UnityEngine.Tilemaps;
 
 public class ChunkManager : MonoBehaviour
