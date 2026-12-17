@@ -1,5 +1,8 @@
 using System.Collections.Generic;
+using Unity.VisualScripting;
+using UnityEditor.Localization.Plugins.XLIFF.V12;
 using UnityEngine;
+using UnityEngine.Animations;
 using UnityEngine.Tilemaps;
 
 public class ChunkManager : MonoBehaviour
@@ -222,13 +225,44 @@ public class ChunkManager : MonoBehaviour
             var cell = cells[cx - x0, cy - y0];
             if (cell.water || cell.path || cell.inVillage) continue;
 
-            float chance = cell.level >= 1 ? 0.40f : 0.05f;
+            float chance = cell.level >= 1
+                ? settings.mountainTreeChance
+                : Mathf.Lerp(settings.meadowTreeChance, settings.forestTreeChance, cell.forestDensity);
             if (gen.H(bx, by, 302) > chance) continue;
             if (!FlatAround(cx, cy, cell.level)) continue;
 
-            var prefab = settings.bigRocks.Min(settings.bigRocks.Length - 1, (int)(gen.H(bx, by, 303) * settings.bigRocks.Length));
-            Spawn(ch, prefab, CellBase(cx, cy), gen.H(bx, by, 304), true);
+            bool pine = cell.level >= 1 || (cell.forestDensity > 0.5f && gen.H(bx, by, 103) < 0.4f);
+            var list = pine ? settings.pineTrees : settings.broadleafTrees;
+            if (list == null || list.Length == 0) list = pine ? settings.broadleafTrees : settings.pineTrees;
+            if (list == null || list.Length == 0) continue;
+
+            var prefab = list[Mathf.Min(list.Length - 1, (int)(gen.H(bx, by,104) * list.Length))];
+            Spawn(ch, prefab, CellBase(cx, cy), gen.H(bx, by, 105), true);
         }
+    }
+
+    void SpawnRocks(Chunk ch, Cell[,] cells, int x0, int y0, int n)
+    {
+        if (settings.bigRocks == null || settings.bigRocks.Length == 0) return;
+        int B = Mathf.Max(2, settings.rockBlock);
+        for (int by = WorldGen.FloorDiv(y0, B); by <= WorldGen.FloorDiv(x0 + n - 1, B); by++)
+        for (int bx = WorldGen.FloorDiv(x0, B); bx <= WorldGen.FloorDiv(x0 + n - 1, B); bx++)
+            {
+                int cx = bx * B + Mathf.Min(B - 1, (int)(gen.H(bx, by, 300) * B));
+                int cy = by * B + Mathf.Min(B - 1, (int)(gen.H(bx, by, 301) * B));
+                if (cx < x0 || cx >= x0 + n || cy < y0 || cy >= y0 + n) continue;
+
+                var cell = cells[cx - x0, cy - y0];
+                if (cell.water || cell.path || cell.inVillage) continue;
+
+                float chance = cell.level >= 1 ? 0.40f : 0.05f;
+                if ( gen.H(bx, by, 302) > chance) continue;
+                if (!FlatAround(cx, cy, cell.level)) continue;
+
+                var prefab = settings.bigRocks[Mathf.Min(settings.bigRocks.Length - 1, (int) (gen.H(bx, by, 303) * settings.bigRocks.Length))];
+                Spawn(ch, prefab, CellBase(cx, cy), gen.H(bx, by, 304), true);
+            }
+
     }
     void SpawnHouses(Chunk ch, int x0, int y0, int n)
     {
