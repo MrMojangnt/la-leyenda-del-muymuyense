@@ -11,7 +11,7 @@ using UnityEditor;
 
 public class BosqueTilemap : MonoBehaviour
 {
-    [Header]("Tilemap")]
+    [Header("Tilemap")]
     public Tilemap tilemapArboles;
 
     [Tooltip("Opcional: tilemap de decoración (pasto/flores) para limpiar bajo el bosque.")]
@@ -26,6 +26,7 @@ public class BosqueTilemap : MonoBehaviour
 
     [Header("Densidad")]
     [Tooltip("Cada cuántas celdas en X se pone un arbol. Menor que el ancho del arbol = solape.")]
+    [Min(1)] public int pasoX = 1;
     [Min(1)] public int pasoY = 1;
     [Tooltip("Desplaza las filas impares para forma el zigzag.")]
     public bool zigzag = true;
