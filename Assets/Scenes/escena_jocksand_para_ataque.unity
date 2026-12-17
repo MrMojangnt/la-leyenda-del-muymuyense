@@ -5138,6 +5138,7 @@ MonoBehaviour:
   proyectilPrefab: {fileID: 0}
   firePoint: {fileID: 0}
   animaciones: {fileID: 0}
+  resistencia: {fileID: 0}
   visual: {fileID: 0}
   multiplicadorCorrer: 1.6
   multiplicadorAgachado: 0.5

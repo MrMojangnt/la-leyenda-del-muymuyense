@@ -40,6 +40,8 @@ public class InteractuableMesaAlquimia : MonoBehaviour
     //pagina derecha
     public TMP_Text TituloPaginaDerecha;
     public SlotGrimorioUI[] Slot;
+
+    public Image IconoPocionObtenida;
     public Button botonCraftear;
 
     [Header("Vista Receta Desconocida")]
@@ -187,6 +189,8 @@ public class InteractuableMesaAlquimia : MonoBehaviour
 
         //paginas derechas
         TituloPaginaDerecha.text = "Ítems Necesarios";
+        IconoPocionObtenida.sprite = libroRecetas.recetas[temp].pocionResultante.pocionImagen;
+        
     }
 
     private ItemPociones ObtenerItemPorMaterial(MaterialItem material)
