@@ -4,7 +4,7 @@ using UnityEngine.Tilemaps;
 
 public class ChunkManager : MonoBehaviour
 {
-    public WorldSettings setting;
+    public WorldSettings settings;
     public Transform target;
     public bool placeTargetAtSpawn = true;
 
@@ -36,8 +36,8 @@ public class ChunkManager : MonoBehaviour
 
     void Init()
     {
-        gen = new WorldGen(setting);
-        int n = setting.chunkSize;
+        gen = new WorldGen(settings);
+        int n = settings.chunkSize;
         empty = new TileBase[n * n];
 
         var cam = Camera.main;
@@ -71,11 +71,11 @@ public class ChunkManager : MonoBehaviour
         }
 
         int made = 0;
-        while (queue.Count > 0 && made < setting.chunksPerFrame)
+        while (queue.Count > 0 && made < settings.chunksPerFrame)
         {
             var c = queue.Dequeue();
             if (loaded.ContainsKey(c)) continue;
-            if (Cheb(c, lastChunk) > Settings.loadRadius) continue;
+            if (Cheb(c, lastChunk) > settings.loadRadius) continue;
             Generate(c);
             made++;
         }
@@ -93,7 +93,7 @@ public class ChunkManager : MonoBehaviour
     void RebuildQueue(Vector2Int center)
     {
         queue.Clear();
-        int r = Settings.loadRadius;
+        int r = settings.loadRadius;
         var list = new List<Vector2Int>();
         for (int dx = -r; dx <= r; dx++)
            for (int dy = -r; dy <= r; dy++)
@@ -106,7 +106,7 @@ public class ChunkManager : MonoBehaviour
     }
     void UnloadFar(Vector2Int center)
     {
-        int limit = setting.loadRadius + settings.unloadExtra;
+        int limit = settings.loadRadius + settings.unloadExtra;
         var toRemove = new List<Vector2Int>();
         foreach (var kv in loaded)
             if (Cheb(kv.Key, center) > limit) toRemove.Add(kv.Key);
@@ -117,7 +117,7 @@ public class ChunkManager : MonoBehaviour
         Chunk ch;
         if (!loaded.TryGetValue(c, out ch)) return;
 
-        int n = setting.chunkSize;
+        int n = settings.chunkSize;
         var b = new BoundsInt(c.x * n, c.y * n, 0, n, n, 1);
         groundMap.SetTilesBlock(b, empty);
         waterMap.SetTilesBlock(b, empty);
@@ -155,22 +155,17 @@ public class ChunkManager : MonoBehaviour
                 var cell = gen.Sample(wx, wy);
                 cells[x, y] = cell;
                 int i = x + y * n;
-
-                g[i] = PickGrass(wx, wy);
-                
-                int i = x + y * n;
-
                 g[i] = PickGrass(wx, wy);
 
                 if (cell.water)
                 {
-                    w[i] = Settings.waterTile;
+                    w[i] = settings.waterTile;
                     continue;
                 }
 
-                if (cell.path) p[i] = setting.pathTile;
+                if (cell.path) p[i] = settings.pathTile;
                 if (cell.level >= 1) c1[i] = settings.cliffTile;
-                if (cell.level >= 2) c2[i] = settings.cliffTile2 != null ? setting.cliffTile2 : setting.cliffTile;
+                if (cell.level >= 2) c2[i] = settings.cliffTile2 != null ? settings.cliffTile2 : settings.cliffTile;
                 d[i] = PickDeco(wx, wy, cell);
             }
         var b = new BoundsInt(x0, y0, 0, n, n, 1);
@@ -191,7 +186,7 @@ public class ChunkManager : MonoBehaviour
 
     TileBase PickGrass(int x, int y)
     {
-        var t = setting.grassTiles;
+        var t = settings.grassTiles;
         if (t == null || t.Length == 0) return null;
         if (t.Length == 1) return t[0];
         if (gen.H(x, y, 7) > settings.grassVariantChance) return t[0];
@@ -203,10 +198,10 @@ public class ChunkManager : MonoBehaviour
         if (cell.path || cell.inVillage) return null;
         float r = gen.H(x, y, 50);
 
-        if (cell.level >= 1) return r < 0.03f ? RandTile(setting.pebbles, x, y) : null;
-        if (cell.forestDensity > 0.55f) return r < 0.04f ? RandTile(setting.mushrooms, x, y) : null;
-        if (gen.Patch(x, y) > 0.6f) return r < 0.30f ? RandTile(setting.flowers, x, y) : null;
-        return r < 0.01f ? RandTile(setting.pebbles, x, y) : null;
+        if (cell.level >= 1) return r < 0.03f ? RandTile(settings.pebbles, x, y) : null;
+        if (cell.forestDensity > 0.55f) return r < 0.04f ? RandTile(settings.mushrooms, x, y) : null;
+        if (gen.Patch(x, y) > 0.6f) return r < 0.30f ? RandTile(settings.flowers, x, y) : null;
+        return r < 0.01f ? RandTile(settings.pebbles, x, y) : null;
     }
     TileBase RandTile(TileBase[] a, int x, int y)
     {
@@ -218,6 +213,7 @@ public class ChunkManager : MonoBehaviour
     {
         int B = Mathf.Max(1, settings.treeBlock);
         for (int by = WorldGen.FloorDiv(y0, B); by <= WorldGen.FloorDiv(y0 + n - 1, B); by++)
+        for (int bx = WorldGen.FloorDiv(x0, B); bx <= WorldGen.FloorDiv(x0 + n - 1, B); bx++)
         {
             int cx = bx * B + Mathf.Min(B - 1, (int)(gen.H(bx, by, 100) * B));
             int cy = by * B + Mathf.Min(B - 1, (int)(gen.H(bx, by, 101) * B));
@@ -226,8 +222,83 @@ public class ChunkManager : MonoBehaviour
             var cell = cells[cx - x0, cy - y0];
             if (cell.water || cell.path || cell.inVillage) continue;
 
-            float chance = cell.level 
+            float chance = cell.level >= 1 ? 0.40f : 0.05f;
+            if (gen.H(bx, by, 302) > chance) continue;
+            if (!FlatAround(cx, cy, cell.level)) continue;
+
+            var prefab = settings.bigRocks.Min(settings.bigRocks.Length - 1, (int)(gen.H(bx, by, 303) * settings.bigRocks.Length));
+            Spawn(ch, prefab, CellBase(cx, cy), gen.H(bx, by, 304), true);
         }
+    }
+    void SpawnHouses(Chunk ch, int x0, int y0, int n)
+    {
+        if (settings.houses == null || settings.houses.Length == 0) return;
+        int R = settings.villageRegion;
+        for (int ry = WorldGen.FloorDiv(y0, R); ry <= WorldGen.FloorDiv(y0 + n - 1, R); ry++)
+          for (int rx = WorldGen.FloorDiv(x0, R); rx <= WorldGen.FloorDiv(x0 + n - 1, R); rx++)
+          {
+            var v = gen.GetVillage(rx, ry);
+            if (!v.exists) continue;
+             foreach (var h in v.houses)
+             {
+                 if (h.x < x0 || h.x >= x0 + n || h.y < y0 || h.y >= y0 + n) continue;
+                 int idx = Mathf.Min(settings.houses.Length - 1, (int)(gen.H(h.x, h.y, 200) * settings.houses.Length));
+                 Spawn(ch, settings.houses[idx], CellBase(h.x, h.y), 0f, false);
+             }
+          }
+             
+
+    }
+    bool FlatAround(int x, int y, int level)
+    {
+        for (int dx = -1; dx <= 1; dx++)
+            for (int dy = -1; dy <= 1; dy++)
+            {
+                var t = gen.SampleTerrain(x + dx, y + dy);
+                if (t.water || t.level != level) return false;
+            }
+        return true;
+    }
+    Vector3 CellBase(int x, int y)
+    {
+        return groundMap.CellToWorld(new Vector3Int(x, y, 0)) + new Vector3(0.05f, 0.1f, 0f);
+    }
+    GameObject Spawn(Chunk ch, GameObject prefab, Vector3 pos, float variation, bool variate)
+    {
+        GameObject go;
+        Stack<GameObject> st;
+        if (pool.TryGetValue(prefab, out st) && st.Count > 0)
+        {
+            go = st.Pop();
+            go.transform.position = pos;
+            go.SetActive(true);
+        }
+        else
+        {
+            go = Instantiate(prefab, pos, Quaternion.identity, objectsRoot);
+        }
+
+        if (variate)
+        {
+            var sr = go.GetComponentInChildren<SpriteRenderer>();
+            if (sr != null)
+            {
+                sr.flipX = variation < 0.5f;
+                float br = 0.9f + 0.1f * Mathf.Repeat(variation * 7.31f, 1f);
+                sr.color = new Color(br, br, br, 1f);
+            }
+        }
+        ch.objs.Add(new Spawned { go = go, prefab = prefab });
+        return go;
+    }
+
+    [ContextMenu("Regenerate")]
+    public void Regenerate()
+    {
+        foreach (var k in new List<Vector2Int>(loaded.Keys)) Unload(k);
+        queue.Clear();
+        Init();
+        lastChunk = new Vector2Int(int.MinValue, int.MinValue);
     }
 }
 
