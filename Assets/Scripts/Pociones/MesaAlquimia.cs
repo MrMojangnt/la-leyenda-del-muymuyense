@@ -5,9 +5,7 @@ using UnityEngine.UI;
 public class MesaAlquimia : MonoBehaviour
 {
     public float TemporizadorPocion;
-    private float maxDuracion; //cuanto va a durar hacer la pocion
     public bool pocionEnCurso; //se está haciendo la pocion
-    public Image progressPotionBar;
     public Image panelMesaAlquimia;
 
     private GameObject jugadorObject;
@@ -51,14 +49,6 @@ public class MesaAlquimia : MonoBehaviour
         posPrefabLibroRecetasAlquimia.x = 382.5f;
         posPrefabLibroRecetasAlquimia.y = 239f;
         posPrefabLibroRecetasAlquimia.z = 0f;
-
-        if (progressPotionBar != null)
-        {
-            progressPotionBar.enabled = false;//para que esté desactivado mientras no esté crafteandose
-        }
-
-
-
     }
 
     private void FixedUpdate()
