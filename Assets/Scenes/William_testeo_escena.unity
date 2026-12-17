@@ -5129,6 +5129,9 @@ MonoBehaviour:
   _status: 0
   weaponInUse: {fileID: 2082775106}
   _bucks: 0
+  _loyalty: 0
+  luck: 0
+  _wisdom: 0
   TimeCooldown: 0
   TemporizadorPotencia: 0
   IsPressing: 0
@@ -13849,6 +13852,336 @@ Tilemap:
     e31: 0
     e32: 0
     e33: 1
+--- !u!1 &2044515811
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2044515817}
+  - component: {fileID: 2044515816}
+  - component: {fileID: 2044515815}
+  - component: {fileID: 2044515814}
+  - component: {fileID: 2044515813}
+  - component: {fileID: 2044515812}
+  m_Layer: 0
+  m_Name: GestorEntorno
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2044515812
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2044515811}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7237922b1fdb584db75d4d3534916af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SistemaSismos
+  sismosAutomaticos: 1
+  intervaloMinEntreSismos: 90
+  intervaloMaxEntreSismos: 210
+  magnitudMinAutomatica: 3.5
+  magnitudMaxAutomatica: 7.5
+  duracionPrecursorBase: 3.5
+  duracionPicoMin: 5
+  duracionPicoMax: 12
+  radioBaseSismo: 25
+  radioExtraPorMagnitud: 4.5
+  centroZonalSismica: {x: 0, y: 0}
+  radiozonaSismica: 30
+  velocidadOndaBase: 12
+  intervaloEmisionOndas: 1.4
+  maxOndasSimultaneas: 6
+  grosorFrenteOndas: 2.5
+  exponenteAtenuacion: 1.2
+  objetivoCamara: {fileID: 0}
+  amplitudMaxVibracion: 0.65
+  frecuenciaVibracion: 22
+  suavizadoVibracion: 6
+  intervaloAlertaPrecursora: 0.9
+  capaEstructuras:
+    serializedVersion: 2
+    m_Bits: 0
+  capaEntidades:
+    serializedVersion: 2
+    m_Bits: 0
+  intervaloImpactoSismico: 0.75
+  danoBaseEstructuras: 12
+  multiplicadorDanoInfernal: 1.6
+  umbralIntensidadAturdimiento: 0.45
+  duracionAturdimientoBase: 4.5
+  fuerzaEmpujeDesbalanceo: 4.5
+  prefabGrieta: {fileID: 0}
+  prefabGrietaInfernal: {fileID: 0}
+  maxGrietasActivas: 18
+  umbralIntensidadGrieta: 0.55
+  intercaloGeneracionGrietas: 2
+  radioMinGrieta: 1.2
+  radioMaxGrieta: 2.8
+  duracionGrietaBase: 25
+  distanciaMinEntreGrietas: 2.5
+  intervaloPeligrosoGrietas: 0.6
+  prefabAlertaEscombro: {fileID: 0}
+  prefabImpactoEscombro: {fileID: 0}
+  maxEscombrosPendientes: 10
+  umbralIntensidadescombros: 0.45
+  intervaloEscombroBase: 1.6
+  tiempoAvisoEscombro: 1.25
+  radioImpactoEscombro: 1.6
+  danoEscombroEntidades: 18
+  danoEscombroEstructuras: 15
+  tiempoVidaFxEscombro: 2
+  habilitarReplicas: 1
+  magnitudMinParaReplicas: 5.5
+  maxReplicasPorSismo: 3
+  intervaloMinEntreReplicas: 4
+  intervaloMaxEntreReplicas: 9
+  factorIntensidadReplica: 0.55
+  generarChhispasSismicas: 1
+  umbralIntensidadChispas: 0.6
+  intervaloChispasSismicas: 2.2
+  fuenteAudioSismo: {fileID: 0}
+  clipRetumboLoop: {fileID: 0}
+  clipGrieta: {fileID: 0}
+  clipImpactoEscombro: {fileID: 0}
+  volumenMaxAudio: 0.85
+  pitchMinAudio: 0.8
+  pitchMaxAudio: 1.25
+  mostrarGizmos: 1
+  tamanoBufferColisiones: 64
+  estadoActual: 0
+  sismoActual:
+    id: 0
+    epicentro: {x: 0, y: 0}
+    magnitud: 0
+    radioMaximo: 0
+    duracionPrecursor: 0
+    duracionPico: 0
+    tiempoTranscurrido: 0
+    tipoSismo: 0
+  intensidadActualNormalizada: 0
+  tiempoHastaProximoSismo: 0
+  totalSismosOcurridos: 0
+  ondasActivasCount: 0
+  totalOndasEmitidas: 0
+  offsetVibracionActual: {x: 0, y: 0}
+  intensidadVibracionActual: 0
+  alertasPrecursorasEmitidas: 0
+  estructurasAfectadasTotal: 0
+  entidadesaturdidasTotal: 0
+  grietasActivasCount: 0
+  totalGrietasGeneradas: 0
+  escombrosPendientesCount: 0
+  totalEscombrosCaidos: 0
+  replicasRestantes: 0
+  totalReplicasOcurridas: 0
+  totalChispasGeneradas: 0
+--- !u!114 &2044515813
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2044515811}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e882906cac2da5b49ba5bd7a2429fc14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SistemaHuracan
+  objetivoCentral: {fileID: 0}
+  capaEntidadesAfectadas:
+    serializedVersion: 2
+    m_Bits: 0
+  capaTechosRefugio:
+    serializedVersion: 2
+    m_Bits: 0
+  capaEstructurasDestructibles:
+    serializedVersion: 2
+    m_Bits: 0
+  radioEfectivo: 18
+  anguloOscilacionViento: 25
+  velocidadCambioDireccion: 0.4
+  finAcercamiento: 0.25
+  inicioOjo: 0.45
+  finOjo: 0.6
+  multiplicadorFuerzaFisica: 1.5
+  factorReduccionEnRefugio: 0.05
+  intervaloRafagaMin: 6
+  intervaloRafagaMax: 12
+  duracionRafaga: 2.5
+  multiplicadorRafaga: 1.75
+  umbralVientoDestruccion: 12
+  intervaloEvaluacionEstructuras: 1.5
+  probabilidadDerriboBase: 0.25
+  umbralVientoEscombros: 8
+  prefabsEscombros: []
+  intervaloEscombroBase: 3
+  fuerzaLanzamientoEscombro: 14
+  tiempoVidaEscombro: 8
+  vientoMaximoParaaudio: 25
+  huracanActivo: 0
+  faseActual: 0
+  progresoHuracan: 0
+  multiplicadorIntensidadFase: 0
+  direccionVientoActual: {x: 1, y: 0}
+  rafagaViolentaActiva: 0
+  entidadesEmpujadasActuales: 0
+  estructurasDerribadas: 0
+  escombrosGenerados: 0
+--- !u!114 &2044515814
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2044515811}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3354788aeacd7ba48b2fd87e7c0d7f48, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CicloAtmosfera
+  motorActivo: 1
+  intervaloEvaluacionMin: 18
+  intervaloEvaluacionMax: 42
+  probabilidadBaseOcurrencia: 0.65
+  maxEventosSimultaneos: 3
+  cargarCatalogoPorDefectoSiVacio: 1
+  validarCatalogoAlIniciar: 1
+  maxRegistrosHistorial: 50
+  usarCurvaSuaveIntensidad: 1
+  habilitarSistemaPity: 1
+  incrementoPityPorFallo: 0.08
+  pityMaximoAcumulado: 0.35
+  habilitarPenalizacionRepeticion: 1
+  factorPenalizacionUltimoEvento: 0.35
+  factorPenalizacionHistorialReciente: 0.65
+  ventanaHistorialPenalizacion: 4
+  habilitarCooldownsEventos: 1
+  habilitarReglasExclusividad: 1
+  habilitarSinergias: 1
+  habilitarEncadenamientoEventos: 1
+  bonificacionPesoPorSinergia: 1.35
+  bonificacionIntensidadSinergia: 1.2
+  velocidadSuavizadoMultiplicadores: 2.5
+  minMultiplicadorGlobal: 0.25
+  maxMultiplicadorGlobal: 3.5
+  umbralNotificacionCambioMultiplicador: 0.05
+  multiplicadorPEsoComun: 1
+  multiplicadorPesoPocoComun: 0.8
+  multiplicadorPesoRaro: 0.55
+  multiplicadorPesoEpico: 0.35
+  multiplicadorPesoCatastrofico: 0.2
+  catalogoEventos: []
+  tiempoHastaProximaEvaluacion: 0
+  eventosActivosCount: 0
+  totalTiradasRealizadas: 0
+  totalEventosDisparados: 0
+  tiradasFallidasConsecutivas: 0
+  ultimaTirada:
+    numeroTirada: 0
+    eventoDisparado: 0
+    idEventoSeleccionado: 
+    candidatosEvaluados: 0
+    pesoTotalAcumulado: 0
+    valorRuletaObtenido: 0
+    motivoFallo: 
+  totalEventosFinalizados: 0
+  totalEventosCancelados: 0
+  modificadoresExternosCount: 0
+  bonoPityActual: 0
+  ultimoIdEventoDisparado: 
+  eventosEnCooldownCount: 0
+  sinergiasActivasCount: 0
+  totalEventosEncadenados: 0
+  multiplicadorCosechaActual: 1
+  multiplicadorVientoActual: 1
+  multiplicadorRiesgoDesastreActual: 1
+  multiplicadorPropagacionFuegoActual: 1
+  multiplicadorVisibilidadActual: 1
+  objetivoCosecha: 1
+--- !u!114 &2044515815
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2044515811}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 154b96c24dd090949b5a2bc1d4f2493d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Medioambiente
+  jugadorRb: {fileID: 0}
+  juegoPausado: 0
+  NivelActual: 0
+  direccionViento: {x: -1, y: 0}
+  fuerzaActual: 0
+  fuerzaMinBrisa: 20
+  fuerzaMaxBrisa: 45
+  fuerzaMinRafaga: 55
+  fuerzaMaxrafaga: 95
+  fuerzaMinTormenta: 110
+  fuerzaMaxTormenta: 160
+  suavizado: 3
+  nivelAltura: 0
+  factorRefugio: 1
+  multiplicadorPorAltura: 0.25
+  tiempoMinespera: 2
+  tiempoMaxEspera: 6
+  duracionMinRafaga: 2
+  duracionMaxRafaga: 4.5
+  camaraTransform: {fileID: 0}
+  umbralVibracion: 90
+  intensidadVibracion: 0.04
+--- !u!114 &2044515816
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2044515811}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd3ea855a208d354f9ec2d32ace02fd7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DirectorClima
+  perfilesDisponibles:
+  - {fileID: 11400000, guid: a8d119781f182aa4d80e926c99b111f8, type: 2}
+  - {fileID: 11400000, guid: c2afab0356e3e5542808f4f774ba758c, type: 2}
+  - {fileID: 11400000, guid: 78e715d0dc39c3c418d97a3b897864de, type: 2}
+  climaInicial: {fileID: 11400000, guid: a8d119781f182aa4d80e926c99b111f8, type: 2}
+  velocidadTransicion: 1.5
+  intensidadRafaga: 5
+  frecuenciaRafagas: 0.5
+  climaActual: {fileID: 0}
+  tiempoRestante: 0
+  fuerzaVientoactual: 0
+  intensidadLluviaActual: 0
+  direccionViento: {x: 1, y: 0}
+  climaPausado: 0
+--- !u!4 &2044515817
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2044515811}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -182.82219, y: 21.04492, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &2082775106 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8961434236377608523, guid: 38b8c265eb2a470bca69ceecc2ded282, type: 3}
@@ -17191,3 +17524,4 @@ SceneRoots:
   - {fileID: 1566858506}
   - {fileID: 2117105946}
   - {fileID: 835241735}
+  - {fileID: 2044515817}
