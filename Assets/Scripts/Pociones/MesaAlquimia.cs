@@ -15,6 +15,7 @@ public class MesaAlquimia : MonoBehaviour
     private Canvas jugadorHealthBar;
 
     public bool LibroAbierto;
+    private bool velocidadBloqueada;
 
     public Collider2D colliderMesaAlquimia;
 
@@ -94,15 +95,17 @@ public class MesaAlquimia : MonoBehaviour
     {
         var grimorio = GameObject.FindGameObjectWithTag("Grimorio");
 
-        if (grimorio == null)
+        if(grimorio == null)
         {
-            MarcarInactivo();
+            if(LibroAbierto || velocidadBloqueada)
+            {
+                MarcarInactivo();
+            }
             return false;
         }
         else
         {
             LibroAbierto = true;
-
             return true;
         }
     }
@@ -206,21 +209,27 @@ public class MesaAlquimia : MonoBehaviour
     public void MarcarInactivo()
     {
         LibroAbierto = false;
-        jugadorHealthBar.enabled = true;
-        jugadorScript._speed = 6f;
+        if(jugadorHealthBar != null) jugadorHealthBar.enabled = true;
+
+        if(jugadorScript != null && velocidadBloqueada == true)
+        {
+            jugadorScript._speed = 6f;
+            velocidadBloqueada = false;
+        }
     }
+    
 
     public void MarcarActivo()
     {
         LibroAbierto = true;
-        if (LibroAbierto == true)
+        if(jugadorHealthBar != null) jugadorHealthBar.enabled = false;
+
+        if(jugadorScript != null && velocidadBloqueada == false)
         {
-            var barrita = BuscarLifeHealthBar();
-
-            barrita.enabled = false;
-
             jugadorScript._speed = 0f;
+            velocidadBloqueada = true;
         }
+        
     }
 
 }
