@@ -16,7 +16,7 @@ public struct Village
     public List<Vector2Int> houses;
 }
 
-public class WordGen
+public class WorldGen
 {
     readonly WorldSettings s;
     readonly Vector2 oE, oM, oWx, oWy, oR, oT, oC, oP;
@@ -64,8 +64,8 @@ public class WordGen
         float wy = y + (Mathf.PerlinNoise(x * s.warpScale + oWy.x, y * s.warpScale + oWy.y) - 0.5f) * 2f * s.warpStrength;
 
         var c = new Cell();
-        c.elevation = Contrast(Fbm(wx, wy, s.elevetaionScale, oE, 4));
-        c.moisture = Contrast(Fbm(x, y, s.moistrureScale, oM, 3));
+        c.elevation = Contrast(Fbm(wx, wy, s.elevationScale, oE, 4));
+        c.moisture = Contrast(Fbm(x, y, s.moistureScale, oM, 3));
 
         c.water = c.elevation < s.waterLevel;
         c.level = c.water ? 0 : (c.elevation < s.plateau1 ? 0 : (c.elevation < s.plateau2 ? 1 : 2));
