@@ -1,12 +1,13 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-public class Cofre
+public class Cofre : MonoBehaviour
 {
-    public Sprite CofreSprite;
-    public Image CofreImagen;
+    public Image PanelInventario;
 
     public bool CofreAbierto;
+    private mainCharacter jugadorScript;
+    
 
     private void OnMouseDown()
     {

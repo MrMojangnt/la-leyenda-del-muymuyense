@@ -23,6 +23,8 @@ public class mainCharacter : Characters
 
     private Vector2 pointerPos;
 
+    [SerializeField] public Inventario inventarioJugador;
+
     [Header("Atacar a Distancia")]
     [SerializeField] private GameObject proyectilPrefab;
     [SerializeField] private Transform firePoint;
