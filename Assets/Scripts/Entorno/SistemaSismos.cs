@@ -294,6 +294,7 @@ public class SistemaSismos : MonoBehaviour
     protected float semillaRuidox = 13.7f;
     protected float semillaRuidoY = 47.3f;
     protected float tiempoRuido = 0f;
+    protected Vector3 ultimoOffsetAplicado = Vector3.zero;
     protected float temporizadorAlertaPrecursora = 0f;
 
     protected float temporizadorImpactoSismico = 0f;
@@ -368,6 +369,26 @@ public class SistemaSismos : MonoBehaviour
 
         ActualizarCicloSismo(dt);
         
+    }
+
+    private void LateUpdate()
+    {
+        Transform cam = objetivoCamara != null ? objetivoCamara : (Camera.main != null ? Camera.main.transform : null);
+        if (cam == null) return;
+
+        // se resta el temblor del frame antiguo para q la camara no falle
+        cam.position -= ultimoOffsetAplicado;
+
+        if (intensidadVibracionActual > 0.005f)
+        {
+            ultimoOffsetAplicado = new Vector3(offsetVibracionActual.x, offsetVibracionActual.y, 0f);
+            cam.position += ultimoOffsetAplicado;
+
+        }
+        else
+        {
+            ultimoOffsetAplicado = Vector3.zero;
+        }
     }
 
     protected void ProgramarProximoSismo()
@@ -722,6 +743,13 @@ public class SistemaSismos : MonoBehaviour
             }
 
             Vector2 vectorEmpuje = dirDesdeEpicentro * (fuerzaEmpujeDesbalanceo * intensidadLocal);
+
+            Rigidbody2D rb = col.attachedRigidbody;
+            if (rb != null)
+            {
+                rb.AddForce(vectorEmpuje, ForceMode2D.Impulse); 
+            }
+
 
             entidadesaturdidasTotal++;
             OnEntidadAturdidaPorSismo?.Invoke(col, duracion, vectorEmpuje);

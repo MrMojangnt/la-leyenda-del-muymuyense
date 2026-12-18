@@ -5,6 +5,7 @@ using System.Collections.Generic;
 
 
 
+
 public class SistemaTormentaElectrica : MonoBehaviour
 {
     //objetivo alrededor del cual caeran los rayos

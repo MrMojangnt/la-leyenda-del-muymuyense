@@ -353,6 +353,17 @@ public class SistemaFuego : MonoBehaviour
         OnFuegoIniciado?.Invoke(nuevoNodo);
         OnCambioCantidadFuegos?.Invoke(nodosActivosCount);
 
+        Color colorFuego = tipoFuego == TipoFuego.Infernal ? new Color(0.65f, 0.1f, 0.9f, 0.65f) : new Color(1f, 0.35f, 0.05f, 0.60f);
+
+        MarcadorVisualEntorno.Crear(
+            posicion,
+            new Vector2(tamanoCelda, tamanoCelda),
+            colorFuego,
+            duracion: 2.5f,
+            sortingOrder: 2,
+            desvanecer: true
+        );
+
         return true;
         
     }
@@ -445,9 +456,21 @@ public class SistemaFuego : MonoBehaviour
             Destroy(nodo.objetoVisual);
         }
 
-        if ( prefabSueloQuemado != null && nodo.tiempoVivo > 2d)
+        if ( prefabSueloQuemado != null && nodo.tiempoVivo > 2f)
         {
             Instantiate(prefabSueloQuemado, nodo.posicion, Quaternion.identity);
+        }
+
+        if (nodo.tiempoVivo > 2f)
+        {
+            MarcadorVisualEntorno.Crear(
+                nodo.posicion,
+                new Vector2(tamanoCelda, tamanoCelda),
+                new Color(0.18f, 0.14f, 0.12f, 0.72f),
+                duracion: 8f,
+                sortingOrder: 1,
+                desvanecer: true
+            );
         }
 
         nodosActivos.RemoveAt(indice);
