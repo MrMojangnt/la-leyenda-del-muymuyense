@@ -1,55 +1,54 @@
 using UnityEngine;
 
-
 public class ItemController : MonoBehaviour
 {
-    [Header("ItemInfo")]
     public ItemData itemInfo;
-    public string nombreItemActual;
-    public Sprite iconoItemActual;
-    public TipoItem tipoItem;
-    public int cantidadMaximaStackeable;
 
-    public int cantidadItem;
-    
+    [Min(1)]
+    public int cantidadItem = 1;
+
+    private SpriteRenderer iconoItem;
+
+    private void Awake()
+    {
+        iconoItem = GetComponent<SpriteRenderer>();
+    }
+
     private void Start()
     {
-        if (itemInfo == null) return;
+        SetearInfoItem();
     }
 
     private void SetearInfoItem()
     {
-        if (itemInfo != null)
+        if (itemInfo == null)
         {
-            nombreItemActual = itemInfo.nombreItem;
-            iconoItemActual = itemInfo.iconoItem;
-            cantidadMaximaStackeable = itemInfo.cantidadMaximaStackeable;
-
-
-
+            Debug.Log("Caballo no le pusiste el itemData");
+            return;
         }
-        else
+
+        if(iconoItem != null && itemInfo.iconoItem)
         {
-            nombreItemActual = "Item Desconocido";
-            iconoItemActual = null;
-            cantidadMaximaStackeable = 0;
-            
-            cantidadItem = 0;
+            iconoItem.sprite =itemInfo.iconoItem;
         }
+
+        gameObject.name = $"Item_{itemInfo.nombreItem}";
     }
 
-    private void SetearTipoItem()
+    public WeaponData ObtenerWeaponData()
     {
-        tipoItem = itemInfo.tipoItem;
+        if (itemInfo == null || itemInfo.tipoItem != TipoItem.Arma) return null;
 
-        switch (tipoItem)
-        {
-            case TipoItem.Arma:
-                //en teoria deberia de activarse algo para permitir poner la weaponData
-                break;
-            case TipoItem.Pocion:
-                break;    
-        }
+        return itemInfo.weaponData;
     }
-    
+
+    public PocionData ObtenerPocionData()
+    {
+        if(itemInfo == null || itemInfo.tipoItem != TipoItem.Pocion) return null;
+
+        return itemInfo.pocionData;
+    }
+
+
+
 }
