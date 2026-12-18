@@ -1,5 +1,6 @@
 using UnityEngine;
 
+
 public class ItemController : MonoBehaviour
 {
     [Header("ItemInfo")]
@@ -9,7 +10,6 @@ public class ItemController : MonoBehaviour
     public TipoItem tipoItem;
     public int cantidadMaximaStackeable;
 
- 
     public int cantidadItem;
     
     private void Start()
@@ -38,6 +38,18 @@ public class ItemController : MonoBehaviour
         }
     }
 
-    
+    private void SetearTipoItem()
+    {
+        tipoItem = itemInfo.tipoItem;
+
+        switch (tipoItem)
+        {
+            case TipoItem.Arma:
+                //en teoria deberia de activarse algo para permitir poner la weaponData
+                break;
+            case TipoItem.Pocion:
+                break;    
+        }
+    }
     
 }

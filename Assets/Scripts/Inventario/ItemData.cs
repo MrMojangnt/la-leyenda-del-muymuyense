@@ -15,4 +15,8 @@ public class ItemData : ScriptableObject
     public string nombreItem;
     public Sprite iconoItem;
     public int cantidadMaximaStackeable;
+    public GameObject prefabItem;
+
+    public WeaponData weaponData;
+    public PocionData pocionData;
 }
