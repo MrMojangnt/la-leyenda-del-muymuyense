@@ -1,9 +1,8 @@
 using UnityEngine;
-using UnityEngine.Rendering;
 using UnityEngine.Tilemaps;
 
-[CreateAssetMenu(fileName = "WorldSetting", menuName = "Wordl/World Setting")]
-public class WorldSetting : ScriptableObject
+[CreateAssetMenu(fileName = "WorldSettings", menuName = "World/World Settings")]
+public class WorldSettings : ScriptableObject
 {
     [Header("General")]
     public int seed = 12345;
@@ -16,8 +15,8 @@ public class WorldSetting : ScriptableObject
     [Range(1, 4)] public int chunksPerFrame = 1;
 
     [Header("Relieve")]
-    public float elevetaionScale = 0.008f;
-    public float moistrureScale = 0.012f;
+    public float elevationScale = 0.008f;
+    public float moistureScale = 0.012f;
     public float warpScale = 0.02f;
     public float warpStrength = 14f;
     public float contrast = 1.7f;
