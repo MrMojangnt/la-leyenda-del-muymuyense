@@ -17,4 +17,9 @@ public class Inventario : MonoBehaviour
         
     }
 
+    public bool AgregarItem(ItemData itemInfo, int cantidad)
+    {
+        return true;
+    }
+
 }
