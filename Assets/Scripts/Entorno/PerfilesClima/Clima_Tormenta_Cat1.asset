@@ -12,14 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfd5a64062e82734391b11d952f5d2a8, type: 3}
   m_Name: Clima_Tormenta_Cat1
   m_EditorClassIdentifier: Assembly-CSharp::PerfilClima
-  nombreClima: Despejado
-  tipo: 0
-  categoria: 0
+  nombreClima: Tormenta Cat 1
+  tipo: 2
+  categoria: 1
   duracionMinima: 30
   duracionMaxima: 60
-  fuerzaViento: 0
+  fuerzaViento: 10
   intensidadLluvia: 0
-  puedegenerarRayos: 0
+  puedegenerarRayos: 1
   puedeDerribarArboles: 0
   generaTemblor: 0
   pesoProbabilidad: 50

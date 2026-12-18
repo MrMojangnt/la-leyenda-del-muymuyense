@@ -1,7 +1,5 @@
 using UnityEngine;
 using System.Collections;
-using Unity.VisualScripting;
-using System;
 
 public class MarcadorVisualEntorno : MonoBehaviour
 {
@@ -28,10 +26,10 @@ public class MarcadorVisualEntorno : MonoBehaviour
     {
         if (spriteCuadrado == null)
         {
-            Texture text = new Texture2D(1, 1);
+            Texture2D tex = new Texture2D(1, 1);
             tex.SetPixel(0, 0, Color.white);
             tex.Apply();
-            spriteCuadrado = Sprite.Create(text, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0.5f), 1f);
+            spriteCuadrado = Sprite.Create(tex, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0.5f), 1f);
         }
 
         sr = gameObject.AddComponent<SpriteRenderer>();
@@ -40,7 +38,7 @@ public class MarcadorVisualEntorno : MonoBehaviour
         sr.sortingOrder = sortingOrder;
 
         colorInicial = color;
-        duracionTotal = Math.Max( 0.1f, duracion);
+        duracionTotal = Mathf.Max(0.1f, duracion);
 
         if (desvanecer)
         {

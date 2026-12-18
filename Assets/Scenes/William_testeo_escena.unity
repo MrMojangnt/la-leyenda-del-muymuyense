@@ -13867,6 +13867,7 @@ GameObject:
   - component: {fileID: 2044515813}
   - component: {fileID: 2044515812}
   - component: {fileID: 2044515818}
+  - component: {fileID: 2044515819}
   m_Layer: 0
   m_Name: GestorEntorno
   m_TagString: Untagged
@@ -13992,7 +13993,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2044515811}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e882906cac2da5b49ba5bd7a2429fc14, type: 3}
   m_Name: 
@@ -14206,7 +14207,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 0
   radioAparicion: 14
-  distanciaMinimaAlJugador: 3
+  distanciaMinimaAlJugador: 0.5
   distanciaMinimaEntreRayos: 3
   probabilidadAtraccion: 0.45
   radioBusquedaAtractores: 4
@@ -14217,10 +14218,10 @@ MonoBehaviour:
   prefabEfectoRayo: {fileID: 0}
   prefabSueloQuemado: {fileID: 0}
   prefabFuego: {fileID: 0}
-  radioImpactoBase: 2.2
+  radioImpactoBase: 3.5
   danoBase: 25
-  danoMinimoEnBorde: 0.35
-  fuerzaEmpuje: 8
+  danoMinimoEnBorde: 0.969
+  fuerzaEmpuje: 25
   probabilidadFuegoBase: 0.6
   reduccionFuegoPorLluvia: 0.5
   radioSaltoArco: 4.5
@@ -14232,6 +14233,110 @@ MonoBehaviour:
   tormentaActiva: 0
   tiempoParaSiguienteRayo: 0
   rayosCaidosEnEstaTormenta: 0
+--- !u!114 &2044515819
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2044515811}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3db94c8b5b51a6b479753b11253a6470, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SistemaFuego
+  sistemaTormenta: {fileID: 2044515818}
+  oyenteAudio: {fileID: 0}
+  fuenteAudioNormal: {fileID: 0}
+  fuenteAudioInfernal: {fileID: 0}
+  prefabLlama: {fileID: 0}
+  prefabSueloQuemado: {fileID: 0}
+  prefabLlamaInfernal: {fileID: 0}
+  prefabBrasa: {fileID: 0}
+  prefabExplosion: {fileID: 0}
+  prefabVapor: {fileID: 0}
+  maxNodosActivos: 80
+  tamanoCelda: 1.5
+  distanciaMinimaEntreFuegos: 1.2
+  combustibleBaseMin: 12
+  combustibleBaseMax: 24
+  tasaConsumoBase: 1
+  velocidadCrecimiento: 0.45
+  multiplicadorConsumoLluvia: 3.5
+  humedadTerreno: 0.1
+  tasaHumectacionLluvia: 0.25
+  tasaSecadoViento: 0.015
+  umbralHumedadBloqueo: 0.85
+  tasaSecadoSol: 0.04
+  radioCorrupcionInfernal: 3.5
+  intervaloCorrupcion: 2.5
+  probabilidadCorrupcion: 0.35
+  capaInflamable:
+    serializedVersion: 2
+    m_Bits: 0
+  capaCortafuegos:
+    serializedVersion: 2
+    m_Bits: 0
+  capaEntidades:
+    serializedVersion: 2
+    m_Bits: 0
+  capaEstructuras:
+    serializedVersion: 2
+    m_Bits: 0
+  intervaloPropagacionBase: 2.2
+  distanciaPropagacion: 1.8
+  probabilidadPropagacionBase: 0.45
+  influenciaVientoPropagacion: 0.65
+  umbralIntensidadPropagacion: 0.45
+  intervaloDano: 0.5
+  radioDanosBase: 1.3
+  danoentidadesBase: 8
+  danoEstructurasBase: 5
+  multiplicadorDanoinfernal: 2
+  radioAuraCalor: 3.8
+  intervaloAuraCalor: 1
+  umbralIntensidadAura: 0.65
+  desgasteCalorBase: 2.5
+  umbralVientoBrasas: 6
+  intervaloBrasasBase: 4
+  alcanceMinBrasa: 3
+  alcanceMaxBrasa: 6.5
+  probabilidadIgnicionBrasa: 0.45
+  radioExplosionAzufre: 3.2
+  danoExplosionAzufre: 25
+  fuegosSecundariosExplosion: 3
+  reduccionCombustibleAgua: 10
+  reduccionIntensidadAgua: 0.45
+  bonusHumedadPorAgua: 0.06
+  tiempoVidaVapor: 2
+  radioAudicionFuego: 14
+  velocidadSuavizadoAudio: 4
+  volumenMaximoNormal: 0.85
+  volumenMaximoInfernal: 0.95
+  pitchMinimoFuego: 0.85
+  pitchMaximoFuego: 1.25
+  mostrarGizmosFuego: 1
+  mostrarRadioCalor: 0
+  mostrarRadioCorrupcion: 1
+  mostrarRadioAudicion: 0
+  mostrarDireccionViento: 1
+  nodosActivosCount: 0
+  totalFuegosIniciados: 0
+  totalFuegosExtinguidos: 0
+  intensidadGlobalPromedio: 0
+  fuegosInfernalesActivos: 0
+  fuegosCorrompidosTotal: 0
+  esTormentaSeca: 0
+  propagacionesExitosas: 0
+  entidadesQuemadasTotal: 0
+  estructurasDanadasTotal: 0
+  brasasLanzadasTotal: 0
+  explosionesAzufreTotal: 0
+  fuegosapagadosConAgua: 0
+  vaporGeneradoTotal: 0
+  volumenActualNormal: 0
+  volumenActualInfernal: 0
+  distanciaFuegoMasCercano: 3.4028235e+38
 --- !u!114 &2082775106 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8961434236377608523, guid: 38b8c265eb2a470bca69ceecc2ded282, type: 3}
