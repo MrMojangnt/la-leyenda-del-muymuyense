@@ -1,4 +1,3 @@
-using Unity.VisualScripting.Antlr3.Runtime.Tree;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -14,10 +13,7 @@ public class MesaAlquimia : MonoBehaviour
 
     public bool LibroAbierto;
     private bool velocidadBloqueada;
-
-    public Collider2D colliderMesaAlquimia;
-
-
+    
 
     //contenedor del prefab
     public GameObject prefabLibroRecetasAlquimia;

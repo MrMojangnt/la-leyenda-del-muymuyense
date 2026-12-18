@@ -82,11 +82,10 @@ public class InteractuableMesaAlquimia : MonoBehaviour
             GrimorioParent = gameObject.GetComponentInParent<Canvas>();
         }
 
-        if(progressPotionBar != null)
+        if (progressPotionBar != null)
         {
             progressPotionBar.enabled = false;
         }
-        
 
         indice = 1;
         (MaxPage, ExisteReceta) = ObtenerMaxPageyRecetaExiste();
@@ -316,7 +315,7 @@ public class InteractuableMesaAlquimia : MonoBehaviour
 
         maxDuracion -= multiplicador;
 
-        if(maxDuracion <= 0)
+        if (maxDuracion <= 0)
         {
             maxDuracion = 10;
         }
