@@ -806,16 +806,30 @@ public class SistemaSismos : MonoBehaviour
         }
         else
         {
-            Color colorGrieta = esInfernal ? new Color(0.6f, 0.08f, 0.85f, 0.65f) : new Color(0.22f, 0.15f, 0.10f, 0.72f);
+            Color colorGrieta = esInfernal ? new Color(1f, 0.1f, 0.9f, 0.85f) : new Color(1f, 0.45f, 0.05f, 0.85f);
 
-            MarcadorVisualEntorno.Crear(
+            Vector2 tamanoGrieta = new Vector2(
+                Mathf.Clamp(radio * 2.4f, 1.8f, 5.5f), // para el largo de fisura testeo
+                Mathf.Clamp(radio * 0.35f, 0.35f, 0.9f) // para el grosor de la fisura o grieta testeo
+            );
+
+            GameObject marcadorGrieta = MarcadorVisualEntorno.Crear(
                 posicion,
-                Vector2.one * Mathf.Clamp(radio * 1.4f, 0.8f, 3.5f),
+                tamanoGrieta,
                 colorGrieta,
-                duracion: duracion,
-                sortingOrder: 1,
+                duracion: Mathf.Max(duracion, 60f),
+                sortingOrder: 5,
                 desvanecer: true
             );
+
+            if (marcadorGrieta != null)
+            {
+                marcadorGrieta.transform.rotation = Quaternion.Euler(
+                    0f,
+                    0f,
+                    UnityEngine.Random.Range(-35f, 35f)
+                );
+            }
         }
 
         grietasActivas.Add(nuevaGrieta);
