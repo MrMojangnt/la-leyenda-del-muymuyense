@@ -1,8 +1,10 @@
+using System;
 using TMPro;
+using Unity.Collections.Tests.CoreCLR.TestJobs;
 using UnityEngine;
 using UnityEngine.UI;
 
-[System.Serializable]
+[Serializable]
 public struct SlotGrimorioUI
 {
     public GameObject slot;
@@ -10,7 +12,6 @@ public struct SlotGrimorioUI
     public Text InfoItem;
     public bool ItemCompleto;
 }
-
 
 public class InteractuableMesaAlquimia : MonoBehaviour
 {
@@ -25,13 +26,15 @@ public class InteractuableMesaAlquimia : MonoBehaviour
     public bool PuedeCraftear;
 
     [Header("Tiempo de Fabricación")]
-    public mainCharacter jugadorScript;
     public Image progressPotionBar;
     public float TemporizadorPocion;
     private float maxDuracion;
     public bool pocionEnCurso;
 
-    public ItemPociones[] ItemsDisponibles;
+    [Header("Inventario")]
+    public mainCharacter jugadorScript;
+    private Inventario inventarioJugador;
+    private RecetaPocion recetaActual;
 
     [Header("PaginaPresentacion")]
     public GameObject PaginaPresentacion;
@@ -72,9 +75,16 @@ public class InteractuableMesaAlquimia : MonoBehaviour
             jugadorObject = GameObject.FindGameObjectWithTag("Player");
         }
 
-        if (jugadorScript == null)
+        if (jugadorObject != null && jugadorScript == null)
         {
             jugadorScript = jugadorObject.GetComponent<mainCharacter>();
+        }   
+
+        inventarioJugador = InicializarInventario();
+
+        if(inventarioJugador == null)
+        {
+            Debug.LogWarning("El jugador no tiene asignado un inventario");
         }
 
         if (GrimorioParent == null)
@@ -97,17 +107,7 @@ public class InteractuableMesaAlquimia : MonoBehaviour
         {
             botonAnterior.onClick.AddListener(BajarIndice);
             botonSiguiente.onClick.AddListener(SubirIndice);
-
-            if (pocionEnCurso == false)
-            {
-                botonSalir.onClick.RemoveAllListeners();
-                botonSalir.onClick.AddListener(Salir);
-            }
-            else
-            {
-                botonSalir.onClick.RemoveAllListeners();
-                botonSalir.onClick.AddListener(DesactivarLibro);
-            }
+            ConfigurarBotonSalir();
         }
     }
 
@@ -117,8 +117,39 @@ public class InteractuableMesaAlquimia : MonoBehaviour
     }
     private void BajarIndice() { indice--; CambiarPagina(); }
     private void SubirIndice() { indice++; CambiarPagina(); }
+    private void ConfigurarBotonSalir()
+    {
+        if (botonSalir == null) return;
+
+        botonSalir.onClick.RemoveAllListeners();
+
+        if(pocionEnCurso == false)
+        {
+            botonSalir.onClick.AddListener(Salir);
+        }
+        else
+        {
+            botonSalir.onClick.AddListener(DesactivarLibro);
+        }
+    }
+
     private void Salir() { Destroy(gameObject); }
     private void DesactivarLibro() { gameObject.SetActive(false); }
+
+    private Inventario InicializarInventario()
+    {
+        if(jugadorScript != null && jugadorScript.inventarioJugador != null) return jugadorScript.inventarioJugador;
+
+        if(jugadorObject == null) return null;
+
+        var inventario = jugadorObject.GetComponent<Inventario>();
+        if (inventario != null) return inventario;
+
+        inventario = jugadorObject.GetComponentInChildren<Inventario>(true);
+        if(inventario != null) return inventario;
+
+        return jugadorObject.GetComponentInParent<Inventario>();
+    }
 
     private void ValidarIndice()
     {
@@ -177,6 +208,11 @@ public class InteractuableMesaAlquimia : MonoBehaviour
 
     private (int, bool) ObtenerMaxPageyRecetaExiste()
     {
+        if (libroRecetas == null || libroRecetas.recetas == null)
+        {
+            return (2, false);
+        }
+        
         var cantidadPaginas = libroRecetas.recetas.Count;
 
         if (cantidadPaginas == 0)
