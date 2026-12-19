@@ -7,7 +7,7 @@ public class AgarrarItem : MonoBehaviour
     public Transform jugadorParent;
     public Collider2D colliderItem;
     public bool agarrado;
-    private float Distancia;
+    [SerializeField] private float distanciaParaAgarrarItem;
 
     private Camera camaraPrincipal;
     private ItemController itemControllerScript;
@@ -16,11 +16,17 @@ public class AgarrarItem : MonoBehaviour
     {
         camaraPrincipal = Camera.main;
         itemControllerScript = GetComponent<ItemController>();
-
-        if (jugador == null || jugador.CompareTag("Player") == false)
+        if (itemControllerScript == null) itemControllerScript = GetComponentInChildren<ItemController>();
+        if (itemControllerScript == null) itemControllerScript = GetComponentInParent<ItemController>();
+        if (itemControllerScript == null)
         {
-            jugador = GameObject.FindGameObjectWithTag("Player");
+            Debug.LogWarning($"Hace falta un ItemController en {name}");
         }
+
+            if (jugador == null || jugador.CompareTag("Player") == false)
+            {
+                jugador = GameObject.FindGameObjectWithTag("Player");
+            }
 
         if (jugador == null)
         {
@@ -30,6 +36,11 @@ public class AgarrarItem : MonoBehaviour
 
         jugadorParent = jugador.transform.root;
 
+        if(distanciaParaAgarrarItem == 0)
+        {
+            distanciaParaAgarrarItem = 1.1f;
+        }
+        
         colliderItem = gameObject.GetComponent<Collider2D>();
 
         if (colliderItem == null) colliderItem = GetComponentInChildren<Collider2D>();
@@ -83,32 +94,22 @@ public class AgarrarItem : MonoBehaviour
 
         if (ComprobarPuntero() == false) return;
 
-        if (MyUtilities.VerificarDistancia(jugadorParent.gameObject, gameObject, 1.1f) == false) return;
+        if (jugadorParent == null) return;
+
+        if (MyUtilities.VerificarDistancia(jugadorParent.gameObject, gameObject, distanciaParaAgarrarItem) == false) return;
 
         if (itemControllerScript == null) return;
 
         if (itemControllerScript.SePuedeRecoger(jugadorParent.gameObject) == false) return;
 
+        AgarrarXItem();
+    }
+
+    private void AgarrarXItem()
+    {
         agarrado = true;
         Destroy(gameObject);
         //transform.SetParent(jugadorParent);
-    }
-
-    private bool CalcularDistancia()
-    {
-        Vector3 itemPos = transform.position;
-        Vector3 jugadorPos = jugadorParent.transform.position;
-
-        Distancia = Vector3.Distance(itemPos, jugadorPos);
-
-        if (Distancia < 1)
-        {
-            return true;
-        }
-        else
-        {
-            return false;
-        }
     }
 
 }
