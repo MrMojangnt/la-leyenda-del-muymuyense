@@ -358,6 +358,18 @@ public class SistemaHuracan : MonoBehaviour
                 tiempoRestanteRafaga = duracionRafaga;
                 OnRafagaViolenta?.Invoke(true);
                 Debug.Log("[SistemasHuracan] rafaga violenta activa");
+
+                if (objetivoCentral != null)
+                {
+                    float angulo = Mathf.Atan2(direccionVientoActual.y, direccionVientoActual.x) * Mathf.Rad2Deg;
+                    Vector2 origenRafaga = (Vector2)objetivoCentral.position - direccionVientoActual * (radioEfectivo * 0.35f);
+                    GameObject  marcadorRafaga = MarcadorVisualEntorno.Crear(
+                        origenRafaga,
+                        new Vector2(Mathf.Clamp(radioEfectivo * 0.65f, 4f, 12f), 0.35f),
+                        new Color(0.55f, 0.92f, 1f, 0.55f),
+                        
+                    ) 
+                }
             }
         }
     }
