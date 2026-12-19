@@ -112,4 +112,12 @@ public static class MyUtilities
             return false;
         }
     }
+
+    public static float CalcularDistancia(GameObject jugador, GameObject target)
+    {
+        Vector3 posJugador = jugador.transform.position;
+        Vector3 posTarget = target.transform.position;
+
+        return Vector3.Distance(posJugador, posTarget);
+    }
 }
