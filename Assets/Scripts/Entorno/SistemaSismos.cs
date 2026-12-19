@@ -446,6 +446,17 @@ public class SistemaSismos : MonoBehaviour
         CambiarEstado(EstadoSismo.Precursor);
         OnSismoPrecursor?.Invoke(sismoActual);
 
+        Color colorEpicentro = tipo == TipoSismo.Infernal ? new Color(0.75f, 0.15f, 0.9f, 0.35f) : new Color(0.95f, 0.55f, 0.15f, 0.30f);
+
+        MarcadorVisualEntorno.Crear(
+            epicentro,
+            Vector2.one * Mathf.Min(radio, 6f),
+            colorEpicentro,
+            duracion: duracionPrecursorBase + 1.5f,
+            sortingOrder: 1,
+            desvanecer: true
+        )
+
         return true;
     }
 
@@ -792,6 +803,19 @@ public class SistemaSismos : MonoBehaviour
         {
             nuevaGrieta.objetoVisual = ObtenerDelPool (poolUsar, prefabUsar, posicion);
             nuevaGrieta.objetoVisual.transform.localScale = Vector3.one * Mathf.Clamp(radio * 0.6f, 0.5f, 2.5f);
+        }
+        else
+        {
+            Color colorGrieta = esInfernal ? new Color(0.6f, 0.08f, 0.85f, 0.65f) : new Color(0.22f, 0.15f, 0.10f, 0.72f);
+
+            MarcadorVisualEntorno.Crear(
+                posicion,
+                Vector2.one * Mathf.Clamp(radio * 1.4f, 0.8f, 3.5f),
+                colorGrieta,
+                duracion: duracion,
+                sortingOrder: 1,
+                desvanecer: true
+            );
         }
 
         grietasActivas.Add(nuevaGrieta);
