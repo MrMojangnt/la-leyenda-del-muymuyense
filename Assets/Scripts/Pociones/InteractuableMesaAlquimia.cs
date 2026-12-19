@@ -101,6 +101,13 @@ public class InteractuableMesaAlquimia : MonoBehaviour
 
         CambiarPagina();
         SetearTexto();
+
+
+        if (textoBotonCraftear == null)
+        {
+            textoBotonCraftear = GetComponentInChildren<TMP_Text>();
+        }
+
         //Asignar botones
         if (botonCraftear != null)
         {
@@ -120,7 +127,7 @@ public class InteractuableMesaAlquimia : MonoBehaviour
     {
         ActualizarPotionBar();
 
-        if(ExisteReceta == true && indice > 1 && indice < MaxPage)
+        if (ExisteReceta == true && indice > 1 && indice < MaxPage)
         {
             ActualizarBotonCraftear();
         }
@@ -372,18 +379,21 @@ public class InteractuableMesaAlquimia : MonoBehaviour
     {
         if (botonCraftear == null) return;
 
+        if (textoBotonCraftear == null) return;
+
         if (PuedeCraftear == true && pocionEnCurso == false)
         {
             textoBotonCraftear.text = "Craftear";
             botonCraftear.interactable = true;
         }
-        else if(pocionEnCurso == true)
+        else if (pocionEnCurso == true)
         {
             textoBotonCraftear.text = "Crafteando...";
             botonCraftear.interactable = false;
         }
         else
         {
+            textoBotonCraftear.text = ". . .";
             botonCraftear.interactable = false;
         }
     }
@@ -401,7 +411,7 @@ public class InteractuableMesaAlquimia : MonoBehaviour
 
     private void CalcularMaximaDuracion()
     {
-        if(jugadorScript == null) return;
+        if (jugadorScript == null) return;
 
         if (jugadorScript._wisdom > 100) jugadorScript._wisdom = 100;
 
@@ -523,8 +533,6 @@ public class InteractuableMesaAlquimia : MonoBehaviour
     {
         pocionEnCurso = false;
 
-        if (progressPotionBar == null) return;
-
         progressPotionBar.enabled = false;
         TemporizadorPocion = 0f;
         progressPotionBar.fillAmount = 0f;
@@ -548,7 +556,22 @@ public class InteractuableMesaAlquimia : MonoBehaviour
     }
     public bool VerificarCrafteo()
     {
-        for (int i = 0; i < Slot.Length; i++)
+        if (recetaActual == null) return false;
+        if (recetaActual.MaterialesRequeridos == null || recetaActual.MaterialesRequeridos.Count == 0)
+        {
+            return false;
+        }
+
+        if (Slot == null) return false;
+        if (Slot.Length == 0) return false;
+
+        var limite = Slot.Length;
+
+        if (recetaActual.MaterialesRequeridos.Count < limite)
+        {
+            limite = recetaActual.MaterialesRequeridos.Count;
+        }
+        for (int i = 0; i < limite; i++)
         {
             if (Slot[i].ItemCompleto == false) return false;
         }
