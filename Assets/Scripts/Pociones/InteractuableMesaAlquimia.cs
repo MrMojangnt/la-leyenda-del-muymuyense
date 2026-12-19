@@ -102,6 +102,12 @@ public class InteractuableMesaAlquimia : MonoBehaviour
         CambiarPagina();
         SetearTexto();
         //Asignar botones
+        if (botonCraftear != null)
+        {
+            botonCraftear.onClick.RemoveAllListeners();
+            botonCraftear.onClick.AddListener(EmpezarCrafteo);
+        }
+
         if (botonAnterior != null && botonSiguiente != null && botonSalir != null)
         {
             botonAnterior.onClick.AddListener(BajarIndice);
@@ -113,6 +119,11 @@ public class InteractuableMesaAlquimia : MonoBehaviour
     private void FixedUpdate()
     {
         ActualizarPotionBar();
+
+        if(ExisteReceta == true && indice > 1 && indice < MaxPage)
+        {
+            ActualizarBotonCraftear();
+        }
     }
     private void BajarIndice() { indice--; CambiarPagina(); }
     private void SubirIndice() { indice++; CambiarPagina(); }
@@ -164,7 +175,10 @@ public class InteractuableMesaAlquimia : MonoBehaviour
 
     private void CambiarPagina()
     {
+        RecetaPocion recetaSeleccionada;
+
         ValidarIndice();
+        recetaActual = null;
 
         if (indice == 1)
         {
@@ -174,6 +188,8 @@ public class InteractuableMesaAlquimia : MonoBehaviour
 
             botonAnterior.enabled = false;
             botonSiguiente.enabled = true;
+            PuedeCraftear = false;
+            ActualizarBotonCraftear();
         }
         else if (indice >= 2 && indice < MaxPage && ExisteReceta == true)
         {
@@ -188,8 +204,10 @@ public class InteractuableMesaAlquimia : MonoBehaviour
                 int temp = indice - 2;
                 if (temp >= 0 && temp < libroRecetas.recetas.Count)
                 {
+                    recetaSeleccionada = libroRecetas.recetas[temp];
+                    recetaActual = recetaSeleccionada;
                     SetearRecetas();
-                    SetearSlots(libroRecetas.recetas[temp]);
+                    SetearSlots(recetaSeleccionada);
                 }
             }
         }
@@ -201,6 +219,8 @@ public class InteractuableMesaAlquimia : MonoBehaviour
 
             botonAnterior.enabled = true;
             botonSiguiente.enabled = false;
+            PuedeCraftear = false;
+            ActualizarBotonCraftear();
         }
     }
 
@@ -292,15 +312,13 @@ public class InteractuableMesaAlquimia : MonoBehaviour
         {
             bool tieneMaterial = false;
 
-            if (receta != null)
+            if (receta != null && receta.MaterialesRequeridos != null)
             {
-                if (receta.MaterialesRequeridos != null)
+                if (i < receta.MaterialesRequeridos.Count)
                 {
-                    if (i < receta.MaterialesRequeridos.Count)
-                    {
-                        tieneMaterial = true;
-                    }
+                    tieneMaterial = true;
                 }
+
             }
 
             if (Slot[i].slot != null)
@@ -356,7 +374,13 @@ public class InteractuableMesaAlquimia : MonoBehaviour
 
         if (PuedeCraftear == true && pocionEnCurso == false)
         {
+            textoBotonCraftear.text = "Craftear";
             botonCraftear.interactable = true;
+        }
+        else if(pocionEnCurso == true)
+        {
+            textoBotonCraftear.text = "Crafteando...";
+            botonCraftear.interactable = false;
         }
         else
         {
@@ -377,6 +401,8 @@ public class InteractuableMesaAlquimia : MonoBehaviour
 
     private void CalcularMaximaDuracion()
     {
+        if(jugadorScript == null) return;
+
         if (jugadorScript._wisdom > 100) jugadorScript._wisdom = 100;
 
         int multiplicador = jugadorScript._wisdom switch //multiplicador pero realmente resta xd
@@ -439,17 +465,86 @@ public class InteractuableMesaAlquimia : MonoBehaviour
         if (receta == null || receta.MaterialesRequeridos == null) return false;
         if (inventarioJugador == null || inventarioJugador.slots == null) return false;
 
-        //aqui va el codigo que verifica si ya se consumio el ingrediente para hacer la pocion
+        for (int i = 0; i < receta.MaterialesRequeridos.Count; i++)
+        {
+            IngredienteReceta req = receta.MaterialesRequeridos[i];
+            if (req == null || req.item == null) return false;
 
+            int cantidadReq = 1;
+            if (req.cantidad > 0)
+            {
+                cantidadReq = req.cantidad;
+            }
+
+            if (ContarItemEnInventario(req.item) < cantidadReq)
+            {
+                return false;
+            }
+
+        }
+
+        for (int i = 0; i < receta.MaterialesRequeridos.Count; i++)
+        {
+            IngredienteReceta req = receta.MaterialesRequeridos[i];
+            int restante = 1;
+
+            if (req.cantidad > 0)
+            {
+                restante = req.cantidad;
+            }
+
+            for (int j = inventarioJugador.slots.Count - 1; j >= 0; j--)
+            {
+                if (restante <= 0) break;
+
+                SlotInventario slotInv = inventarioJugador.slots[j];
+                if (slotInv == null) continue;
+                if (slotInv.item != req.item) continue;
+
+                int cantidadARestar = slotInv.cantidad;
+                if (restante < cantidadARestar)
+                {
+                    cantidadARestar = restante;
+                }
+
+                slotInv.cantidad -= cantidadARestar;
+                restante -= cantidadARestar;
+
+                if (slotInv.cantidad <= 0)
+                {
+                    inventarioJugador.slots.RemoveAt(j);
+                }
+            }
+        }
         return true;
     }
 
     private void TerminarCrafteo()
     {
         pocionEnCurso = false;
+
+        if (progressPotionBar == null) return;
+
         progressPotionBar.enabled = false;
         TemporizadorPocion = 0f;
         progressPotionBar.fillAmount = 0f;
+
+        if (recetaActual != null)
+        {
+            bool ingredienteConsumido = ConsumirIngredientes(recetaActual);
+            if (ingredienteConsumido == true)
+            {
+                if (recetaActual.pocionResultanteItem != null && inventarioJugador != null)
+                {
+                    inventarioJugador.AgregarItem(recetaActual.pocionResultanteItem, 1);
+                }
+            }
+
+            SetearSlots(recetaActual);
+        }
+
+        ConfigurarBotonSalir();
+        ActualizarBotonCraftear();
     }
     public bool VerificarCrafteo()
     {
