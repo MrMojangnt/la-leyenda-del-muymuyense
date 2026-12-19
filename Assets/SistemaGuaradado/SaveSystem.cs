@@ -98,7 +98,14 @@ public static class SaveSystem
         }
         return  Current;
     }
-    public static 
+    public static SaveData NewGame(int slot = 1, int seed = 0)
+    {
+        Slot = slot;
+        Current = new SaveData { seed = seed != 0 ? seed : Random.Range(1, int.MaxValue) };
+        WorldChanges.Clear();
+        Save(Current);
+        return Current;
+    }
     public static void Delete (int slot)
     {
         try
