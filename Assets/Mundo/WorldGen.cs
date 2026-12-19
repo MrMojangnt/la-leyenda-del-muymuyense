@@ -29,7 +29,7 @@ public class WorldGen
         oE = RandOff(r); oM = RandOff(r); oWx = RandOff(r); oWy = RandOff(r);
         oR = RandOff(r); oT = RandOff(r); oC = RandOff(r); oP = RandOff(r);
     }
-    static Vector2 RandOff(System.Random r) => new Vector2(r.Next(10000, 60000), r.Next(10000, 60000));
+    static Vector2 RandOff(System.Random r) => new Vector2(r.Next(100, 1000), r.Next(100, 1000));
     
     public static int FloorDiv(int a, int b) => Mathf.FloorToInt(a / (float)b);
 
