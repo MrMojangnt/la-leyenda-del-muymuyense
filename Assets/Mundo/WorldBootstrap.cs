@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.Tilemaps;
-using NUnit.Framework;
 
 
 #if UNITY_EDITOR
@@ -38,7 +37,7 @@ public class WorldBootstrap : MonoBehaviour
             go.transform.SetParent(gridGO.transform, false);
             maps[i] = go.AddComponent<Tilemap>();
             var r = go.AddComponent<TilemapRenderer>();
-            r.sortingOrder = 1;
+            r.sortingOrder = i - 10;
 
             bool solid = names[i] == "Water" || names[i] == "Cliff1" || names[i] == "Cliff2";
             if (addColliders && solid) go.AddComponent<TilemapCollider2D>();

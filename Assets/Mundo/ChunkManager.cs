@@ -213,7 +213,7 @@ public class ChunkManager : MonoBehaviour
     {
         int B = Mathf.Max(1, settings.treeBlock);
         for (int by = WorldGen.FloorDiv(y0, B); by <= WorldGen.FloorDiv(y0 + n - 1, B); by++)
-        for (int bx = WorldGen.FloorDiv(x0, B); bx <= WorldGen.FloorDiv(x0 + n - 1, B); bx++)
+        for (int bx = WorldGen.FloorDiv(y0, B); bx <= WorldGen.FloorDiv(x0 + n - 1, B); bx++)
         {
             int cx = bx * B + Mathf.Min(B - 1, (int)(gen.H(bx, by, 100) * B));
             int cy = by * B + Mathf.Min(B - 1, (int)(gen.H(bx, by, 101) * B));
