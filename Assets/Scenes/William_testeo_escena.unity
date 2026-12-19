@@ -13883,7 +13883,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2044515811}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a7237922b1fdb584db75d4d3534916af, type: 3}
   m_Name: 
@@ -13925,7 +13925,7 @@ MonoBehaviour:
   prefabGrieta: {fileID: 0}
   prefabGrietaInfernal: {fileID: 0}
   maxGrietasActivas: 18
-  umbralIntensidadGrieta: 0.55
+  umbralIntensidadGrieta: 0.259
   intercaloGeneracionGrietas: 2
   radioMinGrieta: 1.2
   radioMaxGrieta: 2.8

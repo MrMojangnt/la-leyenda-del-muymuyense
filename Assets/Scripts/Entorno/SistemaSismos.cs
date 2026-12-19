@@ -455,7 +455,7 @@ public class SistemaSismos : MonoBehaviour
             duracion: duracionPrecursorBase + 1.5f,
             sortingOrder: 1,
             desvanecer: true
-        )
+        );
 
         return true;
     }
@@ -915,6 +915,21 @@ public class SistemaSismos : MonoBehaviour
 
             nuevo.objetoAlertaVisual.transform.localScale = Vector3.one * Mathf.Clamp(radio, 0.5f, 3f);
         }
+
+        GameObject alertaMarcador = null;
+        if (prefabAlertaEscombro == null)
+        {
+            alertaMarcador = MarcadorVisualEntorno.Crear(
+                posicion,
+                Vector2.one * Mathf.Clamp(radio * 1.6f, 0.8f, 3.2f),
+                new Color(1f, 0.75f, 0.15f, 0.35f),
+                duracion: tiempoAviso,
+                sortingOrder: 3,
+                desvanecer: false
+            );
+            Destroy(alertaMarcador, tiempoAviso);
+        }
+
         escombrosPendientes.Add(nuevo);
         escombrosPendientesCount = escombrosPendientes.Count;
 
@@ -955,6 +970,15 @@ public class SistemaSismos : MonoBehaviour
             GameObject fx = Instantiate(prefabImpactoEscombro, escombro.posicionImpacto, Quaternion.identity);
             Destroy(fx, tiempoVidaFxEscombro);
         }
+
+        MarcadorVisualEntorno.Crear(
+            escombro.posicionImpacto,
+            Vector2.one * Mathf.Clamp(escombro.radioImpacto * 1.4f, 0.8f, 3f),
+            new Color(0.55f, 0.45f, 0.35f, 0.75f),
+            duracion: 0.6f,
+            sortingOrder: 4,
+            desvanecer: true
+        );
 
         if (capaEntidades.value != 0)
         {
