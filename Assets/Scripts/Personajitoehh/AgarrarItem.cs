@@ -77,23 +77,23 @@ public class AgarrarItem : MonoBehaviour
 
     private void OnMouseRightDown()
     {
-        if(Mouse.current == null || Mouse.current.rightButton ==null) return;
-        
-        if(Mouse.current.rightButton.wasPressedThisFrame == false) return;
+        if (Mouse.current == null || Mouse.current.rightButton == null) return;
 
-        if(ComprobarPuntero() == false)return;
-        
-        if(MyUtilities.VerificarDistancia(jugadorParent.gameObject, gameObject, 1.1f) == false) return;
+        if (Mouse.current.rightButton.wasPressedThisFrame == false) return;
 
-        if(itemControllerScript == null) return;
+        if (ComprobarPuntero() == false) return;
 
-        if(itemControllerScript.SePuedeRecoger(jugadorParent.gameObject) == false) return;
-        
+        if (MyUtilities.VerificarDistancia(jugadorParent.gameObject, gameObject, 1.1f) == false) return;
+
+        if (itemControllerScript == null) return;
+
+        if (itemControllerScript.SePuedeRecoger(jugadorParent.gameObject) == false) return;
+
         agarrado = true;
         Destroy(gameObject);
         //transform.SetParent(jugadorParent);
     }
-    
+
     private bool CalcularDistancia()
     {
         Vector3 itemPos = transform.position;

@@ -39,27 +39,30 @@ public class ItemController : MonoBehaviour
     public bool SePuedeRecoger(GameObject jugador)
     {
         if (itemInfo == null) return false;
-        if (itemInfo == null) return false;
+        if (jugador == null) return false;
 
         Inventario inventarioScript = null;
         Transform transformActual = jugador.transform;
 
-        while (transformActual != null && inventarioScript == null)
+        while (transformActual != null)
         {
-            inventarioScript = transformActual.GetComponentInParent<Inventario>();
+            inventarioScript = transformActual.GetComponent<Inventario>();
+            if (inventarioScript != null) break;
+
             transformActual = transformActual.parent;
         }
 
         if (inventarioScript == null)
         {
-            foreach (Transform children in jugador.GetComponentInChildren<Transform>())
+            Transform[] hijos = jugador.GetComponentsInChildren<Transform>(true);
+            foreach (Transform hijo in hijos)
             {
-                inventarioScript = children.GetComponent<Inventario>();
+                inventarioScript = hijo.GetComponent<Inventario>();
                 if (inventarioScript != null) break;
             }
         }
 
-        if(inventarioScript == null) return false;
+        if (inventarioScript == null) return false;
 
         return inventarioScript.AgregarItem(itemInfo, cantidadItem);
     }
