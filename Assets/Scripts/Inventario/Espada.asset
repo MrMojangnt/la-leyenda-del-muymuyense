@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Espada
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   tipoItem: 0
-  nombreItem: 
-  iconoItem: {fileID: 0}
-  cantidadMaximaStackeable: 0
-  prefabItem: {fileID: 0}
-  weaponData: {fileID: 0}
+  nombreItem: Espadinha
+  iconoItem: {fileID: 8609469980579411952, guid: bf1fffb56f1348aa3b8c20befca6f348, type: 3}
+  cantidadMaximaStackeable: 1
+  prefabItem: {fileID: 4797442439360962501, guid: 38b8c265eb2a470bca69ceecc2ded282, type: 3}
+  weaponData: {fileID: 11400000, guid: c6262c98baf2d959094105aa6b83f05e, type: 2}
   pocionData: {fileID: 0}

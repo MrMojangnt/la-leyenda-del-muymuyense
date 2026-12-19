@@ -5,7 +5,8 @@ public enum TipoItem
     Arma,
     Pocion,
     Comida,
-    Armadura
+    Armadura,
+    Plantas
 };
 
 [CreateAssetMenu(fileName = "ItemData", menuName = "Inventario/ItemData")]
