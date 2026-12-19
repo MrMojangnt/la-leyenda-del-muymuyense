@@ -227,6 +227,19 @@ public class SistemaTormentaElectrica : MonoBehaviour
             instanciaAviso.transform.localScale = Vector3.one * (radioImpacto * 2f);
         }
 
+        GameObject marcadorAviso = null;
+        if (prefabAvisoSuelo == null)
+        {
+            marcadorAviso = MarcadorVisualEntorno.Crear(
+                posicion,
+                Vector2.one * (radioImpacto * 2f),
+                new Color(1f, 0.9f, 0.2f, 0.28f),
+                duracion: tiempoAviso,
+                sortingOrder: 1,
+                desvanecer: false
+            );
+        }
+
         OnAvisoRayo?.Invoke(posicion, tiempoAviso);
         yield return new WaitForSeconds(tiempoAviso);
 
@@ -251,10 +264,28 @@ public class SistemaTormentaElectrica : MonoBehaviour
             Destroy(vfx, 1.5f);
         }
 
+        MarcadorVisualEntorno.Crear(
+            posicion,
+            new Vector2(radio * 0.9f, radio * 0.9f),
+            new Color(0.95f, 1f, 0.25f, 0.85f),
+            duracion: 0.45f,
+            sortingOrder: 6,
+            desvanecer: true
+        );
+
         if (prefabSueloQuemado != null)
         {
             Instantiate(prefabSueloQuemado, posicion, Quaternion.identity);
         }
+
+        MarcadorVisualEntorno.Crear(
+            posicion,
+            new Vector2(1.2f, 1.2f),
+            new Color(0.12f, 0.12f, 0.16f, 0.7f),
+            duracion: 5f,
+            sortingOrder: 1,
+            desvanecer: true
+        );
 
         //probabilidad de fieho afect por la lluvia
         float lluviaActual = DirectorClima.Instancia != null ? DirectorClima.Instancia.intensidadLluviaActual : 0f;
