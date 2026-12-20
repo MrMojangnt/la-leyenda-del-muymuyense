@@ -1,16 +1,198 @@
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class MinimapSystem : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    [Header("Referencias")]
+    public ChunkManager world;
+    public Transform player;
+
+    [Header("Minimapa pequeno (siempre visible)")]
+    public RawImage miniImage;
+    public int miniSize = 128;
+    [Tooltip("1 = maxima detalle, 2 = ve el doble de area")]
+    public int miniCellsPerPixel = 1;
+
+    [Header("Mapa grande (tecla M)")]
+    public GameObject bigPanel;
+    public RawImage bigImage;
+    public int bigSize = 256; 
+    [Tooltip("Niveles de zoom, de mas a mas lejos (celdas por pixel)")]
+    public int[] bigZoomLevels = {2, 4, 8, 16 };
+    [Tooltip("Velocidad al mover el mapa con las flechas (pixeles del mapa por segundo)")]
+    public float panSpeed = 80f;
+
+    [Header("Exploracion")]
+    public int revealSeconds = 28;
+    [Tooltip("Segundos que tarda en aparecer una zona nueva (fundido)")]
+    public float revealSeconds = 1.2f;
+    public float updateInterval = 0.1f;
+
+    [Header("Optimizacion")]
+    [Tooltip("Cuantos bloques de terreno se calculan como maximo por redibujado(el resto se completa en los siguientes)")]
+    public int tilesPorRender = 4;
+    [Tooltip("Maximo de bloques de colores guardados en memoria")]
+    public int maxCachedTiles = 800;
+
+    [Header("Colores")]
+    public Color32 fog = new Color32(12, 14, 20, 255);
+    public Color32 grass = new Color32(120, 176, 82, 255);
+    public Color32 forest = new Color32(52, 110, 56, 255);
+    public Color32 rock = new Color32(140, 110, 80, 255);
+    public Color32 rockHigh = new Color32(222, 228, 235, 255);
+    public Color32 waterShallow = new Color32(70, 130, 205, 255);
+    public Color32 waterDeep = new Color32(35, 70, 150, 255);
+    public Color32 pathColor = new Color32(214, 190, 130, 255);
+    public Color32 villageColor = new Color32(190, 120, 90, 255);
+    public Color32 villageMarker = new Color32(220, 60, 50, 255);
+    public Color32 playerColor = new Color32(255, 235, 90, 255);
+
+    const int Block = 4;
+    const int RegionBlocks = 16;
+    const int TileSize = 32;
+
+    class View
     {
-        
+        public RawImage image;
+        public Texture2D tex;
+        public Color32[] px;
+        public int size;
+    }
+    struct MapInput
+    {
+        public bool toggle, close, zoomCycle, recenter;
+        public Vector2 pan, drag;
+        public float scroll;
     }
 
-    // Update is called once per frame
+    [System.Serializable] class Region { public int x, y; public string bits; }
+    [System.Serializable] class Data { public List<Region> regions = new List<Region>(); }
+
+    readonly Dictionary<Vector2Int, byte[]> region = new Dictionary<Vector2Int, byte[]>();
+    readonly Dictionary<Vector2Int, float> revealing = new Dictionary<Vector2Int, float>();
+    readonly List<Vector2Int> keysBuf = new List<Vector2Int>();
+    readonly Dictionary<Vector3Int, Color32[]> tiles = new Dictionary<Vector3Int, Color32[]>();
+
+    View mini, big;
+    float timer;
+    Vector2Int lastCell = new Vector2Int(int.MinValue, int.MinValue);
+    bool  dirty = true;
+    bool pendingTiles;
+    bool bigOpen;
+    bool bigFree;
+    Vector2 bigCenter;
+    int bigZoomIndex = 1;
+    float preVTimeScale = 1f;
+    
+    #if ENABLE_LEGACY_INPUT_MANAGER && !ENABLE_INPUT_SYSTEM
+    Vector2 lastMouse;
+    #endif
+
+    void Start()
+    {
+        if (bigPanel != null && (transform == bigPanel.transform || transform.IsChildOf(bigPanel.transform)))
+        Debug.LogError("MinimapSystem: este script este DENTRO del panel del mapa grande. Muevelo a otro objeto (por ejemplo un objeto vacio 'Minimapa'), o no podras volver a abrir el mapa.");
+
+        mini = MakeView(miniImage, miniSize);
+        big = MakeView(bigImage, bigSize);
+        if (bigPanel != null) bigPanel.SetActive(false);
+    }
+    void OnDisable()
+    {
+        if (bigOpen && pauseWhileOpen) Time.timeScale = preVTimeScale;
+    }
+    void OnDestroy()
+    {
+        if (mini != null && mini.tex != null) Destroy(mini.tex);
+        if (big != null && big.tex != null) Destroy(big.tex);
+    }
+    View MakeView(RawImage img, int size)
+    {
+        if (img == null) return null;
+        var v = new View { image = img, size = size, px = new Color32[size * size] };
+        v.tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
+        {
+            filterMode =  FilterMode.Point,
+            wrapMode = TextureWrapMode.Clamp
+        };
+        img.texture = v.tex;
+        return v;
+    }
     void Update()
     {
-        
+        var inp = ReadInput();
+        if (inp.toggle) ToggleBigMap();
+        if  (bigOpen)
+        {
+            if (inp.close) SetBigMap(false);
+            else HandleBigNavigation(inp);
+        }
+        if (player == null ||  world == null || world.Gen == null) return;
+
+        timer += Time.unscaledDeltaTime;
+        float interval = bigOpen ? 0.033f : updateInterval;
+        if (timer < interval) return;
+        float dt = timer;
+        timer = 0f;
+
+        int cx = Mathf.FloorToInt(player.position.x);
+        int cy = Mathf.FloorToInt(player.position.y);
+        var cell = new Vector2Int(cx, cy);
+
+        bool moved = cell != lastCell;
+        if (moved)
+        {
+            lastCell = cell,
+            Reveal(cx, cy);
+        } 
+
+        bool animating = revealing.Count > 0;
+        if (animating) AdvanceReveal(dt);
+
+        if (moved || dirty || animating)
+        {
+            dirty = false;
+            pendingTiles = false;
+
+            Render(mini, cx, cy, Mathf.Max(1, miniCellsPerPixel), cx, cy);
+
+            if (bigOpen)
+            {
+                int bcx = bigFree ? Mathf.FloorToInt(bigCenter.x) : cx;
+                int bcy = bigFree ? Mathf.FloorToInt(bigCenter.y) : cy;
+                Render(big, bcx, bcy, BigZoom(), cx, cy);
+            }
+            if (pendingTiles) dirty = true;
+        }
+    }
+    MapInput ReadInput()
+    {
+        var r = new MapInput();
+        #if ENABLE_INPUT_SYSTEM
+        var kb = UnityEngine.InputSystem.Keyboard.current;
+        if (kb != null)
+        {
+            r.toggle = kb.mKey.wasPressedThisFrame;
+            r.close = kb.escapeKey.wasPressedThisFrame;
+            r.zoomCycle = kb.tabKey.wasPressedThisFrame;
+            r.recenter = kb.cKey.wasPressedThisFrame;
+            float x = (kb.rightArrowKey.isPressed ? 1f : 0f) - (kb.leftArrowKey.isPressed ? 1f : 0f);
+            r.pan = new Vector2(x, y);
+        }
+        var mouse = UnityEngine.InputSystem.House.current;
+        if (mouse != null)
+        {
+            if (mouse.leftButton.isPressed) r.drag = mouse.delta.ReadValue();
+            r.scroll = mouse.scroll.ReadValue().y;
+        }
+
+        #elif ENABLE_LEGACT_INPUT_MANAGER
+        r.toggle = Input.GetKeyDown(KeyCode.M);
+        r.close = Input.GetKeyDown(KeyCode.Escape);
+        r.zoomCycle = Input.GetKeyDown(KeyCode.C);
+        r.recenter = Input.GetKeyDown(KeyCode.C);
+        float x = (Input.GetKey(KeyCode.RightArrow) ? 1f : 0f) - (Input.GetKey(KeyCode.LeftArrow) ? 1f : 0f);
+        float y = (Input.GetKey(KeyCode.UpArrow) ? 1f : 0f) - (Input.GetKey(Key))
     }
 }
