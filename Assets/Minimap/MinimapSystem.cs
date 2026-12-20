@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Timeline;
 using UnityEngine.UI;
 
 public class MinimapSystem : MonoBehaviour
@@ -187,12 +188,108 @@ public class MinimapSystem : MonoBehaviour
             r.scroll = mouse.scroll.ReadValue().y;
         }
 
-        #elif ENABLE_LEGACT_INPUT_MANAGER
+#elif ENABLE_LEGACT_INPUT_MANAGER
         r.toggle = Input.GetKeyDown(KeyCode.M);
         r.close = Input.GetKeyDown(KeyCode.Escape);
         r.zoomCycle = Input.GetKeyDown(KeyCode.C);
         r.recenter = Input.GetKeyDown(KeyCode.C);
         float x = (Input.GetKey(KeyCode.RightArrow) ? 1f : 0f) - (Input.GetKey(KeyCode.LeftArrow) ? 1f : 0f);
-        float y = (Input.GetKey(KeyCode.UpArrow) ? 1f : 0f) - (Input.GetKey(Key))
+        float y = (Input.GetKey(KeyCode.UpArrow) ? 1f : 0f) - (Input.GetKey(KeyCode.DownArrow) ? 1f : 0f);
+        r.pan = new Vector2(x, y);
+
+        if (Input.GetMouseButtonDown(0)) lastMouse = Input.mousePosition;
+        if (Input.GetMouseButton(0))
+        {
+            Vector2 mp = Input.mousePosition;
+            r.drag = mp - lastMouse;
+            lastMouse = mp;
+        }
+        r.scroll = Input.mouseScrollDelta.y;
+#endif
+        return r;
+    }
+    void HandleBigNavigation(MapInput inp)
+    {
+        if (player == null) return;
+
+        if (inp.zoomCycle) CycleBigZoom();
+        if (inp.scroll > 0.1f) ZoomBy(-1);
+        else if (inp.scroll < -0.1) ZoomBy(+1);
+        if (inp.recenter)
+        {
+            bigFree = false;
+            dirty = true;
+        }
+
+        int cpp = BigZoom();
+        Vector2 move = Vector2.zero;
+        if (inp.pan != Vector2.zero) move += inp.pan * (panSpeed * cpp * Time.unscaledDeltaTime);
+        if (inp.drag != Vector2.zero) move -= inp.drag * CellsPerScreenPixel(cpp);
+
+        if (move != Vector2.zero)
+        {
+            if (!bigFree) 
+            {
+                bigFree = true;
+                bigCenter = new Vector2(player.position.x, player.position.y);
+            }
+            bigCenter += move;
+            dirty = true;
+        }
+    }
+    float CellsPerScreenPixel(int cpp)
+    {
+        if (bigImage == null) return cpp;
+        var canvas = bigImage.canvas;
+        float w = bigImage.rectTransform.rect.width * (canvas != null ? canvas.scaleFactor : 1f);
+        if (w < 1f) return cpp;
+        return bigSize * (float)cpp / w;
+    }
+
+    public void ToggleBigMap()
+    {
+        if (big == null)
+        {
+            Debug.LogWarning("MinimapSystem: asigna 'Big Panel' y 'Big Image' para usar el mapa grande.");
+            return;
+        }
+        SetBigMap(!bigOpen);
+    }
+    public void CycleBigZoom()
+    {
+        if (bigZoomLevels == null || bigZoomLevels.Length == 0) return;
+        bigZoomIndex = (bigZoomIndex + 1) % bigZoomLevels.Length;
+        dirty = true;
+    }
+    void ZoomBy(int dir)
+    {
+        if (bigZoomLevels == null || bigZoomLevels.Length == 0) return;
+        int n = Mathf.Clamp(bigZoomIndex + dir, 0, bigZoomLevels.Length - 1);
+        if (n == bigZoomIndex) return;
+        bigZoomIndex = n;
+        dirty = true;
+    }
+
+    int BigZoom()
+    {
+        if (bigZoomLevels == null || bigZoomLevels.Length == 0) return 4;
+        return Mathf.Max(1, bigZoomLevels[Mathf.Clamp(bigZoomIndex, 0, bigZoomLevels.Length - 1)]);
+    }
+    void Reveal(int cx, int cy)
+    {
+        int r = revealRadius;
+        int bx0 = WorldGen.FloorDiv(cx - r, Block), bx1 = WorldGen.FloorDiv(cx + r,Block);
+        int by0 = WorldGen.FloorDiv(cy - r, Block), by1 = WorldGen.FloorDiv(cy + r, Block);
+        int limit = r * r + Block * Block;
+
+        for (int by = by0; by <= by1; by++)
+        for (int bx = bx0; bx <= bx1; bx++)
+            {
+                int dx = bx * Block + Block / 2 - cx;
+                int dy = by * Block + Block / 2 - cy;
+                if (dx * dx + dy > limit) continue;
+
+            
+            }
     }
 }
