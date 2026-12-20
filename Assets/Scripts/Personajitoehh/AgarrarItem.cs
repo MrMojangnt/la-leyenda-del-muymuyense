@@ -11,22 +11,25 @@ public class AgarrarItem : MonoBehaviour
 
     private Camera camaraPrincipal;
     private ItemController itemControllerScript;
+    private Inventario inventarioJugador;
 
     private void Start()
     {
         camaraPrincipal = Camera.main;
         itemControllerScript = GetComponent<ItemController>();
         if (itemControllerScript == null) itemControllerScript = GetComponentInChildren<ItemController>();
+
         if (itemControllerScript == null) itemControllerScript = GetComponentInParent<ItemController>();
+
         if (itemControllerScript == null)
         {
             Debug.LogWarning($"Hace falta un ItemController en {name}");
         }
 
-            if (jugador == null || jugador.CompareTag("Player") == false)
-            {
-                jugador = GameObject.FindGameObjectWithTag("Player");
-            }
+        if (jugador == null || jugador.CompareTag("Player") == false)
+        {
+            jugador = GameObject.FindGameObjectWithTag("Player");
+        }
 
         if (jugador == null)
         {
@@ -36,15 +39,26 @@ public class AgarrarItem : MonoBehaviour
 
         jugadorParent = jugador.transform.root;
 
-        if(distanciaParaAgarrarItem == 0)
+
+        inventarioJugador = jugador.GetComponent<Inventario>();
+        if (inventarioJugador == null) inventarioJugador = jugador.GetComponentInChildren<Inventario>();
+
+        if (inventarioJugador == null) inventarioJugador = jugador.GetComponentInParent<Inventario>();
+
+        if (inventarioJugador == null) Debug.LogWarning($"No hay un \"Inventario\" en {name}");
+
+
+        if (distanciaParaAgarrarItem == 0)
         {
             distanciaParaAgarrarItem = 1.1f;
         }
-        
+
         colliderItem = gameObject.GetComponent<Collider2D>();
 
         if (colliderItem == null) colliderItem = GetComponentInChildren<Collider2D>();
+
         if (colliderItem == null) colliderItem = GetComponentInParent<Collider2D>();
+
         if (colliderItem == null)
         {
             Debug.LogWarning($"Hace falta un collider en [{name}] xd");
@@ -86,7 +100,7 @@ public class AgarrarItem : MonoBehaviour
 
     }
 
-    private void OnMouseRightDown()
+    public void OnMouseRightDown()
     {
         if (Mouse.current == null || Mouse.current.rightButton == null) return;
 
@@ -100,7 +114,9 @@ public class AgarrarItem : MonoBehaviour
 
         if (itemControllerScript == null) return;
 
-        if (itemControllerScript.SePuedeRecoger(jugadorParent.gameObject) == false) return;
+        if(inventarioJugador == null) return;
+
+        if(itemControllerScript.SePuedeRecoger(inventarioJugador.gameObject) == false) return;
 
         AgarrarXItem();
     }
