@@ -367,8 +367,15 @@ public class SistemaHuracan : MonoBehaviour
                         origenRafaga,
                         new Vector2(Mathf.Clamp(radioEfectivo * 0.65f, 4f, 12f), 0.35f),
                         new Color(0.55f, 0.92f, 1f, 0.55f),
-                        
-                    ) 
+                        duracion: Mathf.Min(duracionRafaga, 1.4f),
+                        sortingOrder: 4,
+                        desvanecer: true
+                    );
+
+                    if (marcadorRafaga != null)
+                    {
+                        marcadorRafaga.transform.rotation = Quaternion.Euler(0f, 0f, angulo);
+                    } 
                 }
             }
         }
@@ -453,6 +460,25 @@ public class SistemaHuracan : MonoBehaviour
             
         }
         escombrosGenerados++;
+
+        if(escombro == null)
+        {
+            float angulo = Mathf.Atan2(direccionVientoActual.y, direccionVientoActual.x) * Mathf.Rad2Deg;
+            GameObject marcadorEscombro = MarcadorVisualEntorno.Crear(
+                posicionspawn,
+                new Vector2(1.1f, 0.65f),
+                new Color(0.75f, 0.85f, 0.95f, 0.65f),
+                duracion: Mathf.Min(tiempoVidaEscombro, 1.5f),
+                sortingOrder: 4,
+                desvanecer: true
+            );
+            if (marcadorEscombro != null)
+            {
+                marcadorEscombro.transform.rotation = Quaternion.Euler(0f, 0f, angulo);
+            }
+        }
+        
+
         OnEscombroGenerado?.Invoke(escombro, direccionVientoActual);
     }
 
