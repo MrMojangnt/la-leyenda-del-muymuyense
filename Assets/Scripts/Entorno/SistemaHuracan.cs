@@ -407,6 +407,16 @@ public class SistemaHuracan : MonoBehaviour
                 estructurasDerribadas++;
                 OnEstructuraDerribada?.Invoke(estructura, direccionVientoActual);
                 Debug.Log($"[SistemaHuracan] Estructura derribada: {estructura.name}");
+
+                MarcadorVisualEntorno.Crear(
+                    estructura.transform.position,
+                    new Vector2(1.6f, 1.6f),
+                    new Color(1f, 0.82f, 0.35f, 0.7f),
+                    duracion: 0.75f,
+                    sortingOrder: 5,
+                    desvanecer: true
+                );
+
                 break; // Maximo una estructura por ciclo para q no se sature
             }
         }
@@ -477,7 +487,7 @@ public class SistemaHuracan : MonoBehaviour
                 marcadorEscombro.transform.rotation = Quaternion.Euler(0f, 0f, angulo);
             }
         }
-        
+
 
         OnEscombroGenerado?.Invoke(escombro, direccionVientoActual);
     }
