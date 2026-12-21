@@ -565,7 +565,27 @@ public class SistemaHuracan : MonoBehaviour
             );
 
             // rafacas cortas que estaran alrededor de la pared de la tormenta para subir la sensacion de tormenta
-            float anguloViento = Mathf.Atan2(direccionVientoActual.y, direccionVientoActual.x) * Mathf.
+            float anguloViento = Mathf.Atan2(direccionVientoActual.y, direccionVientoActual.x) * Mathf.Rad2Deg;
+            for (int i = 0; i < 3; i++)
+            {
+                float offsetAng = (i - 1) * 35f;
+                Vector2 dir = Quaternion.Euler(0f, 0f, offsetAng) * direccionVientoActual;
+                Vector2  posRafaga = centro + dir * radioPared;
+
+                GameObject marca = MarcadorVisualEntorno.Crear(
+                    posRafaga,
+                    new Vector2(rafagaViolentaActiva ? 4.2f : 2.6f, 0.25f),
+                    new Color(0.65f, 0.92f, 1f, rafagaViolentaActiva ? 0.7f : 0.4f),
+                    duracion: 0.65f,
+                    sortingOrder: 3,
+                    desvanecer: true
+                );
+
+                if (marca != null)
+                {
+                    marca.transform.rotation = Quaternion.Euler(0f, 0f, anguloViento + offsetAng);
+                }
+            }
         }
     }
 
