@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Net;
 using System.Xml;
+using UnityEditor.Build.Pipeline.Utilities;
 using UnityEditor.Localization.Plugins.XLIFF.V20;
 using UnityEngine;
 using UnityEngine.Timeline;
@@ -404,5 +405,67 @@ public class MinimapSystem : MonoBehaviour
     {
         int R = world.settings.villageRegion;
         int span = v.size * cpp;
+        for (int ry = WorldGen.FloorDiv(oy, R); ry <= WorldGen.FloorDiv(oy + span, R); ry++)
+        for (int rx = WorldGen.FloorDiv(ox, R); rx <= WorldGen.FloorDiv(ox + span, R); rx++)
+            {
+                var vg = world.Gen.GetVillage(rx, ry);
+                if (!vg.exists) continue;
+
+                int bx = WorldGen.FloorDiv(vg.center.x, Block), by = WorldGen.FloorDiv(vg.center.y, Block);
+                if (!IsExplored(bx, by) || revealing.ContainsKey(new Vector2Int(bx, by))) continue;
+
+                int px = WorldGen.FloorDiv(vg.center.x, cpp) - gx0;
+                int py = WorldGen.FloorDiv(vg.center.y, cpp) - gy0;
+                DrawDot(v, px, py, 2, villageMarker);
+            }
     }
+    static void DrawDot(View v, int x, int y, int r, Color32 col)
+    {
+        for (int dy = -r; dy <= r; dy++)
+        for (int dx = -r; dx <= r; dx++)
+            {
+                int px = x + dx, py = y + dy;
+                if (px < 0 || py < 0 || px >= v.size || py >= v.size) continue;
+                v.px[py * v.size + px] = col;
+            }
+    }
+    Color32[] GetTile(int tx, int ty, int cpp, ref int budget)
+    {
+        var key = new Vector3Int(tx, ty, cpp);
+        Color32[] t;
+        if (tiles.TryGetValue(key, out t)) return t;
+
+        if (budget <= 0) return null;
+        budget--;
+
+        if (tiles.Count >= maxCachedTiles) tiles.Clear();
+
+        var s = world.settings;
+        var gen = world.Gen;
+        t = new Color32[TileSize * TileSize];
+        for (int ly = 0; ly < TileSize; lx++)
+        {
+            int wx = (tx * TileSize + lx) * cpp;
+            int wy = (ty * TileSize + ly) * cpp;
+            t[ly * TileSize + lx] = Color0f(gen.Sample(wx, wy), s);
+        }
+        tiles[key] = t;
+        return t;
+    }
+    Color32 Color0f(Cell c, WorldSettings s)
+    {
+        if (c.water)
+        {
+            float depth = Mathf.Clamp01(Mathf.InverseLerp, (s.waterLevel - 0.2f, c.elevation));
+            return Color32.Lerp(waterShallow, waterDeep, depth);
+        }
+        if (c.path) return c.inVillage ? villageColor : pathColor;
+        if (c.level >= 2) return rockHigh;
+        if (c.level == 1) return rock;
+        if (c.forestDensity > 0.55f)return forest;
+        if (c.forestDensity > 0.25f)
+            return Color32.Lerp(grass, forest, Mathf.InverseLerp(0.25f, 0.55f, c.forestDensity));
+        return grass;
+    }
+    public 
 }
