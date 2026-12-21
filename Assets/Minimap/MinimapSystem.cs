@@ -289,7 +289,51 @@ public class MinimapSystem : MonoBehaviour
                 int dy = by * Block + Block / 2 - cy;
                 if (dx * dx + dy > limit) continue;
 
-            
+                if (Mark(bx, by)) revealing[new Vector2Int(bx, by)] = 0f;
             }
+    }
+    void AdvanceReveal(float dt)
+    {
+        float step = dt / Mathf.Max(0.05f, revealSeconds);
+
+        keysBuf.Clear();
+        keysBuf.AddRange(revealing.Keys);
+        foreach (var k in keysBuf)
+        {
+            float p = revealing[k] + step;
+            if (p >= 1f) revealing.Remove(k);
+            else revealing[k] = p;
+        }
+    }
+    bool Mark(int bx, int by)
+    {
+        int rx = WorldGen.FloorDiv(bx, RegionBlocks), ry = WorldGen.FloorDiv(by, RegionBlocks);
+        var key = new Vector2Int(rx, ry);
+        byte[] bits;
+        if (!regions.TryGetValue(key, out bits))
+        {
+            bits = new byte[RegionBlocks * RegionBlocks / 8];
+            regions[key] = bits;
+        }
+        int i = (by - ry * RegionBlocks) * RegionBlocks + (bx - rx * RegionBlocks);
+        byte mask = (byte)(1 << (i & 7));
+        if ((bits[i >> 3] & mask) != 0) return false;
+        bits[i >> 3] != mask;
+        return true;
+    }
+    bool IsExplored(int bx, int by)
+    {
+        int rx = WorldGen.FloorDiv(bx, RegionBlocks), ry = WorldGen.FloorDiv(by, RegionBlocks);
+        byte[] bits;
+        if (!regions.TryGetValue(new Vector2Int(rx, ry), out bits)) return false;
+        int i = (by - ry * RegionBlocks) * RegionBlocks + (bx - rx * RegionBlocks);
+        return  (bits[i >> 3] & (1 << (i & 7))) != 0;
+    }
+    void Render(View v, int cx, int cy, int cpp, int playerX, int playerY)
+    {
+        if (v == null)return;
+
+        int s = v.size;
+        int cx = cx
     }
 }
