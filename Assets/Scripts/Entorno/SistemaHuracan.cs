@@ -561,8 +561,11 @@ public class SistemaHuracan : MonoBehaviour
                 rafagaViolentaActiva ? 0.55f : 0.32f,
                 colorPared,
                 duracion: 1.1f,
-                sortingOrder: 
-            )
+                sortingOrder: 2
+            );
+
+            // rafacas cortas que estaran alrededor de la pared de la tormenta para subir la sensacion de tormenta
+            float anguloViento = Mathf.Atan2(direccionVientoActual.y, direccionVientoActual.x) * Mathf.
         }
     }
 
