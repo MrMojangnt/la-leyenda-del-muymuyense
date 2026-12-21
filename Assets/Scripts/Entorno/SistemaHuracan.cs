@@ -533,7 +533,7 @@ public class SistemaHuracan : MonoBehaviour
     {
         if (objetivoCentral == null || !huracanActivo) return;
 
-        Vector2 centro = objetivoCentral.position:
+        Vector2 centro = objetivoCentral.position;
         float radioInterior = Mathf.Max(2.5f, radioEfectivo * 0.25f);
         float radioPared = Mathf.Max(radioInterior + 2f, radioEfectivo * 0.65f);
 
