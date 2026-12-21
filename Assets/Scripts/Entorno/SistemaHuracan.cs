@@ -529,11 +529,11 @@ public class SistemaHuracan : MonoBehaviour
         MarcadorVisualEntorno.Crear(centro + Vector2.right * radio, tamVertical, color, duracion, sortingOrder, true);
     }
 
-    private void EmitirVisualesFaseHuracaan()
+    private void EmitirVisualesFaseHuracan()
     {
         if (objetivoCentral == null || !huracanActivo) return;
 
-        Vector2 centro = objetivoCentral.position:
+        Vector2 centro = objetivoCentral.position;
         float radioInterior = Mathf.Max(2.5f, radioEfectivo * 0.25f);
         float radioPared = Mathf.Max(radioInterior + 2f, radioEfectivo * 0.65f);
 
