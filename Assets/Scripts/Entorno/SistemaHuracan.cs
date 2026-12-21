@@ -1,5 +1,5 @@
 using System;
-using UnityEngine;
+using UnityEngine; 
 
 public enum FaseHuracan
 {
@@ -87,6 +87,8 @@ public class SistemaHuracan : MonoBehaviour
 
     protected float temporizadorEscombros = 0f;
 
+    protected float temporizadorAnillosHuuracan = 0f;
+
     
     private void Start()
     {
@@ -123,6 +125,13 @@ public class SistemaHuracan : MonoBehaviour
         EvaluarEstructurasDestructibles();
 
         ActualizarGeneracionEscombros();
+
+        temporizadorAnillosHuuracan += Time.deltaTime;
+        if (temporizadorAnillosHuuracan > 1.5f)
+        {
+            temporizadorAnillosHuuracan = 0f;
+            EmitirVisualesFaseHuracan();
+        }
         
         float fuerzaAudio = ObtenerFuerzaVientoEfectiva();
         if (rafagaViolentaActiva) fuerzaAudio *= multiplicadorRafaga;
@@ -246,6 +255,12 @@ public class SistemaHuracan : MonoBehaviour
         faseActual = nuevaFase;
         OnCambioFaseHuracan?.Invoke(faseActual);
         Debug.Log($"[SistemaHuracan] Cambio de fase a: {faseActual}");
+
+        if (huracanActivo)
+        {
+            temporizadorAnillosHuuracan =0f;
+            EmitirVisualesFaseHuracan();
+        }
     }
 
     private void ActualizarDireccionViento()
