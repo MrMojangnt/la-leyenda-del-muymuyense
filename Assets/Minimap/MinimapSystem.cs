@@ -1,4 +1,7 @@
 using System.Collections.Generic;
+using System.Net;
+using System.Xml;
+using UnityEditor.Localization.Plugins.XLIFF.V20;
 using UnityEngine;
 using UnityEngine.Timeline;
 using UnityEngine.UI;
@@ -334,6 +337,72 @@ public class MinimapSystem : MonoBehaviour
         if (v == null)return;
 
         int s = v.size;
-        int cx = cx
+        int cx = cx - (s / 2) * cpp;
+        int cy = cy - (s / 2) * cpp;
+        int gx0 = WorldGen.FloorDiv(ox, cpp);
+        int gy0 = WorldGen.FloorDiv(oy, cpp);
+
+        int tileBudget = Mathf.Max(1, tilesPerRender);
+        int lastBx = int.MinValue, lastBy = int.MinValue;
+        bool lastExplored = false;
+        float lastAlpha = 1f;
+        int lastTx = int.MinValue, lastTy = int.MinValue;
+        Color32[] tile = null;
+
+        for (int py = 0; py < s; py++)
+        for (int px = 0; px < s; px++)
+            {
+                int gx = gx0 + px, gy = gy0 + py;
+                int wx = gx * cpp, wy = gy * cpp;
+
+                int bx = WorldGen.FloorDiv(wx, Block), by = WorldGen.FloorDiv(wy, Block);
+                if (bx != lastBx || by != lastBy)
+                {
+                    lastBx = bx; lastBy = by;
+                    lastExplored = IsExplered(bx, by);
+                    lastAlpha = 1f;
+                    if (lastExplored && revealing.Count > 0)
+                    {
+                        float p;
+                        if (revealing.TryGetValue(new Vector2Int(bx, by), out p))
+                        lastAlpha = p * p * (3f -2f * p);
+                    }
+                }
+                if (!lastExplored || lastAlpha <= 0f)
+                {
+                    v.px[py * s + px] = fog;
+                    continue;
+                }
+
+                int tx = WorldGen.FloorDiv(gx, TileSize), ty = WorldGen.FloorDiv(gy, TileSize);
+                if (tx != lastTx || ty != lastTy)
+                {
+                    lastTx = tx; lastTy = ty;
+                    tile = GetTile(tx, ty, cpp, ref tileBudget);
+                }
+
+                if (tile == null)
+                {
+                    v.px[py * s + px] = fog;
+                    pendingTiles = true;
+                    continue;
+                }
+                Color32 c = tile[(gy - ty * TileSize) * TileSize + (gx - tx * TileSize)];
+                v.px[py * s + px] = lastAlpha >= 1f ? c : Color32.Lerp(fog, c, lastAlpha);
+            }
+            DrawVillages(v, ox, cy, gx0, gy0, cpp);
+
+            int ppx = WorldGen.FloorDiv(playerX, cpp) - gx0;
+            int ppy = WorldGen.FloorDiv(playerY, cpp) - gy0;
+            DrawDot(v, ppx, ppy, 2, new Color32(0, 0, 0, 255));
+            DrawDot(v, ppx, ppy, 1, playerColor);
+
+            v.tex.SetPixels32(v.px);
+            v.tex.Apply(false);
+    }
+    void DrawVillages(View v, int ox, int oy, int gx0, int gy0, int cpp)
+    {
+        int R = world.settings.villageRegion;
+        int span = v.size * cpp;
     }
 }
