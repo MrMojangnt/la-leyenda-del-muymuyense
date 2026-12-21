@@ -1,13 +1,8 @@
 using System.Collections.Generic;
-using System.Net;
-using System.Xml;
-using UnityEditor.Build.Pipeline.Utilities;
-using UnityEditor.Localization.Plugins.XLIFF.V20;
 using UnityEngine;
-using UnityEngine.Timeline;
 using UnityEngine.UI;
 
-public class MinimapSystem : MonoBehaviour
+public class MinimapSystem : SaveableBehaviour
 {
     [Header("Referencias")]
     public ChunkManager world;
@@ -27,16 +22,17 @@ public class MinimapSystem : MonoBehaviour
     public int[] bigZoomLevels = {2, 4, 8, 16 };
     [Tooltip("Velocidad al mover el mapa con las flechas (pixeles del mapa por segundo)")]
     public float panSpeed = 80f;
+    public bool pauseWhileOpen = false;
 
     [Header("Exploracion")]
-    public int revealSeconds = 28;
+    public int revealRadius = 28;
     [Tooltip("Segundos que tarda en aparecer una zona nueva (fundido)")]
     public float revealSeconds = 1.2f;
     public float updateInterval = 0.1f;
 
     [Header("Optimizacion")]
     [Tooltip("Cuantos bloques de terreno se calculan como maximo por redibujado(el resto se completa en los siguientes)")]
-    public int tilesPorRender = 4;
+    public int tilesPerRender = 4;
     [Tooltip("Maximo de bloques de colores guardados en memoria")]
     public int maxCachedTiles = 800;
 
@@ -74,7 +70,7 @@ public class MinimapSystem : MonoBehaviour
     [System.Serializable] class Region { public int x, y; public string bits; }
     [System.Serializable] class Data { public List<Region> regions = new List<Region>(); }
 
-    readonly Dictionary<Vector2Int, byte[]> region = new Dictionary<Vector2Int, byte[]>();
+    readonly Dictionary<Vector2Int, byte[]> regions = new Dictionary<Vector2Int, byte[]>();
     readonly Dictionary<Vector2Int, float> revealing = new Dictionary<Vector2Int, float>();
     readonly List<Vector2Int> keysBuf = new List<Vector2Int>();
     readonly Dictionary<Vector3Int, Color32[]> tiles = new Dictionary<Vector3Int, Color32[]>();
@@ -88,7 +84,7 @@ public class MinimapSystem : MonoBehaviour
     bool bigFree;
     Vector2 bigCenter;
     int bigZoomIndex = 1;
-    float preVTimeScale = 1f;
+    float prevTimeScale = 1f;
     
     #if ENABLE_LEGACY_INPUT_MANAGER && !ENABLE_INPUT_SYSTEM
     Vector2 lastMouse;
@@ -105,7 +101,7 @@ public class MinimapSystem : MonoBehaviour
     }
     void OnDisable()
     {
-        if (bigOpen && pauseWhileOpen) Time.timeScale = preVTimeScale;
+        if (bigOpen && pauseWhileOpen) Time.timeScale = prevTimeScale;
     }
     void OnDestroy()
     {
@@ -148,7 +144,7 @@ public class MinimapSystem : MonoBehaviour
         bool moved = cell != lastCell;
         if (moved)
         {
-            lastCell = cell,
+            lastCell = cell;
             Reveal(cx, cy);
         } 
 
@@ -183,19 +179,20 @@ public class MinimapSystem : MonoBehaviour
             r.zoomCycle = kb.tabKey.wasPressedThisFrame;
             r.recenter = kb.cKey.wasPressedThisFrame;
             float x = (kb.rightArrowKey.isPressed ? 1f : 0f) - (kb.leftArrowKey.isPressed ? 1f : 0f);
+            float y = (kb.upArrowKey.isPressed ? 1f : 0f) - (kb.downArrowKey.isPressed ? 1f : 0f);
             r.pan = new Vector2(x, y);
         }
-        var mouse = UnityEngine.InputSystem.House.current;
+        var mouse = UnityEngine.InputSystem.Mouse.current;
         if (mouse != null)
         {
             if (mouse.leftButton.isPressed) r.drag = mouse.delta.ReadValue();
             r.scroll = mouse.scroll.ReadValue().y;
         }
 
-#elif ENABLE_LEGACT_INPUT_MANAGER
+#elif ENABLE_LEGACY_INPUT_MANAGER
         r.toggle = Input.GetKeyDown(KeyCode.M);
         r.close = Input.GetKeyDown(KeyCode.Escape);
-        r.zoomCycle = Input.GetKeyDown(KeyCode.C);
+        r.zoomCycle = Input.GetKeyDown(KeyCode.Tab);
         r.recenter = Input.GetKeyDown(KeyCode.C);
         float x = (Input.GetKey(KeyCode.RightArrow) ? 1f : 0f) - (Input.GetKey(KeyCode.LeftArrow) ? 1f : 0f);
         float y = (Input.GetKey(KeyCode.UpArrow) ? 1f : 0f) - (Input.GetKey(KeyCode.DownArrow) ? 1f : 0f);
@@ -259,6 +256,21 @@ public class MinimapSystem : MonoBehaviour
         }
         SetBigMap(!bigOpen);
     }
+    public void SetBigMap(bool open)
+    {
+        if (big == null || open == bigOpen) return;
+        bigOpen = open;
+        if (bigPanel != null) bigPanel.SetActive(open);
+        if (open) bigFree = false;
+
+        if (pauseWhileOpen)
+        {
+            if (open) { prevTimeScale = Time.timeScale; Time.timeScale = 0f; }
+            else Time.timeScale = prevTimeScale;
+        }
+        dirty = true;
+        lastCell = new Vector2Int(int.MinValue, int.MinValue);
+    }
     public void CycleBigZoom()
     {
         if (bigZoomLevels == null || bigZoomLevels.Length == 0) return;
@@ -291,7 +303,7 @@ public class MinimapSystem : MonoBehaviour
             {
                 int dx = bx * Block + Block / 2 - cx;
                 int dy = by * Block + Block / 2 - cy;
-                if (dx * dx + dy > limit) continue;
+                if (dx * dx + dy * dy > limit) continue;
 
                 if (Mark(bx, by)) revealing[new Vector2Int(bx, by)] = 0f;
             }
@@ -322,7 +334,7 @@ public class MinimapSystem : MonoBehaviour
         int i = (by - ry * RegionBlocks) * RegionBlocks + (bx - rx * RegionBlocks);
         byte mask = (byte)(1 << (i & 7));
         if ((bits[i >> 3] & mask) != 0) return false;
-        bits[i >> 3] != mask;
+        bits[i >> 3] |= mask;
         return true;
     }
     bool IsExplored(int bx, int by)
@@ -338,8 +350,8 @@ public class MinimapSystem : MonoBehaviour
         if (v == null)return;
 
         int s = v.size;
-        int cx = cx - (s / 2) * cpp;
-        int cy = cy - (s / 2) * cpp;
+        int ox = cx - (s / 2) * cpp;
+        int oy = cy - (s / 2) * cpp;
         int gx0 = WorldGen.FloorDiv(ox, cpp);
         int gy0 = WorldGen.FloorDiv(oy, cpp);
 
@@ -360,7 +372,7 @@ public class MinimapSystem : MonoBehaviour
                 if (bx != lastBx || by != lastBy)
                 {
                     lastBx = bx; lastBy = by;
-                    lastExplored = IsExplered(bx, by);
+                    lastExplored = IsExplored(bx, by);
                     lastAlpha = 1f;
                     if (lastExplored && revealing.Count > 0)
                     {
@@ -391,7 +403,7 @@ public class MinimapSystem : MonoBehaviour
                 Color32 c = tile[(gy - ty * TileSize) * TileSize + (gx - tx * TileSize)];
                 v.px[py * s + px] = lastAlpha >= 1f ? c : Color32.Lerp(fog, c, lastAlpha);
             }
-            DrawVillages(v, ox, cy, gx0, gy0, cpp);
+            DrawVillages(v, ox, oy, gx0, gy0, cpp);
 
             int ppx = WorldGen.FloorDiv(playerX, cpp) - gx0;
             int ppy = WorldGen.FloorDiv(playerY, cpp) - gy0;
@@ -443,7 +455,8 @@ public class MinimapSystem : MonoBehaviour
         var s = world.settings;
         var gen = world.Gen;
         t = new Color32[TileSize * TileSize];
-        for (int ly = 0; ly < TileSize; lx++)
+        for (int ly = 0; ly < TileSize; ly++)
+        for (int lx = 0; lx < TileSize; lx++)
         {
             int wx = (tx * TileSize + lx) * cpp;
             int wy = (ty * TileSize + ly) * cpp;
@@ -456,7 +469,7 @@ public class MinimapSystem : MonoBehaviour
     {
         if (c.water)
         {
-            float depth = Mathf.Clamp01(Mathf.InverseLerp, (s.waterLevel - 0.2f, c.elevation));
+            float depth = Mathf.Clamp01(Mathf.InverseLerp(s.waterLevel, s.waterLevel - 0.2f, c.elevation));
             return Color32.Lerp(waterShallow, waterDeep, depth);
         }
         if (c.path) return c.inVillage ? villageColor : pathColor;
@@ -467,5 +480,31 @@ public class MinimapSystem : MonoBehaviour
             return Color32.Lerp(grass, forest, Mathf.InverseLerp(0.25f, 0.55f, c.forestDensity));
         return grass;
     }
-    public 
+    public override void Restore(string json)
+    {
+        var d = JsonUtility.FromJson<Data>(json);
+        if (d == null || d.regions == null) return;
+
+        regions.Clear();
+        revealing.Clear();
+        foreach (var r in d.regions)
+        {
+            try
+            {
+                var bytes = System.Convert.FromBase64String(r.bits);
+                if (bytes.Length == RegionBlocks * RegionBlocks / 8)
+                regions[new Vector2Int(r.x, r.y)] = bytes;
+            }
+            catch { /* region danada: se ignora */}
+        }
+        dirty = true;
+        lastCell = new Vector2Int(int.MinValue, int.MinValue);
+    }
+    public override string Capture()
+    {
+        var d = new Data();
+        foreach (var kv in regions)
+        d.regions.Add(new Region { x = kv.Key.x, y = kv.Key.y, bits = System.Convert.ToBase64String(kv.Value) });
+        return JsonUtility.ToJson(d);
+    }
 }
