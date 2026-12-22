@@ -40,7 +40,8 @@ MonoBehaviour:
   villageChance: 0.6
   villageRadius: 12
   plazaRadius: 3
-  grassTiles: []
+  grassTiles:
+  - {fileID: 11400000, guid: d5b9139ac2e5e164db29a3c203c21b34, type: 2}
   waterTile: {fileID: 11400000, guid: fb61c5471d1477646871760da91b20b5, type: 2}
   pathTile: {fileID: 11400000, guid: 07923802b177304468ead51762da6b5e, type: 2}
   cliffTile: {fileID: 0}
