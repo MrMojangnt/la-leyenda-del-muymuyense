@@ -1,10 +1,7 @@
 #if UNITY_EDITOR
 using System.Collections.Generic;
 using System.IO;
-using JetBrains.Annotations;
 using UnityEditor;
-using UnityEditor.Localization.Plugins.XLIFF.V12;
-using UnityEditor.Rendering.BuiltIn.ShaderGraph;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -36,23 +33,23 @@ public class TilemapPrefabToSprite
 
     static bool ConvertPrefab(string prefabPath)
     {
-        string dir = Path.CetDirectoryName(prefabPath).Replace(\\', '/');
+        string dir = Path.GetDirectoryName(prefabPath).Replace('\\', '/');
         string name = Path.GetFileNameWithoutExtension(prefabPath);
         if (name.EndsWith("_Sprite")) return false;
 
         var root = PrefabUtility.LoadPrefabContents(prefabPath);
         try
         {
-            var maps = new List<Tilemap>(root.GetComponentInChildren<Tilemap>)());
+            var maps = new List<Tilemap>(root.GetComponentsInChildren<Tilemap>());
             if (maps.Count == 0)
             {
                 Debug.LogWarning("Convertir arboles: '" + name + "' no tiene ningun Tilemap. Se omite.");
                 return false;
             }
-            maps.Sort((a, b) => Order(a).CompareTo(OrderAttribute(b)));
+            maps.Sort((a, b) => Order(a).CompareTo(Order(b)));
 
             bool any = false;
-            int mainX = 0, mainY = 0, maxX = 0, maxY = 0;
+            int minX = 0, minY = 0, maxX = 0, maxY = 0;
             foreach (var m in maps)
             {
                 foreach (var pos in m.cellBounds.allPositionsWithin)
@@ -60,14 +57,14 @@ public class TilemapPrefabToSprite
                     if (m.GetSprite(pos) == null) continue;
                     if (!any)
                     {
-                        mainX = maxX = pos.x;
-                        mainY = maxY = pos.y;
+                        minX = maxX = pos.x;
+                        minY = maxY = pos.y;
                         any = true;
                     }
                     else
                     {
                         minX = Mathf.Min(minX, pos.x); maxX = Mathf.Max(maxX, pos.x);
-                        minY = Mathf.Min(minY, pos.Y); maxY = Mathf.Max(maxY, pos.y);
+                        minY = Mathf.Min(minY, pos.y); maxY = Mathf.Max(maxY, pos.y);
                     }  
                 }
             }
@@ -136,9 +133,62 @@ public class TilemapPrefabToSprite
             PrefabUtility.SaveAsPrefabAsset(go, dir + "/" + name + "_Sprite.prefab");
             Object.DestroyImmediate(go);
             return true;
-    }
-    finally
+        
+        }
+        finally
         {
             PrefabUtility.UnloadPrefabContents(root);
         }
+    }
+    static int Order(Tilemap m)
+    {
+        var r = m.GetComponent<TilemapRenderer>();
+        return r != null ? r.sortingOrder : 0;
+    }
+    static Color32[] ReadSprite(Sprite sp, out int w, out int h)
+    {
+        Rect r = sp.textureRect;
+        w = Mathf.RoundToInt(r.width);
+        h = Mathf.RoundToInt(r.height);
+        int rx = Mathf.RoundToInt(r.x), ry = Mathf.RoundToInt(r.y);
+        var tex = sp.texture;
+
+        if (tex.isReadable)
+        {
+            try
+            {
+                var c  = tex.GetPixels(rx, ry, w, h);
+                var res = new Color32[c.Length];
+                for (int i = 0; i < c.Length; i++) res[i] = (Color32)c[i];
+                return res;
+            }
+            catch { /* formato comprimido: se usa el metodo alternativo */}
+        }
+        var rt = RenderTexture.GetTemporary(tex.width, tex.height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+        Graphics.Blit(tex, rt);
+        var prev = RenderTexture.active;
+        RenderTexture.active = rt;
+
+        var readable = new Texture2D(w, h, TextureFormat.RGBA32, false);
+        readable.ReadPixels(new Rect(rx, ry, w, h), 0, 0);
+        readable.Apply();
+
+        RenderTexture.active = prev;
+        RenderTexture.ReleaseTemporary(rt);
+
+        var px = readable.GetPixels32();
+        Object.DestroyImmediate(readable);
+        return px;
+    }
+    static Color32 Over(Color32 src, Color32 dst)
+    {
+        if (src.a == 255 || dst.a == 0) return src;
+        float sa = src.a / 255f, da = dst.a / 255f;
+        float oa = sa + da * (1f - sa);
+        byte r =  (byte)Mathf.Clamp(Mathf.RoundToInt((src.r * sa + dst.r * da * (1f - sa)) / oa), 0, 255);
+        byte g = (byte)Mathf.Clamp(Mathf.RoundToInt((src.g * sa + dst.g * da * (1f - sa)) / oa), 0, 255);
+        byte b = (byte)Mathf.Clamp(Mathf.RoundToInt((src.b * sa + dst.b * da * (1f - sa)) / oa), 0, 255);
+        return new Color32(r, g, b, (byte)Mathf.RoundToInt(oa * 255f));
+    }
 }
+#endif
