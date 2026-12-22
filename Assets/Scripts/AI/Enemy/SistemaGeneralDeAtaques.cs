@@ -20,6 +20,7 @@ public class SistemaGeneralDeAtaques : MonoBehaviour
     public bool TocadoParaAtacar = false;
     public bool Atacando = false;
     public bool ActivarAtaqueSpecial = false;
+    public bool CouldBe;
     public float timering;
     [Header("Para el UI")]
     public TMP_Text TextoDano;
@@ -27,7 +28,7 @@ public class SistemaGeneralDeAtaques : MonoBehaviour
     public Movimiento Jugador;
 
     //Para el ataque
-    private float cooldownAtaque;
+    public float cooldownAtaque;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -52,25 +53,30 @@ public class SistemaGeneralDeAtaques : MonoBehaviour
         }
         if (Atacando){
             timering += Time.deltaTime;
+            CouldBe = true;
             if (ActivarAtaqueSpecial == false && timering >= cooldownAtaque)
             {
+                
                 RNDProbabilidades = Random.Range(0,MaxProbabilidadesCR);
                 if (RNDProbabilidades >= MaxProbabilidadesCR / 1.2)
                 {
                     AtaqueTotal += critico;
                 }
                 RNDProbabilidades = Random.Range(0, MaxProbabilidadesMID);
-                if (RNDProbabilidades >= MaxProbabilidadesMID / 2)
+                if (RNDProbabilidades >= MaxProbabilidadesMID / 1.7)
                 {
                     AtaqueTotal += mid;
                 }
                 Jugador._currentHP -= AtaqueTotal;
+                Debug.Log("El enemigo a quitado " + AtaqueTotal + " de vida {}: " + RNDProbabilidades);
                 timering = 0;
+                CouldBe = false;
                 AtaqueTotal = ataqueInicial;
             }
         } else if (Atacando == false && TocadoParaAtacar == false)
         {
             AtaqueTotal = ataqueInicial;
+            CouldBe = false;
             timering =0;
         }
     }
