@@ -1,7 +1,10 @@
 #if UNITY_EDITOR
 using System.Collections.Generic;
 using System.IO;
+using JetBrains.Annotations;
 using UnityEditor;
+using UnityEditor.Localization.Plugins.XLIFF.V12;
+using UnityEditor.Rendering.BuiltIn.ShaderGraph;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -89,8 +92,53 @@ public class TilemapPrefabToSprite
                     int dy = (pos.y - minY) * PPU;
 
                     for (int y = 0; y < h; y++)
-            
-
+                    for (int x = 0; x < w; x++)
+                        {
+                            int tx = dx + x, ty = dy + y;
+                            if (tx < 0 || ty < 0 || tx >= width || ty >= height) continue;
+                            Color32 src = px[y * w + x];
+                            if (src.a == 0) continue;
+                            buf[ty * width + tx] = Over(src, buf[ty * width + tx]);
+                        }
                 }
+            var tex = new Texture2D(width, height, TextureFormat.RGBA32, false);
+            tex.SetPixels32(buf);
+            tex.Apply();
+            string pngPath = dir + "/" + name + "_Sprite.png";
+            File.WriteAllBytes(pngPath, tex.EncodeToPNG());
+            Object.DestroyImmediate(tex);
+
+            AssetDatabase.ImportAsset(pngPath, ImportAssetOptions.ForceUpdate);
+            var ti = (TextureImporter)AssetImporter.GetAtPath(pngPath);
+            ti.textureType = TextureImporterType.Sprite;
+            ti.spriteImportMode = SpriteImportMode.Single;
+            ti.spritePixelsPerUnit = PPU;
+            ti.filterMode = FilterMode.Point;
+            ti.mipmapEnabled = false;
+            ti.textureCompression = TextureImporterCompression.Uncompressed;
+            var settings = new TextureImporterSettings();
+            ti.ReadTextureSettings(settings);
+            settings.spriteAlignment = (int)SpriteAlignment.BottomCenter;
+            ti.SetTextureSettings(settings);
+            ti.SaveAndReimport();
+
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(pngPath);
+            if (sprite == null)
+            {
+                Debug.LogWarning("Convertir arboles: no se pudo crear el spride de '" + name + "'.");
+                return false;
+            }
+            
+            var go = new GameObject(name + "_Sprite");
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+            sr.sortingOrder = sortingOrder;
+            PrefabUtility.SaveAsPrefabAsset(go, dir + "/" + name + "_Sprite.prefab");
+            Object.DestroyImmediate(go);
+            return true;
     }
+    finally
+        {
+            PrefabUtility.UnloadPrefabContents(root);
+        }
 }
