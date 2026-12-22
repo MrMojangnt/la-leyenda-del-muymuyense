@@ -1,78 +1,135 @@
 using UnityEngine;
-using UnityEngine.UI;   
+using UnityEngine.UI;
 
 public class MesaAlquimia : MonoBehaviour
 {
     public float TemporizadorPocion;
-    private float maxDuracion; //cuanto va a durar hacer la pocion
     public bool pocionEnCurso; //se está haciendo la pocion
-    public Image progressPotionBar;
     public Image panelMesaAlquimia;
-    public Button botonCraftear;
 
-    //los slots de la mesa creo yo
-    public Button Slot1;
-    public Button Slot2;
-    public Button Slot3;
+    private GameObject jugadorObject;
+    private mainCharacter jugadorScript;
+    private Canvas jugadorHealthBar;
+
+    public bool LibroAbierto;
+    private bool velocidadBloqueada;
+    
+
+    //contenedor del prefab
+    public GameObject prefabLibroRecetasAlquimia;
+    private Vector3 posPrefabLibroRecetasAlquimia;
+
+    private GameObject Instancia;
+
 
     private void Start()
     {
-        progressPotionBar.enabled = false;//para que esté desactivado mientras no esté crafteandose
-        botonCraftear.onClick.AddListener(EmpezarCrafteo);
-    }   
+        jugadorObject = GameObject.FindGameObjectWithTag("Player");
 
-    private void Update()
-    {
-        ActualizarPotionBar();
-    }
-
-
-    private void ActualizarPotionBar()
-    {
-        if(progressPotionBar == null) return;
-        if(pocionEnCurso == false) return;
-
-        TemporizadorPocion += Time.deltaTime;
-        progressPotionBar.fillAmount = TemporizadorPocion / maxDuracion;
-
-        if(TemporizadorPocion >= maxDuracion) TerminarCrafteo();
-
-    }
-    private void EmpezarCrafteo()
-    {
-        if(pocionEnCurso == true) return;
-
-        if (VerificarCrafteo())
+        if (jugadorObject == null)
         {
-            maxDuracion = Random.Range(25f, 35f);
-
-            TemporizadorPocion = 0f;
-            progressPotionBar.fillAmount = 0f;
-
-            pocionEnCurso = true;
-            progressPotionBar.enabled = true;
+            Debug.Log("XD COMO NO VA A HABER JUGADOR");
+            return;
         }
 
+        jugadorScript = jugadorObject.GetComponentInParent<mainCharacter>();
+
+        if(jugadorScript == null) return;
+
         
+
+        jugadorHealthBar = BuscarLifeHealthBar();
+
+
+        if (prefabLibroRecetasAlquimia == null) return;
+        posPrefabLibroRecetasAlquimia.x = 382.5f;
+        posPrefabLibroRecetasAlquimia.y = 239f;
+        posPrefabLibroRecetasAlquimia.z = 0f;
     }
 
-    private void TerminarCrafteo()
+    private void FixedUpdate()
     {
-        pocionEnCurso = false;
-        progressPotionBar.enabled = false;
-        TemporizadorPocion = 0f;
-        progressPotionBar.fillAmount = 0f;
+        VerificarLibroAbierto();
     }
 
-    private void SetearBoton(Button btn)
+    //el nombre del prefab es LibroAlquimia
+
+    void OnMouseDown()
     {
-        
+        if (MyUtilities.VerificarDistancia(jugadorObject, transform.gameObject, 3.5f) == true)
+        {
+            Debug.Log("Has clickeado");
+            if (LibroAbierto == false)
+            {
+                Instancia = Instantiate(prefabLibroRecetasAlquimia, posPrefabLibroRecetasAlquimia, Quaternion.identity);
+                Instancia.transform.SetParent(gameObject.transform);
+
+                MarcarActivo();
+            }
+        }
+
+
+
     }
-    public bool VerificarCrafteo()
+
+    private bool VerificarLibroAbierto()
     {
-        //if se puede craftear xd, no están hechos los scriptable objects
-        if(Slot1) return false; //para evitar error de compilacion xd
-        return true;
+        var grimorio = GameObject.FindGameObjectWithTag("Grimorio");
+
+        if(grimorio == null)
+        {
+            if(LibroAbierto || velocidadBloqueada)
+            {
+                MarcarInactivo();
+            }
+            return false;
+        }
+        else
+        {
+            LibroAbierto = true;
+            return true;
+        }
+    } 
+
+    public Canvas BuscarLifeHealthBar()
+    {
+        var CanvasEnJugadorObject = jugadorObject.transform.GetComponentsInChildren<Canvas>();
+
+        foreach (Canvas CanvasObjects in CanvasEnJugadorObject)
+        {
+            if (CanvasObjects.CompareTag("HealthBar") == true)
+            {
+                return CanvasObjects;
+            }
+        }
+
+        return null;
+    }
+
+    public void MarcarInactivo()
+    {
+        LibroAbierto = false;
+        if(jugadorHealthBar != null) jugadorHealthBar.enabled = true;
+
+        if(jugadorScript != null && velocidadBloqueada == true)
+        {
+            jugadorScript._speed = 6f;
+            velocidadBloqueada = false;
+        }
     }
     
+
+    public void MarcarActivo()
+    {
+        LibroAbierto = true;
+        if(jugadorHealthBar != null) jugadorHealthBar.enabled = false;
+
+        if(jugadorScript != null && velocidadBloqueada == false)
+        {
+            jugadorScript._speed = 0f;
+            velocidadBloqueada = true;
+        }
+        
+    }
+
 }

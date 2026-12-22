@@ -294,6 +294,7 @@ public class SistemaSismos : MonoBehaviour
     protected float semillaRuidox = 13.7f;
     protected float semillaRuidoY = 47.3f;
     protected float tiempoRuido = 0f;
+    protected Vector3 ultimoOffsetAplicado = Vector3.zero;
     protected float temporizadorAlertaPrecursora = 0f;
 
     protected float temporizadorImpactoSismico = 0f;
@@ -370,6 +371,26 @@ public class SistemaSismos : MonoBehaviour
         
     }
 
+    private void LateUpdate()
+    {
+        Transform cam = objetivoCamara != null ? objetivoCamara : (Camera.main != null ? Camera.main.transform : null);
+        if (cam == null) return;
+
+        // se resta el temblor del frame antiguo para q la camara no falle
+        cam.position -= ultimoOffsetAplicado;
+
+        if (intensidadVibracionActual > 0.005f)
+        {
+            ultimoOffsetAplicado = new Vector3(offsetVibracionActual.x, offsetVibracionActual.y, 0f);
+            cam.position += ultimoOffsetAplicado;
+
+        }
+        else
+        {
+            ultimoOffsetAplicado = Vector3.zero;
+        }
+    }
+
     protected void ProgramarProximoSismo()
     {
 
@@ -424,6 +445,17 @@ public class SistemaSismos : MonoBehaviour
         totalSismosOcurridos++;
         CambiarEstado(EstadoSismo.Precursor);
         OnSismoPrecursor?.Invoke(sismoActual);
+
+        Color colorEpicentro = tipo == TipoSismo.Infernal ? new Color(0.75f, 0.15f, 0.9f, 0.35f) : new Color(0.95f, 0.55f, 0.15f, 0.30f);
+
+        MarcadorVisualEntorno.Crear(
+            epicentro,
+            Vector2.one * Mathf.Min(radio, 6f),
+            colorEpicentro,
+            duracion: duracionPrecursorBase + 1.5f,
+            sortingOrder: 1,
+            desvanecer: true
+        );
 
         return true;
     }
@@ -723,6 +755,13 @@ public class SistemaSismos : MonoBehaviour
 
             Vector2 vectorEmpuje = dirDesdeEpicentro * (fuerzaEmpujeDesbalanceo * intensidadLocal);
 
+            Rigidbody2D rb = col.attachedRigidbody;
+            if (rb != null)
+            {
+                rb.AddForce(vectorEmpuje, ForceMode2D.Impulse); 
+            }
+
+
             entidadesaturdidasTotal++;
             OnEntidadAturdidaPorSismo?.Invoke(col, duracion, vectorEmpuje);
         }
@@ -764,6 +803,33 @@ public class SistemaSismos : MonoBehaviour
         {
             nuevaGrieta.objetoVisual = ObtenerDelPool (poolUsar, prefabUsar, posicion);
             nuevaGrieta.objetoVisual.transform.localScale = Vector3.one * Mathf.Clamp(radio * 0.6f, 0.5f, 2.5f);
+        }
+        else
+        {
+            Color colorGrieta = esInfernal ? new Color(1f, 0.1f, 0.9f, 0.85f) : new Color(1f, 0.45f, 0.05f, 0.85f);
+
+            Vector2 tamanoGrieta = new Vector2(
+                Mathf.Clamp(radio * 2.4f, 1.8f, 5.5f), // para el largo de fisura testeo
+                Mathf.Clamp(radio * 0.35f, 0.35f, 0.9f) // para el grosor de la fisura o grieta testeo
+            );
+
+            GameObject marcadorGrieta = MarcadorVisualEntorno.Crear(
+                posicion,
+                tamanoGrieta,
+                colorGrieta,
+                duracion: Mathf.Max(duracion, 60f),
+                sortingOrder: 5,
+                desvanecer: true
+            );
+
+            if (marcadorGrieta != null)
+            {
+                marcadorGrieta.transform.rotation = Quaternion.Euler(
+                    0f,
+                    0f,
+                    UnityEngine.Random.Range(-35f, 35f)
+                );
+            }
         }
 
         grietasActivas.Add(nuevaGrieta);
@@ -863,6 +929,21 @@ public class SistemaSismos : MonoBehaviour
 
             nuevo.objetoAlertaVisual.transform.localScale = Vector3.one * Mathf.Clamp(radio, 0.5f, 3f);
         }
+
+        GameObject alertaMarcador = null;
+        if (prefabAlertaEscombro == null)
+        {
+            alertaMarcador = MarcadorVisualEntorno.Crear(
+                posicion,
+                Vector2.one * Mathf.Clamp(radio * 1.6f, 0.8f, 3.2f),
+                new Color(1f, 0.75f, 0.15f, 0.35f),
+                duracion: tiempoAviso,
+                sortingOrder: 3,
+                desvanecer: false
+            );
+            Destroy(alertaMarcador, tiempoAviso);
+        }
+
         escombrosPendientes.Add(nuevo);
         escombrosPendientesCount = escombrosPendientes.Count;
 
@@ -903,6 +984,15 @@ public class SistemaSismos : MonoBehaviour
             GameObject fx = Instantiate(prefabImpactoEscombro, escombro.posicionImpacto, Quaternion.identity);
             Destroy(fx, tiempoVidaFxEscombro);
         }
+
+        MarcadorVisualEntorno.Crear(
+            escombro.posicionImpacto,
+            Vector2.one * Mathf.Clamp(escombro.radioImpacto * 1.4f, 0.8f, 3f),
+            new Color(0.55f, 0.45f, 0.35f, 0.75f),
+            duracion: 0.6f,
+            sortingOrder: 4,
+            desvanecer: true
+        );
 
         if (capaEntidades.value != 0)
         {

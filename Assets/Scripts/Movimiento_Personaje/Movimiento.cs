@@ -6,6 +6,7 @@ public class Movimiento : mainCharacter
 {
     [Header("Referencias")]
     [SerializeField] private Animaciones animaciones;
+    [SerializeField] private Resistencia resistencia;
     [SerializeField] private Transform visual;
 
     [Header("Correr (Shift)")]
@@ -43,20 +44,20 @@ public class Movimiento : mainCharacter
 
     private void Awake()
     {
-        if (animaciones == null)
+        if (animaciones == null) animaciones = GetComponent<Animaciones>();
+        if (animaciones == null) animaciones = GetComponentInChildren<Animaciones>();
+        if (animaciones == null) animaciones = GetComponentInParent<Animaciones>();
+
+        if (resistencia == null) resistencia = GetComponent<Resistencia>();
+        if (resistencia == null) resistencia = GetComponentInParent<Resistencia>();
+        if (resistencia == null) resistencia = GetComponentInChildren<Resistencia>();
+
+        if (visual == transform)
         {
-            animaciones = GetComponent<Animaciones>();
-        }
-        if (animaciones == null)
-        {
-            animaciones = GetComponentInChildren<Animaciones>();
+            Debug.LogWarning("Movimiento: Visual no puede ser el objecto que tiene el Rigibody2D. Usa un hijo con el SpriteRenderer.", this);
+            visual = null;
         }
 
-        if (visual == null && animaciones != null)
-        {
-            SpriteRenderer sr = animaciones.GetComponentInChildren<SpriteRenderer>();
-            if (sr != null) visual = sr.transform;
-        }
         if (visual != null)
         {
             posVisualBase = visual.localPosition;
@@ -69,6 +70,7 @@ public class Movimiento : mainCharacter
         LeerEntrada();
         float altura = ActualizarSalto();
         ActualizarVisual(altura);
+        ActualizarResistencia();
 
         if (animaciones != null)
         {
@@ -94,6 +96,7 @@ public class Movimiento : mainCharacter
         if (corriendo) mult = multiplicadorCorrer;
         else if (agachado) mult = multiplicadorAgachado;
         if (saltando) mult *= multiplicadorSalto;
+        if (resistencia != null) mult *= resistencia.MultiplicadorVelocidad;
 
         rb.linearVelocity = direccion * _speed * mult;
     } 
@@ -126,18 +129,40 @@ public class Movimiento : mainCharacter
         direccion = new Vector2(movX, movY).normalized;
 
         agachado = !saltando && teclado.cKey.isPressed;
-        corriendo = !agachado && teclado.leftShiftKey.isPressed && direccion.sqrMagnitude > 0.01f;
+        bool quiereCorrer = !agachado && teclado.leftShiftKey.isPressed && direccion.sqrMagnitude > 0.01f;
+        bool tieneAliento = true;
+        if (resistencia != null)
+        tieneAliento = corriendo ? resistencia.PuedeSeguirCorriendo : resistencia.PuedeCorrer;
+
+        corriendo = quiereCorrer && tieneAliento;
+
+        if (quiereCorrer && !tieneAliento && resistencia != null)
+            resistencia.NotificarIntentoRechazado();
 
         if (teclado.spaceKey.wasPressedThisFrame) IniciarSalto();
     }   
     private void IniciarSalto()
     {
         if (saltando || agachado || tiempoAturdido > 0f || Time.time < proximoSalto) return;
+        if (resistencia != null && !resistencia.IntentarSaltar()) return;
 
         saltando = true;
         tiempoSalto = 0f;
         if (animaciones != null) animaciones.PlayJump();
     } 
+    private void ActualizarResistencia()
+    {
+        if (resistencia == null) return;
+
+        EstadoMovimiento estado;
+        if (saltando) estado = EstadoMovimiento.Saltando;
+        else if (corriendo) estado = EstadoMovimiento.Corriendo;
+        else if (agachado) estado = EstadoMovimiento.Agachado;
+        else if (direccion.sqrMagnitude > 0.01f) estado = EstadoMovimiento.Caminando;
+        else estado = EstadoMovimiento.Quieto;
+
+        resistencia.Actualizar(estado, Time.deltaTime);
+    }
     private float ActualizarSalto()
     {
         if (!saltando) return 0f;

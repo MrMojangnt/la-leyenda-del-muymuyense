@@ -17,3 +17,15 @@ MonoBehaviour:
     tipoPocion: 2
     pocionResultante: {fileID: 11400000, guid: 2f1d6b65d485c6df0812693efa612a98, type: 2}
     MaterialesRequeridos: 
+  - nombrePocion: "Poci\xF3n Velocidad Grande"
+    tipoPocion: 3
+    pocionResultante: {fileID: 11400000, guid: 7bec42d0539ca00aeb5f8f12440b5dfd, type: 2}
+    MaterialesRequeridos: 
+  - nombrePocion: Pocion Fuerza Grande
+    tipoPocion: 4
+    pocionResultante: {fileID: 11400000, guid: a31c4415f838f29189dff9dc76403fbf, type: 2}
+    MaterialesRequeridos: 
+  - nombrePocion: Pocion Envenenada Grande
+    tipoPocion: 1
+    pocionResultante: {fileID: 11400000, guid: 69e3ae99659f40fdcbbe929cccb8aefe, type: 2}
+    MaterialesRequeridos: 

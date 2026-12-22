@@ -12,23 +12,24 @@ public static class MyUtilities
         var maxY = maxPosition.y;
         var maxZ = 0f;
 
-        var randomPosition = new Vector3(Random.Range(minX, maxX), Random.Range(minY, maxY), Random.Range(minZ,maxZ));
+        var randomPosition = new Vector3(Random.Range(minX, maxX), Random.Range(minY, maxY), Random.Range(minZ, maxZ));
 
         return randomPosition;
-    } 
+    }
 
     public static Vector3 RandomRangeInCircle2D(Vector2 center, float radioMin, float radioMax)
     {
         float newRadio = 0;
-        int intentos = 0; 
-        if(radioMin > radioMax) return center;
+        int intentos = 0;
+        if (radioMin > radioMax) return center;
 
-        if(radioMin<=1 && radioMax <=3)
+        if (radioMin <= 1 && radioMax <= 3)
         {
             radioMin = 3;
-            radioMax =6;
-        }else if(radioMin <=0 && radioMax > 3) radioMin = 3;
-        else if(radioMax <=2 && radioMin >=2) radioMax = 6;
+            radioMax = 6;
+        }
+        else if (radioMin <= 0 && radioMax > 3) radioMin = 3;
+        else if (radioMax <= 2 && radioMin >= 2) radioMax = 6;
 
         newRadio = Mathf.Max(radioMin, radioMax);
 
@@ -42,28 +43,28 @@ public static class MyUtilities
             valor = Random.insideUnitCircle * newRadio;
             randomPosition = new Vector3(center.x + valor.x, center.y + valor.y, 0f);
             EstaFueradelRango = VerificarCircleRange(center, randomPosition, radioMin);
-            intentos ++;
-        }while(!EstaFueradelRango && intentos<20);
+            intentos++;
+        } while (!EstaFueradelRango && intentos < 20);
 
-        
-       
+
+
 
         return randomPosition;
     }
 
     public static bool VerificarCircleRange(Vector2 posA, Vector3 posB, float radioMin)
     {
-         
-        if(posB.x == posA.x && posB.y == posA.y)
+
+        if (posB.x == posA.x && posB.y == posA.y)
         {
             return false;
         }
-        
+
 
         var Distancia = Vector2.Distance(posA, posB);
         bool distanciaValida;
 
-        if(Distancia < radioMin)
+        if (Distancia < radioMin)
         {
             distanciaValida = false;
         }
@@ -76,7 +77,7 @@ public static class MyUtilities
         bool posicionValida;
         Collider2D colliderEnemy = Physics2D.OverlapCircle(posB, 0.6f);
 
-        if(colliderEnemy == null)
+        if (colliderEnemy == null)
         {
             posicionValida = true;
         }
@@ -86,7 +87,7 @@ public static class MyUtilities
         }
 
 
-        if(distanciaValida == true && posicionValida == true)
+        if (distanciaValida == true && posicionValida == true)
         {
             return true;
         }
@@ -96,4 +97,28 @@ public static class MyUtilities
         }
     }
 
+    public static bool VerificarDistancia(GameObject jugador, GameObject target, float distanciaValida)
+    {
+        Vector3 posJugador = jugador.transform.position;
+        Vector3 posTarget = target.transform.position;
+
+        float Distancia = Vector3.Distance(posJugador, posTarget);
+
+        if (Distancia <= distanciaValida)
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
+
+    public static float CalcularDistancia(GameObject jugador, GameObject target)
+    {
+        Vector3 posJugador = jugador.transform.position;
+        Vector3 posTarget = target.transform.position;
+
+        return Vector3.Distance(posJugador, posTarget);
+    }
 }

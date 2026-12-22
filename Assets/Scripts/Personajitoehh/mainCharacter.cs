@@ -7,9 +7,9 @@ public class mainCharacter : Characters
 
     public float _bucks; 
 
-    protected int _loyalty; //opinion que tiene el pueblo de nosotros en base a nuestras acciones
-    private int luck; //para ver que tan probable es que le ocurran ciertos eventos aleatorios
-    private int _wisdom; //estadistica de que tan sabio es el jugador, ayuda a que tan facil aprende habilidades
+    public int _loyalty; //opinion que tiene el pueblo de nosotros en base a nuestras acciones
+    public int luck; //para ver que tan probable es que le ocurran ciertos eventos aleatorios
+    public int _wisdom; //estadistica de que tan sabio es el jugador, ayuda a que tan facil aprende habilidades
     private int _perception; //detecta rastros ocultos, trampas, si un npc es realmente un monstruo
 
 
@@ -22,6 +22,8 @@ public class mainCharacter : Characters
     public bool IsPressing;
 
     private Vector2 pointerPos;
+
+    [SerializeField] public Inventario inventarioJugador;
 
     [Header("Atacar a Distancia")]
     [SerializeField] private GameObject proyectilPrefab;
@@ -185,6 +187,11 @@ public class mainCharacter : Characters
 
         var targetObject = targetCollider.transform.root;
 
+        if(targetObject.CompareTag("Enemy") == false)
+        {
+            return false;
+        }
+        
         Vector3 playerPos = transform.position;
         Vector3 targetPos = targetObject.transform.position;
 

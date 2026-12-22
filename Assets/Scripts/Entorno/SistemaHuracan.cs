@@ -172,6 +172,18 @@ public class SistemaHuracan : MonoBehaviour
 
         Debug.Log($"[SistemaHuracan] Huracan iniciado ({perfil.categoria}) | Duracion estimada: {duracionTotalEstimada}s");
 
+        if (objetivoCentral != null)
+        {
+            MarcadorVisualEntorno.Crear(
+                objetivoCentral.position,
+                new Vector2(2.5f, 2.5f),
+                new Color(0.25f, 0.65f, 1f, 0.25f),
+                duracion: 3f,
+                sortingOrder: 1,
+                desvanecer: true
+            );
+        }
+
     }
 
     protected virtual void FinalizarHuracan()
@@ -358,6 +370,25 @@ public class SistemaHuracan : MonoBehaviour
                 tiempoRestanteRafaga = duracionRafaga;
                 OnRafagaViolenta?.Invoke(true);
                 Debug.Log("[SistemasHuracan] rafaga violenta activa");
+
+                if (objetivoCentral != null)
+                {
+                    float angulo = Mathf.Atan2(direccionVientoActual.y, direccionVientoActual.x) * Mathf.Rad2Deg;
+                    Vector2 origenRafaga = (Vector2)objetivoCentral.position - direccionVientoActual * (radioEfectivo * 0.35f);
+                    GameObject  marcadorRafaga = MarcadorVisualEntorno.Crear(
+                        origenRafaga,
+                        new Vector2(Mathf.Clamp(radioEfectivo * 0.65f, 4f, 12f), 0.35f),
+                        new Color(0.55f, 0.92f, 1f, 0.55f),
+                        duracion: Mathf.Min(duracionRafaga, 1.4f),
+                        sortingOrder: 4,
+                        desvanecer: true
+                    );
+
+                    if (marcadorRafaga != null)
+                    {
+                        marcadorRafaga.transform.rotation = Quaternion.Euler(0f, 0f, angulo);
+                    } 
+                }
             }
         }
     }
@@ -388,6 +419,16 @@ public class SistemaHuracan : MonoBehaviour
                 estructurasDerribadas++;
                 OnEstructuraDerribada?.Invoke(estructura, direccionVientoActual);
                 Debug.Log($"[SistemaHuracan] Estructura derribada: {estructura.name}");
+
+                MarcadorVisualEntorno.Crear(
+                    estructura.transform.position,
+                    new Vector2(1.6f, 1.6f),
+                    new Color(1f, 0.82f, 0.35f, 0.7f),
+                    duracion: 0.75f,
+                    sortingOrder: 5,
+                    desvanecer: true
+                );
+
                 break; // Maximo una estructura por ciclo para q no se sature
             }
         }
@@ -441,6 +482,25 @@ public class SistemaHuracan : MonoBehaviour
             
         }
         escombrosGenerados++;
+
+        if(escombro == null)
+        {
+            float angulo = Mathf.Atan2(direccionVientoActual.y, direccionVientoActual.x) * Mathf.Rad2Deg;
+            GameObject marcadorEscombro = MarcadorVisualEntorno.Crear(
+                posicionspawn,
+                new Vector2(1.1f, 0.65f),
+                new Color(0.75f, 0.85f, 0.95f, 0.65f),
+                duracion: Mathf.Min(tiempoVidaEscombro, 1.5f),
+                sortingOrder: 4,
+                desvanecer: true
+            );
+            if (marcadorEscombro != null)
+            {
+                marcadorEscombro.transform.rotation = Quaternion.Euler(0f, 0f, angulo);
+            }
+        }
+
+
         OnEscombroGenerado?.Invoke(escombro, direccionVientoActual);
     }
 
@@ -449,6 +509,84 @@ public class SistemaHuracan : MonoBehaviour
         if (!huracanActivo) return;
         FinalizarHuracan();
         Debug.Log("[SistemaHuracan] Detencion de emergencia ejecutada");
+    }
+
+    private void CrearAnilloMarcador(
+        Vector2 centro,
+        float radio,
+        float grosor,
+        Color color,
+        float duracion,
+        int sortingOrder = 2)
+    {
+        float lado = radio* 2f;
+        Vector2 tamHorizontal = new Vector2(lado + grosor, grosor);
+        Vector2 tamVertical = new Vector2(grosor, lado);
+
+        MarcadorVisualEntorno.Crear(centro + Vector2.up * radio, tamHorizontal, color, duracion, sortingOrder, true);
+        MarcadorVisualEntorno.Crear(centro + Vector2.down * radio, tamHorizontal, color, duracion, sortingOrder, true);
+        MarcadorVisualEntorno.Crear(centro + Vector2.left * radio, tamVertical, color, duracion, sortingOrder, true);
+        MarcadorVisualEntorno.Crear(centro + Vector2.right * radio, tamVertical, color, duracion, sortingOrder, true);
+    }
+
+    private void EmitirVisualesFaseHuracaan()
+    {
+        if (objetivoCentral == null || !huracanActivo) return;
+
+        Vector2 centro = objetivoCentral.position;
+        float radioInterior = Mathf.Max(2.5f, radioEfectivo * 0.25f);
+        float radioPared = Mathf.Max(radioInterior + 2f, radioEfectivo * 0.65f);
+
+        if (faseActual == FaseHuracan.OjoDelHuracan)
+        {
+            // anillo claro que puede delimitar el interior o el ojo que es relativamente mas calmo
+            CrearAnilloMarcador(
+                centro,
+                radioInterior,
+                0.28f,
+                new Color(0.75f, 0.96f, 1f, 0.55f),
+                duracion: 1.3f,
+                sortingOrder: 2
+            );
+        }
+        else
+        {
+            // partr tormntosa: pared del ojo sumado al anillo exterior q vendria ser mas cargado
+
+            Color colorPared = rafagaViolentaActiva ? new Color(0.35f, 0.85f, 1f, 0.75f) : new Color(0.25f, 0.65f, 1f, 0.45f);
+
+            CrearAnilloMarcador(
+                centro,
+                radioPared,
+                rafagaViolentaActiva ? 0.55f : 0.32f,
+                colorPared,
+                duracion: 1.1f,
+                sortingOrder: 2
+            );
+
+            // rafacas cortas que estaran alrededor de la pared de la tormenta para subir la sensacion de tormenta
+            float anguloViento = Mathf.Atan2(direccionVientoActual.y, direccionVientoActual.x) * Mathf.Rad2Deg;
+            for (int i = 0; i < 3; i++)
+            {
+                float offsetAng = (i - 1) * 35f;
+                Vector2 dir = Quaternion.Euler(0f, 0f, offsetAng) * direccionVientoActual;
+                Vector2  posRafaga = centro + dir * radioPared;
+
+                GameObject marca = MarcadorVisualEntorno.Crear(
+                    posRafaga,
+                    new Vector2(rafagaViolentaActiva ? 4.2f : 2.6f, 0.25f),
+                    new Color(0.65f, 0.92f, 1f, rafagaViolentaActiva ? 0.7f : 0.4f),
+                    duracion: 0.65f,
+                    sortingOrder: 3,
+                    desvanecer: true
+                );
+
+                if (marca != null)
+                {
+                    marca.transform.rotation = Quaternion.Euler(0f, 0f, anguloViento + offsetAng);
+                }
+            }
+        }
     }
 
 
