@@ -11,7 +11,6 @@ GameObject:
   - component: {fileID: 2061536532526252096}
   - component: {fileID: 6077034423452252003}
   - component: {fileID: 3293716534999302538}
-  - component: {fileID: 2336292261341301807}
   - component: {fileID: 8648858268742000350}
   m_Layer: 0
   m_Name: Slime_1_prefab
@@ -101,39 +100,6 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 1
   m_Constraints: 4
---- !u!114 &2336292261341301807
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 590685802559951455}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 81ff1d50edf18d9b48360cf2c5988d5b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Enemies
-  _currentHP: 0
-  _maxHP: 0
-  _strenght: 0
-  _speed: 0
-  _defense: 0
-  _criticalPoint: 0
-  _XP: 0
-  _Race: 6
-  _status: 0
-  weaponInUse: {fileID: 0}
-  enemieDataInstancia: {fileID: 11400000, guid: 361bdbf5be9614fb19e12465c9814bd9, type: 2}
-  player: {fileID: 0}
-  DistanciaPlayerEnemy: 0
-  rangoDeteccionActual: 0
-  rangoAtaqueActual: 0
-  cooldownAtaqueActual: 0
-  states: 0
-  DistanciaController: {fileID: 0}
-  distanciaLinea: 0
-  moviendoDerecha: 0
-  IsDead: 0
 --- !u!114 &8648858268742000350
 MonoBehaviour:
   m_ObjectHideFlags: 0

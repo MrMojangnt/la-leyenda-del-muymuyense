@@ -1,0 +1,104 @@
+using TMPro;
+using Unity.VisualScripting;
+using UnityEngine;
+
+public class SistemaGeneralDeAtaques : MonoBehaviour
+{
+    private DatosGeneralesEnemigos Data;
+    [Header("Para Atacar")]
+    private int ataqueInicial;
+    public int AtaqueTotal;
+    private int Extra;
+    [Header("Probabilidades")]
+    public int RNDProbabilidades;
+    public int MaxProbabilidadesCR;
+    public int MaxProbabilidadesMID;
+    [Header("Valor de los ataques")]
+    public int critico;
+    public int mid;
+    [Header("Comprobadores antes del ataque")]
+    public bool TocadoParaAtacar = false;
+    public bool Atacando = false;
+    public bool ActivarAtaqueSpecial = false;
+    public bool CouldBe;
+    public float timering;
+    [Header("Para el UI")]
+    public TMP_Text TextoDano;
+    [UnitHeaderInspectable("Player")]
+    public Movimiento Jugador;
+
+    //Para el ataque
+    public float cooldownAtaque;
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
+    {
+        Data = GetComponent<DatosGeneralesEnemigos>();
+        ataqueInicial = Data.strenght;
+        AtaqueTotal = ataqueInicial;
+        cooldownAtaque = Data.Enemigos.cooldownAtaque;
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        if (TocadoParaAtacar == true)
+        {
+            timering += Time.deltaTime;
+            if (timering >= 0.4)
+            {
+                Atacando = true;
+                timering = 0;
+                TocadoParaAtacar = false;
+            }
+        }
+        if (Atacando){
+            timering += Time.deltaTime;
+            CouldBe = true;
+            if (ActivarAtaqueSpecial == false && timering >= cooldownAtaque)
+            {
+                
+                RNDProbabilidades = Random.Range(0,MaxProbabilidadesCR);
+                if (RNDProbabilidades >= MaxProbabilidadesCR / 1.2)
+                {
+                    AtaqueTotal += critico;
+                }
+                RNDProbabilidades = Random.Range(0, MaxProbabilidadesMID);
+                if (RNDProbabilidades >= MaxProbabilidadesMID / 1.7)
+                {
+                    AtaqueTotal += mid;
+                }
+                Jugador._currentHP -= AtaqueTotal;
+                Debug.Log("El enemigo a quitado " + AtaqueTotal + " de vida {}: " + RNDProbabilidades);
+                timering = 0;
+                CouldBe = false;
+                AtaqueTotal = ataqueInicial;
+            }
+        } else if (Atacando == false && TocadoParaAtacar == false)
+        {
+            AtaqueTotal = ataqueInicial;
+            CouldBe = false;
+            timering =0;
+        }
+    }
+
+    void OnCollisionEnter2D(Collision2D collision)
+    {
+        
+        if (collision.gameObject.TryGetComponent(out Movimiento pj))
+        {
+            Jugador= pj;
+            TocadoParaAtacar=true;
+        }
+        
+    }
+    void OnCollisionExit2D(Collision2D collision)
+    {
+        if (collision.gameObject.TryGetComponent(out Movimiento pj))
+        {
+            Jugador= null;
+            Atacando = false;
+            TocadoParaAtacar = false;
+        }
+        
+    }
+}

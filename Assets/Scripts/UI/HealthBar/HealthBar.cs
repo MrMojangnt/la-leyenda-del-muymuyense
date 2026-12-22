@@ -6,8 +6,10 @@ public class HealthBar : MonoBehaviour
     public Image Lifefill;
     
     public Characters HealthCharacter;
+
     public float vidaMaxima;
     public bool isAnEnemy;
+
 
     void Start()
     {

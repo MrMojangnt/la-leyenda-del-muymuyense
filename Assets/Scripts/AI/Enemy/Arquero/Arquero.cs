@@ -1,3 +1,4 @@
+using System;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -9,11 +10,13 @@ public class Arquero : MonoBehaviour
     public bool Huyendo= false;
     public Vector2 Direccionhuida;
     public EnemieData EnemigoStats;
-    public bool PuedePatrullar;
+    public bool PuedeAlertar;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        EnemigoStats = GetComponentInParent<DatosGeneralesEnemigos>().Enemigos;
         velocidad = EnemigoStats.speed;
+        
     }
 
     // Update is called once per frame
@@ -42,6 +45,7 @@ public class Arquero : MonoBehaviour
         if (other.TryGetComponent(out Movimiento player))
         {
             Huyendo = false;
+            
         }
     }
 

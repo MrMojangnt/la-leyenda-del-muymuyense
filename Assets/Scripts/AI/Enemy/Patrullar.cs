@@ -1,71 +1,68 @@
 using UnityEngine;
 
-public class PatrullarArquero : MonoBehaviour
+public class Patrullar : MonoBehaviour
 {
-    public Arquero arqueroVelocidad;
+    private DatosGeneralesEnemigos DatosEnemigo;
     public float velocidad;
-    [SerializeField]private Collider2D AreaDeSpawn;
+    private Collider2D AreaDeSpawn;
     public GameObject ObjetoSpawn;
-    [SerializeField] private Vector2 PosicionSpawn;
+    private Vector2 PosicionSpawn;
     public LayerMask Obstaculos;
     public float radio = 0.3f;
     public int intentos = 10;
     private Vector2 destino;
     public bool moviendo;
-    public ZonaSpawnNoSalir NoHasalido;
     public float esperaHasta;
-    public bool Justry = false;
+    [Header("Trigger para detener el patrullaje")]
+    public bool PuedeSeguirPatrullando = true;
+    private RegresarPuntoSpawn Spawn;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        arqueroVelocidad = GetComponentInChildren<Arquero>();
-        velocidad = arqueroVelocidad.EnemigoStats.speed;
+        DatosEnemigo = GetComponent<DatosGeneralesEnemigos>();
+        velocidad = DatosEnemigo.Enemigos.speed;
         PosicionSpawn = ObjetoSpawn.GetComponent<Transform>().position;
         AreaDeSpawn = ObjetoSpawn.GetComponent<Collider2D>();
-        NoHasalido = ObjetoSpawn.GetComponent<ZonaSpawnNoSalir>();
+        Spawn = GetComponent<RegresarPuntoSpawn>();
     }
 
     // Update is called once per frame
      void Update()
     {
-        if (AreaDeSpawn == null)
-        {
-            Debug.LogWarning("No se ha asignado un area de spawn para el animal " + gameObject.name);
-            return;
-        }
-        if (!moviendo)
-        {
-            if (Time.time >= esperaHasta)
+            if (DatosEnemigo.PuedePatrullar != false){
+            if (AreaDeSpawn == null)
             {
-                ElegirDestino();
-                //Aca va la logica para mover el animal
+                Debug.LogWarning("No se ha asignado un area de spawn para el arquero " + gameObject.name);
+                return;
             }
-            return;
-        }
-        Vector2 pos = transform.position;
-        Vector2 hacia = destino - pos;
-        float paso = velocidad * Time.deltaTime;
-        if (hacia.sqrMagnitude <= paso)
-        {
-            Mover(destino);
-            Esperar(UnityEngine.Random.Range(1f, 3f));
-            return;
-        }
-        Vector2 nueva = Vector2.MoveTowards(pos, destino, paso);
+            if (!moviendo)
+            {
+                if (Time.time >= esperaHasta)
+                {
+                    ElegirDestino();
+                }
+                return;
+            }
+            Vector2 pos = transform.position;
+            Vector2 hacia = destino - pos;
+            float paso = velocidad * Time.deltaTime;
+            if (hacia.sqrMagnitude <= paso)
+            {
+                Mover(destino);
+                Esperar(UnityEngine.Random.Range(1f, 3f));
+                return;
+            }
+            Vector2 nueva = Vector2.MoveTowards(pos, destino, paso);
 
-         if (!ValidarArea(nueva) || ValidarObstaculos(pos, hacia.normalized, paso + 0.1f))
-        {
-            Esperar(0.3f);
-            return;
-        }
-        if (arqueroVelocidad.PuedePatrullar == true && NoHasalido.IsDentro == true)
-        {
-            Mover(nueva);
-        }
-        if (NoHasalido.IsDentro == false)
-        {
-            PosicionSpawn = Vector2.MoveTowards(pos, ObjetoSpawn.GetComponent<Transform>().position,paso);
-            Mover(PosicionSpawn);
+            if (!ValidarArea(nueva) || ValidarObstaculos(pos, hacia.normalized, paso + 0.1f))
+            {
+                Esperar(0.3f);
+                return;
+            }
+            if (DatosEnemigo.PuedePatrullar == true && Spawn.OnSpawn == true && PuedeSeguirPatrullando == true)
+            {
+                Mover(nueva);
+            }
         }
         
     }

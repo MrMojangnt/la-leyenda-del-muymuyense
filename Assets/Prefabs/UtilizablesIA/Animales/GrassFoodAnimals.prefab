@@ -115,6 +115,7 @@ MonoBehaviour:
   - {fileID: 7008057662264404087, guid: 8ea3d46b5a881468d84cea010021e133, type: 3}
   - {fileID: -4331507780233467490, guid: 8ea3d46b5a881468d84cea010021e133, type: 3}
   TiempoPorsegundo: 7
+  repit: 1
   spriteRenderer: {fileID: 0}
   PosicionDelSprite: 0
 --- !u!114 &3962668195180036156
@@ -130,6 +131,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Comida
   ScriptableObjects: {fileID: 11400000, guid: 78754a61b228a43809b04ad0cd091639, type: 2}
+  radarComida: {fileID: 0}
 --- !u!61 &5955063058477823515
 BoxCollider2D:
   m_ObjectHideFlags: 0
