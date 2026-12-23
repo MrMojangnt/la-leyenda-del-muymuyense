@@ -1,10 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
 using System.Collections.Generic;
-using UnityEditor.Localization.Plugins.XLIFF.V20;
-using UnityEditor.VersionControl;
-using System;
-using Unity.Burst.Intrinsics;
 
 public enum AmbientZone
 {
@@ -143,7 +139,8 @@ public class AmbienceSystem : MonoBehaviour
     readonly List<GameObject> allEffects = new List<GameObject>();
 
     AmbientZone zone = AmbientZone.Pradera;
-    AmbientZone candidateTime;
+    AmbientZone candidate = AmbientZone.Pradera;
+    float candidateTime;
     bool started;
     bool dirty = true;
     bool lastNight;
@@ -196,7 +193,7 @@ public class AmbienceSystem : MonoBehaviour
             {
                 if (z == null) continue;
                 add(z.efectos);
-                add(z-efectosSoloNoche);
+                add(z.efectosSoloNoche);
             }
             add(lluviaEfectos);
     }
@@ -245,7 +242,7 @@ public class AmbienceSystem : MonoBehaviour
             else
             {
                 candidate = zone;
-                cantidateTime = 0f;
+                candidateTime = 0f;
             }            
             if (isNight != lastNight)
             {
@@ -315,7 +312,7 @@ public class AmbienceSystem : MonoBehaviour
             }
             return;
         }
-        float n = Mathf.PerlinNoise(Time.time / Mathf.Max(1f, climaCicloSegundos) + weatherOffset, 0.37);
+        float n = Mathf.PerlinNoise(Time.time / Mathf.Max(1f, climaCicloSegundos) + weatherOffset, 0.37f);
         float v = Mathf.InverseLerp(0.3f, 0.7f, n);
         bool rainNow = raining ? v > lluviaUmbral - 0.05f : v > lluviaUmbral;
 
@@ -350,7 +347,36 @@ public class AmbienceSystem : MonoBehaviour
     static void AddAll(HashSet<GameObject> set, GameObject[] list)
     {
         if (list == null) return;
-        foreach (var go int list)
+        foreach (var go in list)
         if (go != null) set.Add(go);
     }
+
+    static void SetEffect(GameObject go, bool on)
+    {
+        if (go == null) return;
+
+        var systems = go.GetComponentsInChildren<ParticleSystem>(true);
+        if (systems.Length == 0)
+        {
+            if (go.activeSelf != on) go.SetActive(on);
+            return;
+        }
+        if (on && !go.activeSelf) go.SetActive(true);
+        if (!go.activeSelf) return;
+
+        foreach (var ps in systems)
+        {
+            var em = ps.emission;
+            em.enabled = on;
+            if (on && !ps.isPlaying) ps.Play();
+        }
+    }
+    #if UNITY_EDITOR
+    void OnGUI()
+    {
+        if (!mostrarDebug) return;
+        string text = "Zona: " + zone + (isNight ? " (noche)" : "") + (raining ? " | lluvia" : "");
+        GUI.Label(new Rect(10, 10, 420, 24), text);
+    }
+    #endif
 }
