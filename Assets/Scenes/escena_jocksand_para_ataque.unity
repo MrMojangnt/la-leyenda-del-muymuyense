@@ -17397,6 +17397,63 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 6aa2beeb4090c11f69dd043ef3582477, type: 3}
+--- !u!1001 &4656461456596056523
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 4500496155099882892, guid: 076b0079f41e2f58ea77ab8a55424418, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4500496155099882892, guid: 076b0079f41e2f58ea77ab8a55424418, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4500496155099882892, guid: 076b0079f41e2f58ea77ab8a55424418, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4500496155099882892, guid: 076b0079f41e2f58ea77ab8a55424418, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4500496155099882892, guid: 076b0079f41e2f58ea77ab8a55424418, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4500496155099882892, guid: 076b0079f41e2f58ea77ab8a55424418, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4500496155099882892, guid: 076b0079f41e2f58ea77ab8a55424418, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4500496155099882892, guid: 076b0079f41e2f58ea77ab8a55424418, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4500496155099882892, guid: 076b0079f41e2f58ea77ab8a55424418, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4500496155099882892, guid: 076b0079f41e2f58ea77ab8a55424418, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7588909478570610068, guid: 076b0079f41e2f58ea77ab8a55424418, type: 3}
+      propertyPath: m_Name
+      value: Rocas Agrietadas 5
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 076b0079f41e2f58ea77ab8a55424418, type: 3}
 --- !u!1001 &8790319934946930028
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -17477,3 +17534,4 @@ SceneRoots:
   - {fileID: 2117105946}
   - {fileID: 835241735}
   - {fileID: 1809600223}
+  - {fileID: 4656461456596056523}
