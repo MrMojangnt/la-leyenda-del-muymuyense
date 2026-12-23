@@ -3,6 +3,9 @@ using UnityEngine.UI;
 using System.Collections.Generic;
 using UnityEngine.UIElements;
 using UnityEditor.Timeline;
+using UnityEngine.Rendering;
+using NUnit.Framework;
+using Unity.VisualScripting;
 
 public enum AmbientZone
 {
@@ -129,6 +132,82 @@ public class AmbienceSystem : MonoBehaviour
             Fade(cur, clip != null  ? targetVol * master : 0f, step);
 
             var other = cur == a ? b : a;
+            Fade(other, 0f, step);
+            if (other.isPlaying && other.volume <= 0.001f) other.Stop();
+        }
+        static void Fade(AudioSource s, float target, float step)
+        {
+            s.volume = Mathf.MoveTowards(s.volume, target, step);
+        }
+    }
+    AudioLayer musicLayer, ambientLayer, rainLayer;
+    readonly List<GameObject> allEffects = new List<GameObject>();
+
+    AmbientZone zone = AmbientZone.Pradera;
+    AmbientZone candidateTime;
+    bool started;
+    bool dirty = true;
+    bool lastNight;
+    bool raining;
+    float timer;
+    float weatherOffset;
+    Color tintTarget = new Color(1f, 1f, 1f, 0f);
+
+    public AmbientZone CurrentZone => zone;
+    public bool IsRaining => raining;
+
+    public void SetNight(bool night)
+    {
+        isNight = night;
+    }
+    void OnValide()
+    {
+        int n = System.Enum.GetValues(typeof(AmbientZone)).Length;
+        if (zonas == null || zonas.Length != n) System.Array.Resize(ref zonas, n);
+        for (int i = 0; i < n; i++)
+        {
+            if (zonas[i] == null) zonas[i] = new ZoneAmbience();
+            zonas[i].nombre = ((AmbientZone)i).ToString();
+        }
+    }
+    void Start()
+    {
+        musicLayer = new AudioLayer(gameObject);
+        ambientLayer = new AudioLayer(gameObject);
+        rainLayer = new AudioLayer(gameObject);
+
+        CollectEffects();
+        lastNight = isNight;
+
+        if (world != null && world.settings != null)
+            weatherOffset = (world.settings.seed % 997) * 0.37f;
+    }
+    void CollectEffects()
+    {
+        var seen = new HashSet<GameObject>();
+        System.Action<GameObject[]> add = list =>
+        {
+            if (list == null) return;
+            foreach (var z in zonas)
+            {
+                if (z == null) continue;
+                add (z.efectos);
+                add(z.efectosSoloNoche);
+            }
+            add(lluviaEfectos);
+        }
+        void Udpate()
+        {
+            float dt = Time.unscaledDeltaTime;
+
+            if (musicLayer != null)
+            {
+                musicLayer.Tick(dt, fadeSeconds, musicMaster);
+                ambientLayer.Tick(dt, fadeSeconds, ambientMaster);
+                rainLayer.Tick(dt, fadeSeconds, ambientMaster);
+            }
+            if (tintOverlay != null)
+                tintOverlay.color = Color
         }
     }
 }
