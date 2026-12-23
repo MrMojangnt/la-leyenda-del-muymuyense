@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using System.Collections.Generic;
 using UnityEngine.UIElements;
+using UnityEditor.Timeline;
 
 public enum AmbientZone
 {
@@ -66,4 +67,68 @@ public class AmbienceSystem : MonoBehaviour
 
     [Header("Lluvia")]
     public bool lluviaActiva = true;
+    [Tooltip("Objetos de lluvia (ej: tu objeto 'Lluvia')")]
+    public GameObject[] lluviaEfectos;
+    public AudioClip lluviaSonido;
+    [Range(0f, 1f)] public float lluviaVolumen = 0.7f;
+    [Tooltip("0.7 = llueve poco; 0.4 = llueve mucho")]
+    [Range(0f, 1f)] public float lluviaUmbral = 0.7f;
+    [Tooltip("Segundos que tarda en cambiar el clima")]
+    public float climaCicloSegundos = 120f;
+    
+    [Header("Efectos y tono")]
+    [Tooltip("Mueve los efectos para que sigan el jugador. Dejalo apagado si tus efectos ya son hijos de la camara")]
+    public bool effectsFollowPlayer = false;
+    [Tooltip("Imagen a pantalla completa para tenir la escena (opcional). Desactiva su Raycast Target")]
+    public Image tintOverlay;
+
+    [Header("Depuracion")]
+    public bool mostrarDebug = true;
+
+    class AudioLayer
+    {
+        readonly AudioSource a, b;
+        AudioSource cur;
+        AudioClip clip;
+        float targetVol;
+
+        public AudioLayer(GameObject host)
+        {
+            a = host.AddComponent<AudioSource>();
+            b = host.AddComponent<AudioSource>();
+            Setup(a);
+            Setup(b);
+            cur = a;
+        }
+
+        static void Setup(AudioSource s)
+        {
+            s.loop = true;
+            s.playOnAwake = false;
+            s.spatialBlend = 0f;
+            s.volume = 0f;
+        }
+        public void Set(AudioClip c, float vol)
+        {
+            targetVol = vol;
+            if (c == clip) return;
+            clip = c;
+            
+            var next = cur == a ? b : a;
+            if (c != null)
+            {
+                next.clip = c;
+                next.volume = 0f;
+                next.Play();
+            }
+            cur = next;
+        }
+        public void Tick(float dt, float fadeSeconds, float master)
+        {
+            float step = dt / Mathf.Max(0.01f, fadeSeconds);
+            Fade(cur, clip != null  ? targetVol * master : 0f, step);
+
+            var other = cur == a ? b : a;
+        }
+    }
 }
