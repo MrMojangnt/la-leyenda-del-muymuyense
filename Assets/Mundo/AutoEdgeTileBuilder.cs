@@ -1,13 +1,9 @@
 #if UNITY_EDITOR
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using UnityEditor;
-using UnityEditor.PackageManager.Requests;
 using UnityEngine;
-using UnityEngine.SocialPlatforms;
-using UnityEngine.UIElements;
 
 public static class AutoEdgeTileBuilder
 {
@@ -68,8 +64,13 @@ public static class AutoEdgeTileBuilder
         }
         Sprite At(int c, int r)
         {
+            Sprite s;
+            return cells.TryGetValue(new Vector2Int(c, r), out s) ? s : null;
+        }
+        Sprite MidOfRow(int r)
+        {
             var list = cells.Where(kv => kv.Key.y == r && kv.Key.x > minC && kv.Key.x < maxC)
-            .OrderBy(kv => kv.Key.x).Select(kv => kv.Value).ToList();
+                            .OrderBy(kv => kv.Key.x).Select(kv => kv.Value).ToList();
             return list.Count > 0 ? list[list.Count / 2] : null;
         }
         Sprite MidOfCol(int c)
@@ -98,6 +99,28 @@ public static class AutoEdgeTileBuilder
         EditorUtility.SetDirty(tile);
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
+        Selection.activeObject = tile;
+        EditorGUIUtility.PingObject(tile);
 
+        var missing = new List<string>();
+        if (tile.topLeft == null) missing.Add("esquina arriba-izquierda");
+        if (tile.topRight == null) missing.Add("esquina arriba-derecha");
+        if (tile.bottomLeft == null) missing.Add("esquina abajo-izquierda");
+        if (tile.bottomRight == null) missing.Add("esquina abajo-derecha");
+        if (tile.top == null) missing.Add("borde de arriba");
+        if (tile.bottom == null) missing.Add("borde de abajo");
+        if (tile.left == null) missing.Add("borde izquierdo");
+        if (tile.right == null) missing.Add("borde derecho");
+        if (tile.center == null) missing.Add("centro");
+
+        string msg = "Tile creado:\n" + path + "\n\nRecuadro detectado: " + (maxC - minC + 1) + " columnas x " +  (maxR - minR + 1) + " filas. ";
+        if (missing.Count > 0)
+        msg += "\n\nNo encontre: " + string.Join(", ", missing) + ".\nPuedes arrastrar esos sprites a mano en el Inspector.";
+        else 
+        msg += "\n\nLas 9 casillas se rellenaron.";
+        msg += "\n\nAhora arrastra este tile al campo 'Cliff Tile' de MyWorld.";
+
+        EditorUtility.DisplayDialog("Tile de bordes", msg, "OK");
     }
 }
+#endif
