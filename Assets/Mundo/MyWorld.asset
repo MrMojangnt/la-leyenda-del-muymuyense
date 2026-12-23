@@ -41,6 +41,7 @@ MonoBehaviour:
   villageRadius: 12
   plazaRadius: 3
   grassTiles:
+  - {fileID: 11400000, guid: c7201c80e074edd4bb9520af9cc5b79f, type: 2}
   - {fileID: 11400000, guid: d5b9139ac2e5e164db29a3c203c21b34, type: 2}
   waterTile: {fileID: 11400000, guid: fb61c5471d1477646871760da91b20b5, type: 2}
   pathTile: {fileID: 11400000, guid: 07923802b177304468ead51762da6b5e, type: 2}
@@ -49,7 +50,11 @@ MonoBehaviour:
   flowers: []
   mushrooms: []
   pebbles: []
-  broadleafTrees: []
+  broadleafTrees:
+  - {fileID: 3592864833016626659, guid: 05705cb3a8fe05d4f8304fe22092247e, type: 3}
+  - {fileID: 5230550524881482611, guid: 5a301dae178ff444ca80e8451bf1dff0, type: 3}
+  - {fileID: 2701332967484872354, guid: bb407de246eb2e44fb5dca3a9f9ed873, type: 3}
   pineTrees: []
-  bigRocks: []
+  bigRocks:
+  - {fileID: 7907260525276218816, guid: a166d2412b278ff42b143e1bee847666, type: 3}
   houses: []

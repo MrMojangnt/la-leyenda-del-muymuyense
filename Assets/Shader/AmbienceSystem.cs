@@ -1,11 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
 using System.Collections.Generic;
-using UnityEngine.UIElements;
-using UnityEditor.Timeline;
-using UnityEngine.Rendering;
-using NUnit.Framework;
-using Unity.VisualScripting;
 
 public enum AmbientZone
 {
@@ -188,14 +183,19 @@ public class AmbienceSystem : MonoBehaviour
         System.Action<GameObject[]> add = list =>
         {
             if (list == null) return;
-            foreach (var z in zonas)
+            foreach (var go in list)
+            if (go != null && seen.Add(go)) allEffects.Add(go);
+        };
+
+        if (zonas != null)
+           foreach (var z in zonas)
             {
                 if (z == null) continue;
-                add (z.efectos);
-                add(z.efectosSoloNoche);
+                add(z.efectos);
+                add(z-efectosSoloNoche);
             }
             add(lluviaEfectos);
-        }
+    }
         void Udpate()
         {
             float dt = Time.unscaledDeltaTime;
@@ -207,7 +207,56 @@ public class AmbienceSystem : MonoBehaviour
                 rainLayer.Tick(dt, fadeSeconds, ambientMaster);
             }
             if (tintOverlay != null)
-                tintOverlay.color = Color
-        }
+                tintOverlay.color = Color.Lerp(tintOverlay.color, tintTarget, Mathf.Clamp01(dt / Mathf.Max(0.01f, fadeSeconds)));
+
+            if (player == null || world == null || world.Gen == null || zonas.Length == 0) return;
+
+            timer += dt;
+            if (timer < checkInterval) return;
+            float step = timer;
+            timer = 0f;
+
+            UpdateWeather();
+
+            var detected = DetectZone();
+            if (!started)
+            {
+                started = true;
+                SetZone(detected);
+            }
+            else if (detected != zone)
+            {
+                if (detected != candidate)
+                {
+                candidate = detected;
+                  candidateTime = 0f;
+                }
+            
+                else
+                {
+                  candidateTime += step;
+                  if (candidateTime >= switchDelay) SetZone(detected);
+                }
+            }
+            else
+            {
+                candidate = zone;
+                cantidateTime = 0f;
+            }            
+            if (isNight != lastNight)
+            {
+                lastNight = isNight;
+                dirty = true;
+            }
+            if (dirty)
+            {
+                dirty = false;
+                Apply();
+            }
+        } 
+    void LateUpdate()
+    {
+        
     }
+        
 }
