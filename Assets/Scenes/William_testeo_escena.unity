@@ -1637,11 +1637,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7878350319992209165, guid: 1180235028259324fa8d6096f3b6e9a7, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.029999971
+      value: -0.06
       objectReference: {fileID: 0}
     - target: {fileID: 7878350319992209165, guid: 1180235028259324fa8d6096f3b6e9a7, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -3.5300002
+      value: -3.68
       objectReference: {fileID: 0}
     - target: {fileID: 7878350319992209165, guid: 1180235028259324fa8d6096f3b6e9a7, type: 3}
       propertyPath: m_LocalPosition.z
@@ -5135,6 +5135,7 @@ MonoBehaviour:
   TimeCooldown: 0
   TemporizadorPotencia: 0
   IsPressing: 0
+  inventarioJugador: {fileID: 0}
   proyectilPrefab: {fileID: 0}
   firePoint: {fileID: 0}
   animaciones: {fileID: 0}
@@ -14039,6 +14040,9 @@ MonoBehaviour:
   entidadesEmpujadasActuales: 0
   estructurasDerribadas: 0
   escombrosGenerados: 0
+  seguirObjetivoCentral: 0
+  velocidadDesplazamientoCentro: 1.6
+  centroHuracanActual: {x: 0, y: 0}
 --- !u!114 &2044515814
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14160,6 +14164,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a8d119781f182aa4d80e926c99b111f8, type: 2}
   - {fileID: 11400000, guid: c2afab0356e3e5542808f4f774ba758c, type: 2}
   - {fileID: 11400000, guid: 78e715d0dc39c3c418d97a3b897864de, type: 2}
+  - {fileID: 11400000, guid: 88b5093aeeb30a549b3ace15f0729ab0, type: 2}
   climaInicial: {fileID: 11400000, guid: 78e715d0dc39c3c418d97a3b897864de, type: 2}
   velocidadTransicion: 1.5
   intensidadRafaga: 5

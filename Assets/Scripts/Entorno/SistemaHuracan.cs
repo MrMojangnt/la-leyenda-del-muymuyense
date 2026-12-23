@@ -96,27 +96,66 @@ public class SistemaHuracan : MonoBehaviour
 
     [SerializeField] protected Vector2 centroHuracanActual;
 
-    
-    private void Start()
-    {
-        if (DirectorClima.Instancia != null)
-        {
-            DirectorClima.Instancia.OnCambioClima += EvaluarClima;
-            EvaluarClima(DirectorClima.Instancia.climaActual);
-        }
-        else
-        {
-            Debug.LogWarning("[SistemaHuracan] nose encontro director clim en la scena");
+    //sincronizacion
 
+    [SerializeField] private DirectorClima directorClimaRef;
+    [SerializeField] private float intervaloResincronizacion = 25f;
+
+    //trayectoria acotada
+    [Min(1f)] public float radioMaximoDesplazamiento = 0.25f;
+
+    private DirectorClima directorSuscrito;
+    private PerfilClima ultimoPerfilEvaluado;
+    private Vector2 centroInicialHuracan;
+    private float temporizadorResincronizacion = 0f;
+
+    private DirectorClima ResolverDirectorclima()
+    {
+        return directorClimaRef != null ? directorClimaRef : DirectorClima.Instancia;
+    }
+
+    private void SuscribirDirectorSiDisponible(bool forzarEvaluacion)
+    {
+        DirectorClima director = ResolverDirectorclima();
+        if (director == null) return;
+
+        if (directorSuscrito != director)
+        {
+            DesuscribirDirector();
+            director.OnCambioClima += EvaluarClima;
+            directorSuscrito = director;
         }
+
+        if (forzarEvaluacion)
+        {
+            EvaluarClima(director.climaActual);
+        }
+    }
+
+    private void DesuscribirDirector()
+    {
+        if (directorSuscrito != null)
+        {
+            directorSuscrito.OnCambioClima -= EvaluarClima;
+            directorSuscrito = null;
+        }
+    }
+
+    
+    private void OnEnable()
+    {
+        ultimoPerfilEvaluado = null;
+        temporizadorResincronizacion = 0f;
+        SuscribirDirectorSiDisponible(forzarEvaluacion: true);
 
     }
 
-    private void OnDestroy()
+    private void OnDisable()
     {
-        if (DirectorClima.Instancia != null)
+        DesuscribirDirector();
+        if (huracanActivo)
         {
-            DirectorClima.Instancia.OnCambioClima -= EvaluarClima;
+            FinalizarHuracan();
         }
     } 
 
@@ -124,6 +163,15 @@ public class SistemaHuracan : MonoBehaviour
     {
         if (!huracanActivo) return;
         if (DirectorClima.Instancia != null && DirectorClima.Instancia.climaPausado) return;
+
+        if (DirectorClima.Instancia != null && DirectorClima.Instancia.climaActual != null)
+        {
+            if (DirectorClima.Instancia.climaActual.tipo != TipoClima.Huracan)
+            {
+                Debug.LogWarning($"[SistemaHuracan] Desincronizado: DirectorClima ya esta en '{DirectorClima.Instancia.climaActual.name}' ({DirectorClima.Instancia.climaActual.tipo}) pero huracanActivo sigue en true.");
+                return;
+            }
+        }
 
         ActualizarProgresoYFase();
         ActualizarDireccionViento();
@@ -166,6 +214,10 @@ public class SistemaHuracan : MonoBehaviour
             {
                 FinalizarHuracan();
             }
+        else if (!esHuracan)
+        {
+            Debug.Log($"[SistemaHuracan] Perfil '{perfil.name}' (tipo: {perfil.tipo}) ignorado; huracanActivo={huracanActivo}");
+        }
     }
     protected  virtual void IniciarHuracan(PerfilClima perfil)
     {
