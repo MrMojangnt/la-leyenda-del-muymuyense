@@ -1,6 +1,10 @@
 using UnityEngine;
 using UnityEngine.UI;
 using System.Collections.Generic;
+using UnityEditor.Localization.Plugins.XLIFF.V20;
+using UnityEditor.VersionControl;
+using System;
+using Unity.Burst.Intrinsics;
 
 public enum AmbientZone
 {
@@ -256,7 +260,97 @@ public class AmbienceSystem : MonoBehaviour
         } 
     void LateUpdate()
     {
-        
+        if (!effectsFollowPlayer || player == null) return;
+        foreach (var go in allEffects)
+        {
+            if (go == null) continue;
+            var p = go.transform.position;
+            go.transform.position = new Vector3(player.position.x, player.position.y, p.z);
+        }
     }
+    void SetZone(AmbientZone z)
+    {
+        zone = z;
+        candidate = z;
+        candidateTime = 0f;
+        dirty = true;
+    }
+    AmbientZone DetectZone()
+    {
+        var gen = world.Gen;
+        int x = Mathf.FloorToInt(player.position.x);
+        int y = Mathf.FloorToInt(player.position.y);
+
+        var c = gen.Sample(x, y);
+        if (c.inVillage) return AmbientZone.Aldea;
+        if (NearWater(x, y)) return AmbientZone.Agua;
+        if (c.level >= 2) return AmbientZone.Cumbre;
+        if (c.level == 1) return AmbientZone.Montana;
+        if (c.forestDensity > 0.55f) return AmbientZone.Bosque;
+        return AmbientZone.Pradera;
+    }
+    bool NearWater(int x, int y)
+    {
+        var gen = world.Gen;
+        if (gen.SampleTerrain(x, y).water) return true;
         
+        int r = Mathf.Max(1, waterDetectRadius);
+        for (int i = 0; i < 8; i++)
+        {
+            float ang = i * Mathf.PI / 4;
+            int sx = x + Mathf.RoundToInt(Mathf.Cos(ang) * r);
+            int sy = y + Mathf.RoundToInt(Mathf.Sin(ang) * r);
+            if (gen.SampleTerrain(sx, sy).water) return true;
+        }
+        return false;
+    }
+    void UpdateWeather()
+    {
+        if (!lluviaActiva)
+        {
+            if (raining)
+            {
+                raining = false;
+                dirty = true;
+            }
+            return;
+        }
+        float n = Mathf.PerlinNoise(Time.time / Mathf.Max(1f, climaCicloSegundos) + weatherOffset, 0.37);
+        float v = Mathf.InverseLerp(0.3f, 0.7f, n);
+        bool rainNow = raining ? v > lluviaUmbral - 0.05f : v > lluviaUmbral;
+
+        if (rainNow != raining)
+        {
+            raining = rainNow;
+            dirty = true;
+        }
+    }
+    void Apply()
+    {
+        int idx = Mathf.Clamp((int)zone, 0, zonas.Length - 1);
+        var z = zonas[idx];
+        if (z == null) return;  
+
+        bool rain = raining && z.permiteLluvia;
+
+        var wanted = new HashSet<GameObject>();
+        AddAll(wanted, z.efectosSoloNoche);
+        if (rain) AddAll(wanted, lluviaEfectos);
+
+        foreach (var go in allEffects) SetEffect(go, wanted.Contains(go));
+        
+        musicLayer.Set(z.musica, z.volumenMusica);
+        var amb = (isNight && z.ambienteNoche != null) ? z.ambienteNoche : z.ambienteDia;
+        ambientLayer.Set(amb, z.volumenAmbiente);
+        rainLayer.Set(rain ? lluviaSonido : null, lluviaVolumen);
+
+        tintTarget = z.tinte;
+    }
+
+    static void AddAll(HashSet<GameObject> set, GameObject[] list)
+    {
+        if (list == null) return;
+        foreach (var go int list)
+        if (go != null) set.Add(go);
+    }
 }
