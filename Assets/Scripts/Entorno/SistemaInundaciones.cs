@@ -73,7 +73,7 @@ public class ZonaInundable
 {
     public string idZona;
     public string nombreVisible;
-    public BoxCollider volumenZona;
+    public BoxCollider2D volumenZona;
     public Transform planoAgua;
 
     [Header("Alturas del Agua (Mundo Y)")]

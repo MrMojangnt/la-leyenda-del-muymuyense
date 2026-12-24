@@ -99,10 +99,10 @@ public class SistemaHuracan : MonoBehaviour
     //sincronizacion
 
     [SerializeField] private DirectorClima directorClimaRef;
-    [SerializeField] private float intervaloResincronizacion = 25f;
+    [SerializeField] private float intervaloResincronizacion = 0.25f;
 
     //trayectoria acotada
-    [Min(1f)] public float radioMaximoDesplazamiento = 0.25f;
+    [Min(1f)] public float radioMaximoDesplazamiento = 25f;
 
     private DirectorClima directorSuscrito;
     private PerfilClima ultimoPerfilEvaluado;
@@ -161,26 +161,27 @@ public class SistemaHuracan : MonoBehaviour
 
     private void Update()
     {
-        if (!huracanActivo) return;
-        if (DirectorClima.Instancia != null && DirectorClima.Instancia.climaPausado) return;
-
-        if (DirectorClima.Instancia != null && DirectorClima.Instancia.climaActual != null)
+        temporizadorResincronizacion -= Time.deltaTime;
+        if (temporizadorResincronizacion <= 0f)
         {
-            if (DirectorClima.Instancia.climaActual.tipo != TipoClima.Huracan)
+            temporizadorResincronizacion = intervaloResincronizacion;
+            SuscribirDirectorSiDisponible(forzarEvaluacion: false);
+
+            DirectorClima director = ResolverDirectorclima();
+            if (director != null && director.climaActual != ultimoPerfilEvaluado)
             {
-                Debug.LogWarning($"[SistemaHuracan] Desincronizado: DirectorClima ya esta en '{DirectorClima.Instancia.climaActual.name}' ({DirectorClima.Instancia.climaActual.tipo}) pero huracanActivo sigue en true.");
-                return;
+                EvaluarClima(director.climaActual);
             }
         }
 
+        if (!huracanActivo) return;
+        if (DirectorClima.Instancia != null && DirectorClima.Instancia.climaPausado) return;
+
         ActualizarProgresoYFase();
         ActualizarDireccionViento();
-
         ActualizarCentroHuracan();
-
         ActualizarRafagasViolentas();
         EvaluarEstructurasDestructibles();
-
         ActualizarGeneracionEscombros();
 
         temporizadorAnillosHuuracan += Time.deltaTime;
@@ -189,18 +190,19 @@ public class SistemaHuracan : MonoBehaviour
             temporizadorAnillosHuuracan = 0f;
             EmitirVisualesFaseHuracan();
         }
-        
+
         float fuerzaAudio = ObtenerFuerzaVientoEfectiva();
         if (rafagaViolentaActiva) fuerzaAudio *= multiplicadorRafaga;
         OnIntensidadAudioViento?.Invoke(Mathf.Clamp01(fuerzaAudio / vientoMaximoParaaudio));
-
     }
 
     private void EvaluarClima(PerfilClima perfil)
     {
+        ultimoPerfilEvaluado = perfil;
+
         if (perfil == null)
         {
-            FinalizarHuracan();
+            if (huracanActivo) FinalizarHuracan();
             return;
         }
 
@@ -209,14 +211,11 @@ public class SistemaHuracan : MonoBehaviour
         if (esHuracan && !huracanActivo)
         {
             IniciarHuracan(perfil);
+
         }
         else if (!esHuracan && huracanActivo)
-            {
-                FinalizarHuracan();
-            }
-        else if (!esHuracan)
         {
-            Debug.Log($"[SistemaHuracan] Perfil '{perfil.name}' (tipo: {perfil.tipo}) ignorado; huracanActivo={huracanActivo}");
+            FinalizarHuracan();
         }
     }
     protected  virtual void IniciarHuracan(PerfilClima perfil)
@@ -224,6 +223,8 @@ public class SistemaHuracan : MonoBehaviour
         huracanActivo = true;
 
         centroHuracanActual = objetivoCentral != null ? (Vector2) objetivoCentral.position : (Vector2)transform.position;
+
+        centroInicialHuracan = centroHuracanActual;
 
 
         tiempoTranscurrido = 0f;
@@ -354,7 +355,16 @@ public class SistemaHuracan : MonoBehaviour
         }
 
         float factorFase = faseActual == FaseHuracan.Alejamiento ? 1.35f : 0.75f;
-        centroHuracanActual += direccionVientoActual * (velocidadDesplazamientoCentro * factorFase * Time.deltaTime);
+        Vector2 candidato = centroHuracanActual + direccionVientoActual * (velocidadDesplazamientoCentro * factorFase * Time.deltaTime);
+
+        Vector2 offset = candidato - centroInicialHuracan;
+        if (offset.magnitude > radioMaximoDesplazamiento)
+        {
+            candidato = centroInicialHuracan + offset.normalized * radioMaximoDesplazamiento;
+            anguloBaseViento = Mathf.Repeat(anguloBaseViento + 180f, 360f);
+        }
+
+        centroHuracanActual = candidato;
     }
 
     public float ObtenerFuerzaVientoEfectiva()
