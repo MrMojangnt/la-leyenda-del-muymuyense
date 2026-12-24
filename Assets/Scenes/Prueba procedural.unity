@@ -236,8 +236,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 497040652}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -18.1, y: 15.5, z: -10}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -466,10 +466,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f620a61ac44d79f4ebe94c955e83f902, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Animaciones
-  idle: {fileID: 0}
-  walk: {fileID: 0}
-  run: {fileID: 0}
-  jump: {fileID: 0}
+  idle: {fileID: 2800000, guid: 5aa4f68e32845814baf8b67188a25a81, type: 3}
+  walk: {fileID: 2800000, guid: 9c0e5ecb5e2f10e498d3a0ee419173bb, type: 3}
+  run: {fileID: 2800000, guid: 4b5e916096aab7c49a4fb757bab045bc, type: 3}
+  jump: {fileID: 2800000, guid: b303a7b60acf33647b408d80cd73c6c0, type: 3}
   hurt: {fileID: 0}
   death: {fileID: 0}
   spriteRenderer: {fileID: 0}
@@ -495,7 +495,7 @@ Transform:
   m_GameObject: {fileID: 693098600}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 9, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -1569,10 +1569,10 @@ Tilemap:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 497040655}
   - {fileID: 693098603}
   - {fileID: 1650090614}
   - {fileID: 1509124755}
   - {fileID: 941764334}
   - {fileID: 90692318}
   - {fileID: 1476953012}
+  - {fileID: 497040655}

@@ -17,6 +17,10 @@ public class Animaciones : MonoBehaviour
     [SerializeField] private int frameHeight = 80;
     [SerializeField] private float pixelsPerUnit = 16f;
 
+    [Header("Tamaño de cuadro automatico")]
+    [SerializeField] private bool cuadrosCuadrados = true;
+    [SerializeField] private int filasDeLaHoja = 4;
+
     [Header("Entrada(opcional)")]
     [SerializeField] private bool leerTecladoDirecto = true;
 
@@ -28,10 +32,12 @@ public class Animaciones : MonoBehaviour
     [SerializeField] private float hurtFPS = 10f;
     [SerializeField] private float deathFPS = 8f;
 
-    [Header("Filas de direccion (desde arriba)")]
-    [SerializeField] private int upRow = 0;
-    [SerializeField] private int sideRow = 1;
-    [SerializeField] private int downRow = 2;
+    [Header("Filas de direccion (desde arriba, empienza en 0)")]
+    [SerializeField] private int filaAbajo = 0;
+    [SerializeField] private int filaArriba = 1;
+    [SerializeField] private int filaIzquierda = 2;
+    [SerializeField] private int filaDerecha = 3;
+
 
     private Sprite[][] idleFrames,walkFrames, runFrames, jumpFrames, hurtFrames, deathFrames;
 
@@ -42,8 +48,7 @@ public class Animaciones : MonoBehaviour
     private int currentFrame;
     private float timer;
 
-    private int currentRow = 2;
-    private bool facingLeft;
+    private int currentRow = 0;
 
     private bool playingAction;
     private bool isDead;
@@ -71,10 +76,9 @@ public class Animaciones : MonoBehaviour
         hurtFrames = LoadFrames(hurt);
         deathFrames = LoadFrames(death);
 
-        if (idle != null)
-        Debug.Log($"idle: {idle.width}x{idle.height} -> columnas {idle.width / frameWidth}, filas {idle.height / frameHeight}");
-        if (walk != null)
-        Debug.Log($"walk: {walk.width}x{walk.height} -> columnas {walk.width / frameWidth}, filas {walk.height / frameHeight}");
+        Resumen(idle, "idle");
+        Resumen(walk, "walk");
+        Resumen(run, "run");
 
         PlayAnimation("idle");
     }
@@ -107,21 +111,13 @@ public class Animaciones : MonoBehaviour
     private void UpdateDirection()
     {
         if(Mathf.Abs(moveInput.x) > Mathf.Abs(moveInput.y))
-        {
-            currentRow = sideRow;
-            facingLeft = moveInput.x < 0f;
-        }
+           currentRow = moveInput.x < 0f ? filaIzquierda : filaDerecha;
         else if (moveInput.y > 0.01f)
-        {
-            currentRow = upRow;
-            facingLeft = false;
-        }
+             currentRow = filaArriba;
         else if (moveInput.y < -0.01f)
-        {
-            currentRow = downRow;
-            facingLeft = false;
-        }
-        spriteRenderer.flipX = facingLeft;
+             currentRow = filaAbajo;
+
+        spriteRenderer.flipX = false;
     }
 
     private void SelectAnimation()
@@ -136,29 +132,43 @@ public class Animaciones : MonoBehaviour
     }
     private Sprite [][] LoadFrames(Texture2D texture)
     {
-        if (texture == null)
-        return null;
+        if (texture == null) return null;
 
-        int columns = texture.width / frameWidth;
-        int rows = texture.height / frameHeight;
+        int fw, fh;
+        TamanoCuadro(texture, out fw, out fh);
 
-        if (columns <= 0 || rows <= 0)
-        return null;
+        int columns = texture.width / fw;
+        int rows = texture.height / fh;
+        if (columns <= 0 || rows <= 0) return null;
 
-        Sprite [][] frames = new Sprite[rows][];
-
+        Sprite[][] frames = new Sprite[rows][];
         for (int row = 0; row < rows; row++)
         {
             frames[row] = new Sprite[columns];
             for (int col = 0; col < columns; col++)
             {
-                Rect rect = new Rect(col * frameWidth,
-                texture.height - (row + 1) * frameHeight,
-                frameWidth, frameHeight);
+                Rect rect = new Rect(col * fw, texture.height - (row + 1) * fh, fw, fh);
                 frames[row][col] = Sprite.Create(texture, rect, new Vector2(0.5f, 0.5f), pixelsPerUnit);
             }
         }
         return frames;
+    }
+    private void TamanoCuadro(Texture2D t, out int fw, out int fh)
+    {
+        fw = frameWidth;
+        fh = frameHeight;
+        if (cuadrosCuadrados && filasDeLaHoja > 0)
+        {
+            fh = t.height / filasDeLaHoja;
+            fw = fh;
+        }
+    }
+    private void Resumen(Texture2D t, string nombre)
+    {
+        if (t == null) return;
+        int fw, fh;
+        TamanoCuadro(t, out fw, out fh);
+        Debug.Log($"{nombre}: {t.width}x{t.height} -> cuadro {fw}x{fh},columnas {t.width / fw},  filas {t.height / fh}");
     }
 
     private Sprite[][] GetFramesForAnimation(string animation)
