@@ -41,11 +41,11 @@ MonoBehaviour:
   villageRadius: 12
   plazaRadius: 3
   grassTiles:
-  - {fileID: 11400000, guid: 7601efa714491cb2c8a0095f1afa954a, type: 2}
+  - {fileID: 11400000, guid: 1ac4de4394c000d4b80a9bcf090b7953, type: 2}
   waterTile: {fileID: 11400000, guid: 6b1d1d7686ea44a4ca47c3e8f050112b, type: 2}
   pathTile: {fileID: 11400000, guid: cda68b11f918c524e8d0a11f74103d37, type: 2}
   cliffTile: {fileID: 0}
-  cliffTile2: {fileID: 11400000, guid: 9dec5725eec73ba43a4e7a98a276a8d3, type: 2}
+  cliffTile2: {fileID: 0}
   flowers: []
   mushrooms: []
   pebbles: []
