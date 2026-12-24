@@ -34,9 +34,9 @@ public class Animaciones : MonoBehaviour
 
     [Header("Filas de direccion (desde arriba, empienza en 0)")]
     [SerializeField] private int filaAbajo = 0;
-    [SerializeField] private int filaArriba = 1;
-    [SerializeField] private int filaIzquierda = 2;
-    [SerializeField] private int filaDerecha = 3;
+    [SerializeField] private int filaArriba = 3;
+    [SerializeField] private int filaIzquierda = 1;
+    [SerializeField] private int filaDerecha = 2;
 
 
     private Sprite[][] idleFrames,walkFrames, runFrames, jumpFrames, hurtFrames, deathFrames;
@@ -57,6 +57,11 @@ public class Animaciones : MonoBehaviour
 
     private void Awake()
     {
+        filaAbajo = 0;
+        filaIzquierda = 1;
+        filaDerecha = 2;
+        filaArriba = 3;
+        
         if(spriteRenderer == null)
            spriteRenderer = GetComponentInChildren<SpriteRenderer>();
         
