@@ -1,5 +1,8 @@
 using System.Collections.Generic;
 using Unity.VisualScripting;
+using UnityEditor;
+using UnityEditor.Localization.Plugins.XLIFF.V12;
+using UnityEditor.Rendering;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -292,8 +295,104 @@ public class ChunkManager : MonoBehaviour
                 GameObject[] list;
                 switch (cell.biome)
                 {
-                    case Bioma.Nieva;
+                    case Bioma.Nieva:
+                      chance = settings.snowTreeChance;
+                      list = Has(settings.snowPineTrees) ? settings.snowPineTrees : settings.pineTrees;
+                      break;
+                    case Bioma.Montana;
+                      chance = settings.mountainTreeChance;
+                      list = settings.pineTrees;
+                      break;
+                    case Bioma.Playa:
+                      chance = settings.beachTreeChance;
+                      list = settings.beachTrees;
+                      break;
+                    case Bioma.Bosque:
+                      chance = Mathf.Lerp(settings.meadowTreeChance, settings.forestTreeChance, cell.forestDensity);
+                      list = ForestList(bx, by, cx, cy);
+                      break;
+                    default:
+                      chance = Mathf.Lerp(settings.meadowTreeChance, settings.forestTreeChance, cell.forestDensity);
+                      list = settings.broadleafTrees;
+                      break;
                 }
+                if (gen.H(bx, by, 102) > chance) continue;
+
+                if (!Has(list)) list = Has(settings.broadleafTrees) ? settings.broadleafTrees : settings.pineTrees;
+                if (!Has(list)) continue;
+
+                if (!FlatAround(cx, cy, cell.level)) continue;
+
+                var prefab = list[Mathf.Min(list.Length - 1, (int)(gen.H(bx, by, 104) * list.Length))];
+                Spawn(ch, prefab, CellBase(cx, cy), gen.H(bx, by, 105), true, TintFor(bx, by, cx, cy));
+            }
+        }
+    }
+
+    GameObject[] ForestList(int bx, int by, int cx, int cy)
+    {
+        float grove = gen.Grove(cx, cy);
+        float pineProb;
+        if (grove > settings.pineGroveThreshold) pineProb = 0.85f;
+        else if (grove < settings.broadleafGroveThreshold) pineProb = 0.10f;
+        else pineProb = 0.5f;
+
+        bool pine = gen.H(bx, by, 103) < pineProb;
+        return pine ? settings.pineTrees : settings.broadleafTrees;
+    }
+
+    Color TintFor(int bx, int by, int cx, int cy)
+    {
+        Color[] tints = settings.treeTints;
+        if (!Has(tints)) return Color.white;
+
+        float tone = gen.Tone(cx, cy);
+        int idx = Mathf.Min(tints.Length - 1, (int)(tone * tints.Length));
+        if (gen.H(bx, by, 106) < settings.tintRandom)
+            idx = Mathf.Min(tints.Length - 1, (int)(gen.H(bx, by, 107) * tints.Length));
+
+        return Color.Lerp(Color.white, tints[idx], settings.tintStrength);
+    }
+
+    void SpawnUnderstory(Chunk ch, Cell[,] cells, int x0, int y0, int n)
+    {
+        int B = Mathf.Max(2, settings.understoryBlock);
+        for (int by = WorldGen.FloorDiv(y0, B); by <= WorldGen.FloorDiv(y0 + n - 1, B); by++)
+        {
+            for (int bx = WorldGen.FloorDiv(x0, B); bx <= WorldGen.FloorDiv(x0 + n - 1, B); bx++)
+            {
+                int cx = bx * B + Mathf.Min(B - 1, (int)(gen.H(bx, by, 400) * B));
+                int cy = by * B + Mathf.Min(B - 1, (int)(gen.H(bx, by, 401) * B));
+                if (cx < x0 || cx >= x0 + n || cy < y0 || cy >= y0 + n) continue;
+
+                var cell = cells[cx - x0, cy - y0];
+                if (cell.water || cell.path || cell.inVillage || cell.level >= 1) continue;
+
+                float r = gen.H(bx, by, 402);
+                GameObject[] list = null;
+
+                if (cell.nearPath)
+                {
+                    if(Has(settings.smallRocks) && r < settings.smallRockChance) list = settings.smallRocks;
+                }
+                else if (cell.biome == Bioma.Bosque)
+                {
+                   float log = settings.logChance;
+                   float stump = log + settings.stumpChance;
+                   float bush = stump + settings.bushChance * cell.forestDensity;
+
+                   if (r < log) { if (Has(settings.logs)) list = settings.logs; }
+                   else if (r < stump) { if (Has(settings.stumps)) list = settings.stumps; }
+                   else if (r < bush) { if (Has(settings.bushes)) list = settings.bushes; }
+                }
+                else if (cell.biome == Bioma.Pradera)
+                {
+                    if (Has(settings.bushes) && r < settings.bushChance * 0.15f) list = settings.bushes;
+                }
+                if (!Has(list)) continue;
+
+                var prefab = list[Mathf.Min(list.Length - 1, (int)(gen.H(bx, by, 403) * list.Length))];
+                Spawn(ch, prefab, CellBase(cx, cy), gen.H(b))
             }
         }
     }
