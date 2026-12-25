@@ -1,8 +1,4 @@
 using System.Collections.Generic;
-using Unity.VisualScripting;
-using UnityEditor;
-using UnityEditor.Localization.Plugins.XLIFF.V12;
-using UnityEditor.Rendering;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -177,11 +173,11 @@ public class ChunkManager : MonoBehaviour
                 var cell = gen.Sample(wx, wy);
                 cells[x, y] = cell;
                 int i = x + y * n;
-                g[i] = PickGrass(wx, wy);
+                g[i] = PickGround(wx, wy, cell);
 
                 if (cell.water)
                 {
-                    w[i] = (cell.Frozen && settings.iceTile != null) ? settings.iceTile : settings.waterTile;
+                    w[i] = (cell.frozen && settings.iceTile != null) ? settings.iceTile : settings.waterTile;
                     continue;
                 }
 
@@ -226,7 +222,7 @@ public class ChunkManager : MonoBehaviour
             case Bioma.Bosque: if (Has(settings.forestFloorTiles)) list = settings.forestFloorTiles; break;
         }
 
-        if (!cell.water && cell.biome != Bioma.Nieve && cell.biome != Bioma.Playa)
+        if (!cell.water && cell.biome != Bioma.Nieve && cell.biome != Bioma.Playa
             && Has(settings.dirtTiles) && gen.Dirt(x, y) > settings.dirtPatchThreshold)
         {
             list = settings.dirtTiles;
@@ -262,7 +258,7 @@ public class ChunkManager : MonoBehaviour
             case Bioma.Nieve: return r < 0.04f ? RandTile(settings.snowDeco, x, y) : null;
             case Bioma.Playa: return r < 0.02f ? RandTile(settings.pebbles, x, y) : null;
             case Bioma.Montana: return r < 0.03f ? RandTile(settings.pebbles, x, y) : null;
-            case Bioma.Bosque;
+            case Bioma.Bosque:
                  if (cell.nearPath) return r < 0.08f ? RandTile(settings.pebbles, x, y) : null;
                  if (Has(settings.leafLitter) && r < 0.10f) return RandTile(settings.leafLitter, x, y);
                  return (r >= 0.10f && r < 0.14f) ? RandTile(settings.mushrooms, x, y) : null;
@@ -282,10 +278,10 @@ public class ChunkManager : MonoBehaviour
         int B = Mathf.Max(1, settings.treeBlock);
         for (int by = WorldGen.FloorDiv(y0, B); by <= WorldGen.FloorDiv(y0 + n - 1, B); by++)
         {
-            for (int bx = WorldGen.FloorDiv(x0, B); bx <= WorldGen.FloorDiv(y0 + n - 1, B); bx++)
+            for (int bx = WorldGen.FloorDiv(x0, B); bx <= WorldGen.FloorDiv(x0 + n - 1, B); bx++)
             {
-                int cx = bx * B * Mathf.Min(B - 1, (int)(gen.H(bx, by, 100) * B));
-                int cy = by * B * Mathf.Min(B - 1, (int)(gen.H(bx, by, 101) * B));
+                int cx = bx * B + Mathf.Min(B - 1, (int)(gen.H(bx, by, 100) * B));
+                int cy = by * B + Mathf.Min(B - 1, (int)(gen.H(bx, by, 101) * B));
                 if (cx < x0 || cx >= x0 + n || cy < y0 || cy >= y0 + n) continue;
 
                 var cell = cells[cx - x0, cy - y0];
@@ -295,11 +291,11 @@ public class ChunkManager : MonoBehaviour
                 GameObject[] list;
                 switch (cell.biome)
                 {
-                    case Bioma.Nieva:
+                    case Bioma.Nieve:
                       chance = settings.snowTreeChance;
                       list = Has(settings.snowPineTrees) ? settings.snowPineTrees : settings.pineTrees;
                       break;
-                    case Bioma.Montana;
+                    case Bioma.Montana:
                       chance = settings.mountainTreeChance;
                       list = settings.pineTrees;
                       break;
@@ -392,51 +388,74 @@ public class ChunkManager : MonoBehaviour
                 if (!Has(list)) continue;
 
                 var prefab = list[Mathf.Min(list.Length - 1, (int)(gen.H(bx, by, 403) * list.Length))];
-                Spawn(ch, prefab, CellBase(cx, cy), gen.H(b))
+                Spawn(ch, prefab, CellBase(cx, cy), gen.H(bx, by, 404), true, Color.white);
             }
         }
     }
 
     void SpawnRocks(Chunk ch, Cell[,] cells, int x0, int y0, int n)
     {
-        if (settings.bigRocks == null || settings.bigRocks.Length == 0) return;
         int B = Mathf.Max(2, settings.rockBlock);
-        for (int by = WorldGen.FloorDiv(y0, B); by <= WorldGen.FloorDiv(x0 + n - 1, B); by++)
-        for (int bx = WorldGen.FloorDiv(x0, B); bx <= WorldGen.FloorDiv(x0 + n - 1, B); bx++)
+        for (int by = WorldGen.FloorDiv(y0, B); by <= WorldGen.FloorDiv(y0 + n - 1, B); by++)
+        {
+            for (int bx = WorldGen.FloorDiv(x0, B); bx <= WorldGen.FloorDiv(x0 + n - 1, B); bx++)
             {
                 int cx = bx * B + Mathf.Min(B - 1, (int)(gen.H(bx, by, 300) * B));
                 int cy = by * B + Mathf.Min(B - 1, (int)(gen.H(bx, by, 301) * B));
                 if (cx < x0 || cx >= x0 + n || cy < y0 || cy >= y0 + n) continue;
 
                 var cell = cells[cx - x0, cy - y0];
-                if (cell.water || cell.path || cell.inVillage) continue;
+                if (cell.water || cell.path || cell.inVillage)  continue;
 
-                float chance = cell.level >= 1 ? 0.40f : 0.05f;
-                if ( gen.H(bx, by, 302) > chance) continue;
+                float chance;
+                GameObject[] list;
+                switch (cell.biome)
+                {
+                    case Bioma.Nieve:
+                         chance = settings.snowRockChance;
+                         list = Has(settings.snowRocks) ? settings.snowRocks : settings.bigRocks;
+                         break;
+                    case Bioma.Montana:
+                         chance = settings.mountainRockChance;
+                         list = Has(settings.mountainRocks) ? settings.mountainRocks : settings.bigRocks;
+                         break;
+                    case Bioma.Playa:
+                         chance = settings.meadowRockChance * 0.4f;
+                         list = Has(settings.meadowRocks) ? settings.meadowRocks : settings.bigRocks;
+                         break;
+                    default:
+                          chance = settings.meadowRockChance;
+                          list = Has(settings.meadowRocks) ? settings.meadowRocks : settings.bigRocks;
+                          break;
+                } 
+                if (!Has(list)) continue;
+                 
+                if (gen.H(bx, by, 302) > chance) continue;
                 if (!FlatAround(cx, cy, cell.level)) continue;
 
-                var prefab = settings.bigRocks[Mathf.Min(settings.bigRocks.Length - 1, (int) (gen.H(bx, by, 303) * settings.bigRocks.Length))];
+                var prefab = list[Mathf.Min(list.Length - 1, (int)(gen.H(bx, by, 303) * list.Length))];
                 Spawn(ch, prefab, CellBase(cx, cy), gen.H(bx, by, 304), true);
             }
-
+        }
     }
     void SpawnHouses(Chunk ch, int x0, int y0, int n)
     {
-        if (settings.houses == null || settings.houses.Length == 0) return;
+        if (!Has(settings.houses)) return;
         int R = settings.villageRegion;
         for (int ry = WorldGen.FloorDiv(y0, R); ry <= WorldGen.FloorDiv(y0 + n - 1, R); ry++)
-          for (int rx = WorldGen.FloorDiv(x0, R); rx <= WorldGen.FloorDiv(x0 + n - 1, R); rx++)
-          {
-            var v = gen.GetVillage(rx, ry);
-            if (!v.exists) continue;
-             foreach (var h in v.houses)
-             {
-                 if (h.x < x0 || h.x >= x0 + n || h.y < y0 || h.y >= y0 + n) continue;
-                 int idx = Mathf.Min(settings.houses.Length - 1, (int)(gen.H(h.x, h.y, 200) * settings.houses.Length));
-                 Spawn(ch, settings.houses[idx], CellBase(h.x, h.y), 0f, false);
-             }
-          }
-             
+        {
+            for (int rx = WorldGen.FloorDiv(x0, R); rx <= WorldGen.FloorDiv(x0 + n - 1, R); rx++)
+            {
+                var v = gen.GetVillage(rx, ry);
+                if (!v.exists) continue;
+                foreach (var h in v.houses)
+                {
+                    if (h.x < x0 || h.x >= x0 + n || h.y < y0 || h.y >= y0 + n) continue;
+                    int idx = Mathf.Min(settings.houses.Length - 1, (int)(gen.H(h.x, h.y, 200) * settings.houses.Length));
+                    Spawn(ch, settings.houses[idx], CellBase(h.x, h.y), 0f, false);
+                }
+            }
+        }
 
     }
     bool FlatAround(int x, int y, int level)
@@ -454,6 +473,11 @@ public class ChunkManager : MonoBehaviour
         return groundMap.CellToWorld(new Vector3Int(x, y, 0)) + new Vector3(0.05f, 0.1f, 0f);
     }
     GameObject Spawn(Chunk ch, GameObject prefab, Vector3 pos, float variation, bool variate)
+    {
+        return Spawn(ch, prefab, pos, variation, variate, Color.white);
+    } 
+
+    GameObject Spawn(Chunk ch, GameObject prefab, Vector3 pos, float variation, bool variate, Color tint)
     {
         GameObject go;
         Stack<GameObject> st;
@@ -475,12 +499,13 @@ public class ChunkManager : MonoBehaviour
             {
                 sr.flipX = variation < 0.5f;
                 float br = 0.9f + 0.1f * Mathf.Repeat(variation * 7.31f, 1f);
-                sr.color = new Color(br, br, br, 1f);
+                sr.color = new Color(tint.r * br, tint.g * br, tint.b * br, 1f);
             }
         }
         ch.objs.Add(new Spawned { go = go, prefab = prefab });
         return go;
     }
+
 
     [ContextMenu("Regenerate")]
     public void Regenerate()
