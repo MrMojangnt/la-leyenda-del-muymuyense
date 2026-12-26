@@ -1,4 +1,6 @@
+using System;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.Tilemaps;
 
 [CreateAssetMenu(fileName = "WorldSettings", menuName = "World/World Settings")]
@@ -24,6 +26,17 @@ public class WorldSettings : ScriptableObject
     [Range(0f, 1f)] public float plateau1 = 0.60f;
     [Range(0f, 1f)] public float plateau2 = 0.74f;
 
+    [Header("Clima y bioma")]
+    [Tooltip("Tamano de las zonas frias y calidas. Menor = zonas mas grandes")]
+    public float temperatureScale = 0.006f;
+    [Tooltip("Cuanto enfria la altura. Mas alto = mas nieve enb las montanas")]
+    [Range(0f, 1f)] public float coolingByElevation = 0.5f;
+    [Range(-0.5f, 0.5f)] public float temperatureOffset = 0f;
+    [Tooltip("Por debajo de este temperatura hay nieve")]
+    [Range(0f, 1f)] public float snowTemperature = 0.36f;
+    public bool useBeaches = true;
+    [Range(0f, 0.2f)] public float beachWidth = 0.03f;
+
     [Header("Rios y senderos")]
     public float riverScale = 0.010f;
     [Range(0f, 0.1f)] public float riverWidth = 0.012f;
@@ -37,8 +50,36 @@ public class WorldSettings : ScriptableObject
     [Range(0f, 1f)] public float forestTreeChance = 0.75f;
     [Range(0f, 1f)] public float meadowTreeChance = 0.04f;
     [Range(0f, 1f)] public float mountainTreeChance = 0.30f;
+    [Range(0f, 1f)] public float snowTreeChance = 0.18f;
+    [Range(0f, 1f)] public float beachTreeChance = 0.03f;
     public int rockBlock = 5;
+    [Range(0f, 1f)] public float meadowRockChance = 0.05f;
+    [Range(0f, 1f)] public float mountainRockChance = 0.40f;
+    [Range(0f, 1f)] public float snowRockChance = 0.30f;
     [Range(0f, 1f)] public float grassVariantChance = 0.25f;
+
+    [Header("Bosque denso")]
+    [Tooltip("Ancho del borde entre bosque y claro. Menor = bosque mas definido")]
+    [Range(0.04f, 0.4f)] public float forestEdgeWidth = 0.18f;
+    [Tooltip("Por encima de este valor el bosque es casi todo pinos")]
+    [Range(0f, 1f)] public float pineGroveThreshold = 0.56f;
+    [Tooltip("Por debajo de este valor el bosque es casi todo hoja ancha. Entre los dos: mezcla")]
+    [Range(0f, 1f)] public float broadleafGroveThreshold = 0.44f;
+    [Tooltip("Tonos que se mezclan sobre los arboles (olivo, verde oscuro, lima...). Vacio = sin tono")]
+    public Color[] treeTints;
+    [Range(0f, 1f)] public float tintStrength = 0.35f;
+    [Tooltip("Cuantas veces el ancho del camino se despeja de arboles")]
+    [Range(1f, 6f)] public float trailClearance = 3f;
+    [Tooltip("Parches de tierra: menor = mas tierra")]
+    [Range(0f, 1f)] public float dirtPatchThreshold = 0.72f;
+
+    [Header ("Sotobosque")]
+    public int understoryBlock = 3;
+    [Range(0f, 1f)] public float bushChance = 0.45f;
+    [Range(0f, 0.2f)] public float logChance = 0.02f;
+    [Range(0f, 0.2f)] public float stumpChance = 0.02f;
+    [Tooltip("Piedra pequenas junto a los caminos")]
+    [Range(0f, 1f)] public float smallRockChance = 0.10f;
 
     [Header("Aldeas")]
     public int villageRegion = 96;
@@ -46,21 +87,20 @@ public class WorldSettings : ScriptableObject
     public float villageRadius = 12f;
     public float plazaRadius = 3f;
 
-    [Header("Tiles")]
-    [Tooltip("El primero es el pasto comun; el resto son variantes")]
+    [Header("Tiles de suelo")]
+    [Tooltip("El primero es el paso comun; el resto son variantes")]
     public TileBase[] grassTiles;
-    public TileBase waterTile;
-    public TileBase pathTile;
-    public TileBase cliffTile;
+    [Tooltip("Opcional: suelo de nieve. Vacio = usa el pasto")]
+    public TileBase[] snowTiles;
+    [Tooltip("Opcional: arena de playa. Vacio = usa el pasto")]
+    public TileBase[] sandTiles;
+    [Tooltip("Opcional: suelo de montana (tierra, roca). Vacio = usa el pasto")]
+    public TileBase[] mountainGroundTiles;
+    [Tooltip("Opcional: suelo oscuro de bosque (hojas, tierra con pasto). Vacio = usa el pasto")]
+    public TileBase[] forestFloorTiles;
+    [Tooltip("Opcional: parches de tierra. Vacio = sin parches")]
+    public TileBase[] dirtTiles;
 
-    public TileBase cliffTile2;
-    public TileBase[] flowers;
-    public TileBase[] mushrooms;
-    public TileBase[] pebbles;
+    [Header("Tiles de agua y relieve")]
 
-    [Header("Prefabs (pivote en la base del sprite)")]
-    public GameObject[] broadleafTrees;
-    public GameObject[] pineTrees;
-    public GameObject[] bigRocks;
-    public GameObject[] houses;
 }

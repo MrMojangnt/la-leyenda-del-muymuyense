@@ -1,11 +1,21 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+public enum Bioma
+{
+    Pradera,
+    Bosque,
+    Montana,
+    Nieve,
+    Playa
+}
+
 public struct Cell
 {
-    public float elevation, moisture, forestDensity;
+    public float elevation, moisture, temperature, forestDensity;
     public int level;
-    public bool water, path, inVillage;
+    public bool water, path, nearPath, inVillage, frozen;
+    public Bioma biome;
 }
 
 public struct Village
@@ -19,7 +29,7 @@ public struct Village
 public class WorldGen
 {
     readonly WorldSettings s;
-    readonly Vector2 oE, oM, oWx, oWy, oR, oT, oC, oP;
+    readonly Vector2 oE, oM, oWx, oWy, oR, oT, oC, oP, oTm, oG, oTi, oD;
     readonly Dictionary<Vector2Int, Village> villages = new Dictionary<Vector2Int, Village>();
 
     public WorldGen(WorldSettings settings)
@@ -28,12 +38,14 @@ public class WorldGen
         var r = new System.Random(s.seed);
         oE = RandOff(r); oM = RandOff(r); oWx = RandOff(r); oWy = RandOff(r);
         oR = RandOff(r); oT = RandOff(r); oC = RandOff(r); oP = RandOff(r);
+        oTm = RandOff(r);
+        oG = RandOff(r); oTi = RandOff(r); oD = RandOff(r);
     }
     static Vector2 RandOff(System.Random r) => new Vector2(r.Next(100, 1000), r.Next(100, 1000));
     
     public static int FloorDiv(int a, int b) => Mathf.FloorToInt(a / (float)b);
 
-    public float H(int x, int y, int salt)
+    public float H(int x, int y, int salt) 
     {
         unchecked
         {
@@ -57,6 +69,10 @@ public class WorldGen
     float Contrast(float v) => Mathf.Clamp01((v - 0.5f) * s.contrast + 0.5f);
 
     public float Patch(int x, int y) => Mathf.PerlinNoise(x * 0.12f + oP.x, y * 0.12f + oP.y);
+    static float Stretch(float v) => Mathf.Clamp01((v - 0.5f) * 2.2f + 0.5f);
+    public float Grove(int x, int y) => Stretch(Fbm(x, y, s.groveScale, oG, 2));
+    public float Tone(int x, int y) => Stretch(Fbm(x, y, s.tintScale, oTi, 2));
+    public float Dirt(int x, int y) => Stretch(Fbm(x, y, 0.05f, oD, 3)); 
 
     public Cell SampleTerrain(int x, int y)
     {
@@ -66,6 +82,12 @@ public class WorldGen
         var c = new Cell();
         c.elevation = Contrast(Fbm(wx, wy, s.elevationScale, oE, 4));
         c.moisture = Contrast(Fbm(x, y, s.moistureScale, oM, 3));
+
+        float tn = Contrast(Fbm(x, y, s.temperatueScale, oTm, 3));
+        c.temperature = Mathf.Clamp01(
+            tn * (1f - s.coolingByElevation) +
+            (1f - c.elevation) * s.coolingByElevation +
+            s.temperatureOffset);
 
         c.water = c.elevation < s.waterLevel;
         c.level = c.water ? 0 : (c.elevation < s.plateau1 ? 0 : (c.elevation < s.plateau2 ? 1 : 2));
@@ -79,15 +101,37 @@ public class WorldGen
             }
             else
             {
-                float tn = Fbm(wx, wy, s.trailScale, oT, 2);
-                if (Mathf.Abs(tn - 0.5f) < s.trailWidth) c.path = true;
+                float tr = Fbm(wx, wy, s.trailScale, oT, 2);
+                float dtr = Mathf.Abs(tr - 0.5f);
+                if(dtr < s.trailWidth) c.path = true;
+                else if (dtr < s.trailWidth * s.trailClearance) c.nearPath = true;
             }
         }
         float clearing = Mathf.PerlinNoise(x * 0.07f + oC.x, y * 0.07f + oC.y);
+        float ew = s.forestEdgeWidth;
         float f = Mathf.InverseLerp(s.forestMoisture - 0.08f, s.forestMoisture + 0.10f, c.moisture);
         c.forestDensity = Mathf.SmoothStep(0f, 1f, f) * Mathf.Lerp(0.6f, 1f, clearing);
+
+        c.frozen = c.water && c.temperature < s.snowTemperature;
+        c.biome = Classify(c);
         return c;
     }
+
+    Bioma Classify(Cell c)
+    {
+        if (c.water) return Bioma.Pradera;
+        if (c.temperature < s.snowTemperature) return Bioma.Nieve;
+        if (c.level >= 1) return Bioma.Montana;
+        if (s.useBeaches && c.elevation < s.waterLevel + s.beachWidth) return Bioma.Playa;
+        if (c.forestDensity > 0.5f) return Bioma.Bosque;
+        return Bioma.Pradera;
+    }
+
+    static bool Habitable(Cell c)
+    {
+        return !c.water && c.level == 0 && (c.biome == Bioma.Pradera || c.biome == Bioma.Bosque)
+    }
+
     public Cell Sample(int x, int y)
     {
         var c = SampleTerrain(x, y);
