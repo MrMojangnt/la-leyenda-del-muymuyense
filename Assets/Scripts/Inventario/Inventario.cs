@@ -40,6 +40,8 @@ public class Inventario : MonoBehaviour
         }
 
         InventarioAbierto = false;
+
+        SetearInventario();
     }
 
     private void Update()
@@ -89,26 +91,30 @@ public class Inventario : MonoBehaviour
         if (jugador == null) return;
         if (InventarioAbierto == true) return;
         if (PanelBolsaInventario == null) return;
+        if (cambiandoItem == true) return;
 
-        PanelBolsaInventario.enabled = true;
         InventarioAbierto = true;
-
         originalSpeed = jugador._speed;
         jugador._speed = 0f;
 
-        SetearInventario();
+        StartCoroutine(AbrirInventarioAnimado());
     }
 
     public void CerrarInventario(mainCharacter jugador)
     {
         if (jugador == null) return;
-
-        if (InventarioAbierto == false) return;
-
+        if(InventarioAbierto == false) return;
         if (PanelBolsaInventario == null) return;
+        if (cambiandoItem == true) return;
 
-        PanelBolsaInventario.enabled = false;
-        InventarioAbierto = false;
+        StartCoroutine(CerrarInventarioAnimado());
+    }
+
+    private IEnumerator AbrirInventarioAnimado()
+    {
+        cambiandoItem = true;
+
+        PanelBolsaInventario.enabled = true;
 
         if (iconoItem != null)
         {
@@ -120,7 +126,55 @@ public class Inventario : MonoBehaviour
             textoCantidadItem.text = "";
         }
 
-        jugador._speed = originalSpeed;
+        if (spritesBolsaInventario != null && spritesBolsaInventario.Length > 0)
+        {
+            for (int i = 0; i < spritesBolsaInventario.Length; i++)
+            {
+                if (spritesBolsaInventario[i] != null)
+                {
+                    PanelBolsaInventario.sprite = spritesBolsaInventario[i];
+                }
+
+                yield return new WaitForSeconds(tiempoPorFrameInventario);
+            }
+        }
+
+        cambiandoItem = false;
+        SetearInventario();
+    }
+
+    private IEnumerator CerrarInventarioAnimado()
+    {
+        cambiandoItem = true;
+
+        if (iconoItem != null)
+        {
+            iconoItem.enabled = false;
+        }
+
+        if (textoCantidadItem != null)
+        {
+            textoCantidadItem.text = "";
+        }
+
+        if (spritesBolsaInventario != null && spritesBolsaInventario.Length > 0)
+        {
+            for (int i = spritesBolsaInventario.Length - 1; i >= 0; i--)
+            {
+                PanelBolsaInventario.sprite = spritesBolsaInventario[i];
+                yield return new WaitForSeconds(tiempoPorFrameInventario);
+            }
+        }
+
+        PanelBolsaInventario.enabled = false;
+        InventarioAbierto = false;
+
+        if (player != null)
+        {
+            player._speed = originalSpeed;
+        }
+
+        cambiandoItem = false;
     }
 
     public void IrAItemAnterior()
