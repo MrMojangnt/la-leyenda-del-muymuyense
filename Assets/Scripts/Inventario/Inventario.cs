@@ -20,6 +20,8 @@ public class Inventario : MonoBehaviour
     public TMP_Text textoCantidadItem;
     public Sprite[] spritesBolsaInventario;
 
+    [SerializeField] public mainCharacter player;
+
     private float tiempoPorFrameInventario = 0.04f;
 
     private int maxSlots = 16;
@@ -34,7 +36,7 @@ public class Inventario : MonoBehaviour
     {
         if (PanelBolsaInventario != null)
         {
-            PanelBolsaInventario.enabled = true;
+            PanelBolsaInventario.enabled = false;
         }
 
         InventarioAbierto = false;
@@ -42,11 +44,6 @@ public class Inventario : MonoBehaviour
 
     private void Update()
     {
-        if (InventarioAbierto == false)
-        {
-            return;
-        }
-
         if (cambiandoItem == true)
         {
             return;
@@ -58,24 +55,40 @@ public class Inventario : MonoBehaviour
             return;
         }
 
-        if (teclado.iKey.wasPressedThisFrame == true)
+        if (teclado.eKey.wasPressedThisFrame && InventarioAbierto == false)
+        {
+            AbrirInventario(player);
+        }
+
+        if (InventarioAbierto == false)
+        {
+            return;
+        }
+
+        if (teclado.escapeKey.wasPressedThisFrame && InventarioAbierto == true)
+        {
+            CerrarInventario(player);
+        }
+
+        if (teclado.iKey.wasPressedThisFrame == true && InventarioAbierto == true)
         {
             IrAItemAnterior();
             return;
         }
 
-        if (teclado.pKey.wasPressedThisFrame == true)
+        if (teclado.pKey.wasPressedThisFrame == true && InventarioAbierto == true)
         {
             IrAItemSiguiente();
             return;
         }
+
     }
 
     public void AbrirInventario(mainCharacter jugador)
     {
         if (jugador == null) return;
         if (InventarioAbierto == true) return;
-        if (PanelBolsaInventario == true) return;
+        if (PanelBolsaInventario == null) return;
 
         PanelBolsaInventario.enabled = true;
         InventarioAbierto = true;
@@ -84,6 +97,30 @@ public class Inventario : MonoBehaviour
         jugador._speed = 0f;
 
         SetearInventario();
+    }
+
+    public void CerrarInventario(mainCharacter jugador)
+    {
+        if (jugador == null) return;
+
+        if (InventarioAbierto == false) return;
+
+        if (PanelBolsaInventario == null) return;
+
+        PanelBolsaInventario.enabled = false;
+        InventarioAbierto = false;
+
+        if (iconoItem != null)
+        {
+            iconoItem.enabled = false;
+        }
+
+        if (textoCantidadItem != null)
+        {
+            textoCantidadItem.text = "";
+        }
+
+        jugador._speed = originalSpeed;
     }
 
     public void IrAItemAnterior()
@@ -217,6 +254,40 @@ public class Inventario : MonoBehaviour
         return true;
     }
 
+    public bool QuitarItemActual(int cantidad)
+    {
+        if (cantidad <= 0) return false;
+
+        SlotInventario slotActual = ObtenerSlotActual();
+        if (slotActual == null) return false;
+
+        if (slotActual.cantidad < cantidad) return false;
+
+        slotActual.cantidad -= cantidad;
+
+        if (slotActual.cantidad <= 0)
+        {
+            slots.RemoveAt(indiceItemSelected);
+
+            if (indiceItemSelected >= slots.Count)
+            {
+                indiceItemSelected = slots.Count - 1;
+            }
+
+            if (indiceItemSelected < 0)
+            {
+                indiceItemSelected = 0;
+            }
+        }
+
+        if (InventarioAbierto == true)
+        {
+            SetearInventario();
+        }
+
+        return true;
+    }
+
     private IEnumerator CambiarSlot(int nuevoIndice)
     {
         cambiandoItem = true;
@@ -233,7 +304,7 @@ public class Inventario : MonoBehaviour
 
         if (PanelBolsaInventario != null && spritesBolsaInventario != null && spritesBolsaInventario.Length > 0)
         {
-            for (int i = spritesBolsaInventario.Length -1; i >=0; i--)
+            for (int i = spritesBolsaInventario.Length - 1; i >= 0; i--)
             {
                 PanelBolsaInventario.sprite = spritesBolsaInventario[i];
                 yield return new WaitForSeconds(tiempoPorFrameInventario);
@@ -242,9 +313,9 @@ public class Inventario : MonoBehaviour
 
         indiceItemSelected = nuevoIndice;
 
-        if(PanelBolsaInventario != null && spritesBolsaInventario != null && spritesBolsaInventario.Length > 0)
+        if (PanelBolsaInventario != null && spritesBolsaInventario != null && spritesBolsaInventario.Length > 0)
         {
-            for(int i = 0; i< spritesBolsaInventario.Length; i++)
+            for (int i = 0; i < spritesBolsaInventario.Length; i++)
             {
                 PanelBolsaInventario.sprite = spritesBolsaInventario[i];
                 yield return new WaitForSeconds(tiempoPorFrameInventario);
@@ -287,9 +358,41 @@ public class Inventario : MonoBehaviour
                 textoCantidadItem.text = "";
             }
 
-            if (PanelBolsaInventario != null && spritesBolsaInventario.Length > 0)
+            if (PanelBolsaInventario != null && spritesBolsaInventario != null && spritesBolsaInventario.Length > 0)
             {
                 PanelBolsaInventario.sprite = spritesBolsaInventario[0];
+            }
+
+            return;
+        }
+        
+        if (PanelBolsaInventario != null && spritesBolsaInventario != null && spritesBolsaInventario.Length > 0)
+        {
+            PanelBolsaInventario.sprite = spritesBolsaInventario[spritesBolsaInventario.Length -1];
+        }
+
+        if (iconoItem != null)
+        {
+            if (slotActual.item.iconoItem != null)
+            {
+                iconoItem.sprite = slotActual.item.iconoItem;
+                iconoItem.enabled = true;
+            }
+            else
+            {
+                iconoItem.enabled = false;
+            }
+        }
+
+        if (textoCantidadItem != null)
+        {
+            if (slotActual.cantidad > 1)
+            {
+                textoCantidadItem.text = $"{slotActual.cantidad.ToString()} / {slotActual.item.cantidadMaximaStackeable}";
+            }
+            else
+            {
+                textoCantidadItem.text = "";
             }
         }
     }
