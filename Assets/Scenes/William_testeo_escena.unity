@@ -6475,6 +6475,84 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 4b430794b950de25998bc546b9345501, type: 3}
+--- !u!1 &1844236046
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1844236048}
+  - component: {fileID: 1844236047}
+  m_Layer: 0
+  m_Name: Inundacionprueba
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!61 &1844236047
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1844236046}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 1, y: 1}
+  m_EdgeRadius: 0
+--- !u!4 &1844236048
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1844236046}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -186.9538, y: 15.01728, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1934611221
 GameObject:
   m_ObjectHideFlags: 0
@@ -13870,6 +13948,7 @@ GameObject:
   - component: {fileID: 2044515812}
   - component: {fileID: 2044515818}
   - component: {fileID: 2044515819}
+  - component: {fileID: 2044515820}
   m_Layer: 0
   m_Name: GestorEntorno
   m_TagString: Untagged
@@ -14043,6 +14122,9 @@ MonoBehaviour:
   seguirObjetivoCentral: 0
   velocidadDesplazamientoCentro: 1.6
   centroHuracanActual: {x: 0, y: 0}
+  directorClimaRef: {fileID: 0}
+  intervaloResincronizacion: 0.25
+  radioMaximoDesplazamiento: 25
 --- !u!114 &2044515814
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14343,6 +14425,97 @@ MonoBehaviour:
   volumenActualNormal: 0
   volumenActualInfernal: 0
   distanciaFuegoMasCercano: 3.4028235e+38
+--- !u!114 &2044515820
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2044515811}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8dcc7e953f77a843836f8f7f277f41f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SistemaInundaciones
+  motorActivo: 1
+  pausarSiClimaPausa: 1
+  validarZonaAlIniciar: 1
+  maxRegistroHistorial: 40
+  maxEventosSimultaneos: 3
+  saturacionSueloGlobal: 0
+  tasaAporteLluviaBase: 0.015
+  tasaAporteTormenta: 0.055
+  tasaAporteHuracan: 0.14
+  tasaEvaporacionBase: 0.01
+  multiplicadorEvaporacionSequia: 2.5
+  reduccionDrenajePorSaturacion: 0.65
+  velocidadInterpolacionPlanoAgua: 3
+  habilitarEventosPropios: 1
+  intervaloEvaluacionMin: 45
+  intervaloEvaluacionMax: 110
+  probabilidadBaseDesborde: 0.22
+  bonoProbabiliddadPorSaturacion: 0.35
+  duracionEventoMin: 25
+  duracionEventoMax: 65
+  tasaInyeccionDesbordeMin: 0.06
+  tasaInyeccionDesbordeMax: 0.16
+  umbralHumedo: 0.05
+  umbralEncharcamiento: 0.18
+  umbralInundacionModerada: 0.42
+  umbralInundacionSevera: 0.7
+  umbralDesbordeCritico: 0.9
+  habilitarLodoAlDrenar: 1
+  generacionLodoAlDrenar: 0.75
+  multiplicadorVelocidadEnLodo: 0.72
+  habilitarDanoAElementos: 1
+  umbralSaludEstresHidrico: 0.75
+  umbralSaludDanado: 0.35
+  multiplicadorDanoCosechas: 1.25
+  multiplicadorDanoVegetacion: 0.85
+  multiplicadorDanoEstructuras: 0.6
+  velocidadApagadoFuego: 5
+  profundidadInicioFrenado: 0.2
+  profundidadNado: 1.2
+  profundidadActual: 1.75
+  multiplicadorVelocidadMinimoAgua: 0.35
+  danoAhogamientoPorSegundo: 8
+  zonasInundables:
+  - idZona: 1
+    nombreVisible: 
+    volumenZona: {fileID: 2111027618}
+    planoAgua: {fileID: 973374440}
+    alturaBaseSeca: 0
+    alturaMaximaInundacion: 0
+    desactivarPlanoSiSeco: 0
+    multiplicadorAcumulacion: 0
+    tasaDrenajeBase: 0
+    tasaSecadoLodo: 0
+    esZonaDeRio: 0
+    propensaADesborde: 0
+    direccionCorriente: {x: 0, y: 0, z: 0}
+    fuerzaCorrienteBase: 0
+    nivelNormalizado: 0
+    alturaActualAgua: 0
+    alturaMaximaRegistrada: 0
+    nivelLodoResidual: 0
+    severidadActual: 0
+    tiempoInundadaContinua: 0
+  elementosAfectados: []
+  intensidadLluviaExterna: 0
+  intensidadTormentaExterna: 0
+  intensidadHuracanExterna: 0
+  sequiaActivaExterno: 0
+  tiempoHastaProximaEvaluacion: 0
+  aporteAguaGlobalActual: 0
+  evaporacionGlobalActual: 0
+  riesgoInundacionActual: 0
+  zonasInundadasCount: 0
+  eventosActivosCount: 0
+  elementosEnEstresCount: 0
+  totalEventosInundacionDisparados: 0
+  totalElementosPerdidos: 0
+  totalFuegosApagados: 0
+  severidadMaximaActual: 0
 --- !u!114 &2082775106 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8961434236377608523, guid: 38b8c265eb2a470bca69ceecc2ded282, type: 3}
@@ -14368,6 +14541,7 @@ GameObject:
   - component: {fileID: 2111027615}
   - component: {fileID: 2111027617}
   - component: {fileID: 2111027616}
+  - component: {fileID: 2111027618}
   m_Layer: 0
   m_Name: Torres
   m_TagString: Untagged
@@ -17156,6 +17330,52 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 0
+--- !u!61 &2111027618
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2111027611}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: -97.5, y: 15.5}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 195, y: 31}
+  m_EdgeRadius: 0
 --- !u!1 &2117105944
 GameObject:
   m_ObjectHideFlags: 0
@@ -17684,3 +17904,4 @@ SceneRoots:
   - {fileID: 2117105946}
   - {fileID: 835241735}
   - {fileID: 2044515817}
+  - {fileID: 1844236048}
