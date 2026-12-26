@@ -1,6 +1,4 @@
-using System;
 using UnityEngine;
-using UnityEngine.Rendering;
 using UnityEngine.Tilemaps;
 
 [CreateAssetMenu(fileName = "WorldSettings", menuName = "World/World Settings")]
@@ -72,6 +70,11 @@ public class WorldSettings : ScriptableObject
     [Range(1f, 6f)] public float trailClearance = 3f;
     [Tooltip("Parches de tierra: menor = mas tierra")]
     [Range(0f, 1f)] public float dirtPatchThreshold = 0.72f;
+    [Tooltip("Tamanos de las zonas de pinos y de hojas ancha. Menor = zonas mas grandes")]
+    public float groveScale = 0.02f;
+    [Tooltip("Probabilidad de que un arbol tome un tono al azar en vez del de su zona")]
+    [Range(0f, 1f)] public float tintRandom = 0.25f;
+    public float tintScale = 0.04f;
 
     [Header ("Sotobosque")]
     public int understoryBlock = 3;
@@ -102,5 +105,45 @@ public class WorldSettings : ScriptableObject
     public TileBase[] dirtTiles;
 
     [Header("Tiles de agua y relieve")]
+    public TileBase waterTile;
+    [Tooltip("Opcional: agua congelada en zonas frias")]
+    public TileBase iceTile;
+    public TileBase pathTile;
+    public TileBase cliffTile;
+    public TileBase cliffTile2;
+
+    [Header("Tiles de decoracion")]
+    public TileBase[] flowers;
+    public TileBase[] mushrooms;
+    public TileBase[] pebbles;
+    [Tooltip("Decoracion sobre la nieve (ramitas, piedras con nieve)")]
+    public TileBase[] snowDeco;
+    [Tooltip("Hojas y ramitas sobre el suelo del blosque")]
+    public TileBase[] leafLitter;
+
+    [Header("Prefabs de arboles (pivote en la base del sprite)")]
+    public GameObject[] broadleafTrees;
+    public GameObject[] pineTrees;
+    [Tooltip("Opcional: pinos nevados. Vacio = usa los pinos normales")]
+    public GameObject[] snowPineTrees;
+    [Tooltip("Opcional: palmeras u otros arboles de playa")]
+    public GameObject[] beachTrees;
+
+    [Header("Prefabs de rocas")]
+    [Tooltip("Rocas generales. Se usan cuando la lista de un bioma esta vacia")]
+    public GameObject[] bigRocks;
+    public GameObject[] meadowRocks;
+    public GameObject[] mountainRocks;
+    public GameObject[] snowRocks;
+
+    [Header("Prefabs de sotobosque")]
+    public GameObject[] bushes;
+    public GameObject[] logs;
+    public GameObject[] stumps;
+    [Tooltip("Piedras pequenas para los bordes de los caminos")]
+    public GameObject[] smallRocks;
+
+    [Header("Prefabs de casas")]
+    public GameObject[] houses;
 
 }

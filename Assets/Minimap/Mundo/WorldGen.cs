@@ -83,7 +83,7 @@ public class WorldGen
         c.elevation = Contrast(Fbm(wx, wy, s.elevationScale, oE, 4));
         c.moisture = Contrast(Fbm(x, y, s.moistureScale, oM, 3));
 
-        float tn = Contrast(Fbm(x, y, s.temperatueScale, oTm, 3));
+        float tn = Contrast(Fbm(x, y, s.temperatureScale, oTm, 3));
         c.temperature = Mathf.Clamp01(
             tn * (1f - s.coolingByElevation) +
             (1f - c.elevation) * s.coolingByElevation +
@@ -109,7 +109,7 @@ public class WorldGen
         }
         float clearing = Mathf.PerlinNoise(x * 0.07f + oC.x, y * 0.07f + oC.y);
         float ew = s.forestEdgeWidth;
-        float f = Mathf.InverseLerp(s.forestMoisture - 0.08f, s.forestMoisture + 0.10f, c.moisture);
+        float f = Mathf.InverseLerp(s.forestMoisture - ew * 0.45f, s.forestMoisture + ew * 0.55f, c.moisture);
         c.forestDensity = Mathf.SmoothStep(0f, 1f, f) * Mathf.Lerp(0.6f, 1f, clearing);
 
         c.frozen = c.water && c.temperature < s.snowTemperature;
@@ -129,7 +129,7 @@ public class WorldGen
 
     static bool Habitable(Cell c)
     {
-        return !c.water && c.level == 0 && (c.biome == Bioma.Pradera || c.biome == Bioma.Bosque)
+        return !c.water && c.level == 0 && (c.biome == Bioma.Pradera || c.biome == Bioma.Bosque);
     }
 
     public Cell Sample(int x, int y)
@@ -163,7 +163,7 @@ public class WorldGen
                 ry * size + margin + (int)(H(rx, ry, 13) * (size - 2 * margin)));
 
             var tc = SampleTerrain(center.x, center.y);
-            if (!tc.water && tc.level == 0)
+            if (Habitable(tc))
             {
                 int n = 3 + (int)(H(rx, ry, 14) * 3f);
                 for (int i = 0; i < n; i++)
@@ -174,7 +174,7 @@ public class WorldGen
                         center.x + Mathf.RoundToInt(Mathf.Cos(ang) * dist),
                         center.y + Mathf.RoundToInt(Mathf.Sin(ang) * dist));
                     var th = SampleTerrain(hp.x, hp.y);
-                    if (!th.water && th.level == 0) v.houses.Add(hp);
+                    if (Habitable(th)) v.houses.Add(hp);
                 } 
                 if (v.houses.Count >= 2)
                 {

@@ -56,7 +56,7 @@ public class ChunkManager : MonoBehaviour
     void Start()
     {
         if (target == null) return;
-        if (placeTargetAtSpawn) target.position = gen.FindSpawn();
+        if (placeTargetAtSpawn) MoverObjetivo(gen.FindSpawn());
 
         lastChunk = ToChunk(target.position);
         RebuildQueue(lastChunk);
