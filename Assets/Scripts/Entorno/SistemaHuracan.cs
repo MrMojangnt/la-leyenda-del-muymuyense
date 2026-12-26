@@ -1,5 +1,5 @@
 using System;
-using UnityEngine;
+using UnityEngine; 
 
 public enum FaseHuracan
 {
@@ -87,6 +87,8 @@ public class SistemaHuracan : MonoBehaviour
 
     protected float temporizadorEscombros = 0f;
 
+    protected float temporizadorAnillosHuuracan = 0f;
+
     
     private void Start()
     {
@@ -123,6 +125,13 @@ public class SistemaHuracan : MonoBehaviour
         EvaluarEstructurasDestructibles();
 
         ActualizarGeneracionEscombros();
+
+        temporizadorAnillosHuuracan += Time.deltaTime;
+        if (temporizadorAnillosHuuracan > 1.5f)
+        {
+            temporizadorAnillosHuuracan = 0f;
+            EmitirVisualesFaseHuracan();
+        }
         
         float fuerzaAudio = ObtenerFuerzaVientoEfectiva();
         if (rafagaViolentaActiva) fuerzaAudio *= multiplicadorRafaga;
@@ -246,6 +255,12 @@ public class SistemaHuracan : MonoBehaviour
         faseActual = nuevaFase;
         OnCambioFaseHuracan?.Invoke(faseActual);
         Debug.Log($"[SistemaHuracan] Cambio de fase a: {faseActual}");
+
+        if (huracanActivo)
+        {
+            temporizadorAnillosHuuracan =0f;
+            EmitirVisualesFaseHuracan();
+        }
     }
 
     private void ActualizarDireccionViento()
@@ -517,19 +532,37 @@ public class SistemaHuracan : MonoBehaviour
         float grosor,
         Color color,
         float duracion,
-        int sortingOrder = 2)
+        int sortingOrder = 2,
+        int segmentos = 12)
     {
-        float lado = radio* 2f;
-        Vector2 tamHorizontal = new Vector2(lado + grosor, grosor);
-        Vector2 tamVertical = new Vector2(grosor, lado);
+        int total = Mathf.Max(4, segmentos);
+        float pasoRad = (Mathf.PI * 2f) / total;
+        float largoSegmento = Mathf.Max(0.4f, (2f * Mathf.PI * radio / total) * 0.72f);
 
-        MarcadorVisualEntorno.Crear(centro + Vector2.up * radio, tamHorizontal, color, duracion, sortingOrder, true);
-        MarcadorVisualEntorno.Crear(centro + Vector2.down * radio, tamHorizontal, color, duracion, sortingOrder, true);
-        MarcadorVisualEntorno.Crear(centro + Vector2.left * radio, tamVertical, color, duracion, sortingOrder, true);
-        MarcadorVisualEntorno.Crear(centro + Vector2.right * radio, tamVertical, color, duracion, sortingOrder, true);
+        for (int i = 0; i < total; i++)
+        {
+            float angRad = i * pasoRad;
+            Vector2 dir = new Vector2(Mathf.Cos(angRad), Mathf.Sin(angRad));
+            Vector2 pos = centro + dir * radio;
+
+            GameObject segmento = MarcadorVisualEntorno.Crear(
+                pos,
+                new Vector2(largoSegmento, grosor),
+                color,
+                duracion,
+                sortingOrder,
+                desvanecer: true
+            );
+
+            if (segmento != null)
+            {
+                float angDeg = angRad * Mathf.Rad2Deg + 90f;
+                segmento.transform.rotation = Quaternion.Euler(0f, 0f, angDeg);
+            }
+        }
     }
 
-    private void EmitirVisualesFaseHuracaan()
+    private void EmitirVisualesFaseHuracan()
     {
         if (objetivoCentral == null || !huracanActivo) return;
 
@@ -589,6 +622,21 @@ public class SistemaHuracan : MonoBehaviour
         }
     }
 
+    private Color ObtenerColorFaseHuracan(float alfaBase = 0.55f)
+    {
+        Color color = faseActual switch
+        {
+            FaseHuracan.OjoDelHuracan => new Color(0.75f, 0.96f, 1f, alfaBase),
+            FaseHuracan.ParedDelOjo => new Color(0.25f, 0.72f, 1f, alfaBase),
+            FaseHuracan.Alejamiento => new Color(0.45f, 0.82f, 1f, alfaBase * 0.85f),
+            _ => new Color(0.35f, 0.65f, 1f, alfaBase * 0.9f)
+        };
 
+        if (rafagaViolentaActiva && faseActual != FaseHuracan.OjoDelHuracan)
+        {
+            color = Color.Lerp(color, new Color(0.85f, 0.98f, 1f, alfaBase), 0.45f);
+        }
+        return color;
+    }
 
 }

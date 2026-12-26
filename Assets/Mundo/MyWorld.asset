@@ -40,15 +40,22 @@ MonoBehaviour:
   villageChance: 0.6
   villageRadius: 12
   plazaRadius: 3
-  grassTiles: []
-  waterTile: {fileID: 11400000, guid: fb61c5471d1477646871760da91b20b5, type: 2}
-  pathTile: {fileID: 11400000, guid: 07923802b177304468ead51762da6b5e, type: 2}
+  grassTiles:
+  - {fileID: 11400000, guid: 7601efa714491cb2c8a0095f1afa954a, type: 2}
+  waterTile: {fileID: 11400000, guid: 6b1d1d7686ea44a4ca47c3e8f050112b, type: 2}
+  pathTile: {fileID: 11400000, guid: cda68b11f918c524e8d0a11f74103d37, type: 2}
   cliffTile: {fileID: 0}
   cliffTile2: {fileID: 11400000, guid: 9dec5725eec73ba43a4e7a98a276a8d3, type: 2}
   flowers: []
   mushrooms: []
   pebbles: []
-  broadleafTrees: []
+  broadleafTrees:
+  - {fileID: 3592864833016626659, guid: 05705cb3a8fe05d4f8304fe22092247e, type: 3}
+  - {fileID: 5230550524881482611, guid: 5a301dae178ff444ca80e8451bf1dff0, type: 3}
+  - {fileID: 2701332967484872354, guid: bb407de246eb2e44fb5dca3a9f9ed873, type: 3}
   pineTrees: []
-  bigRocks: []
+  bigRocks:
+  - {fileID: 8939798245707999493, guid: ebbb4f01f1371fb42ab8c1f6d9c97d98, type: 3}
+  - {fileID: 6897070768698869248, guid: 6d0e94b375b6c1f4eaafab551591b9fc, type: 3}
+  - {fileID: 6752865397039953982, guid: 065ebd77d60665a4ea74b4896d4564e7, type: 3}
   houses: []
