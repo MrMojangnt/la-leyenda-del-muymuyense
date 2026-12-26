@@ -106,8 +106,16 @@ MonoBehaviour:
   mountainRocks: []
   snowRocks: []
   bushes: []
-  logs: []
+  logs:
+  - {fileID: 7122673621330795269, guid: ac719d19888cca445a9f4682dea95a8f, type: 3}
+  - {fileID: 5149162517256346979, guid: 7aa012d63d0485b409a6703aed99be09, type: 3}
+  - {fileID: 7751225968248400190, guid: 1551c14a4afbd064aae27bf2fa22ccc3, type: 3}
+  - {fileID: 6022103953208194907, guid: 30c6fd2f3d8d80f40880e1c4be9307b5, type: 3}
+  - {fileID: 2546682443581023526, guid: fe081cead531a5b4fbc5c8bcf43d8506, type: 3}
+  - {fileID: 4487916122614409403, guid: 275bebbf96500924db761d61f15bb6e2, type: 3}
   stumps: []
   smallRocks:
-  - {fileID: 7307829984680710209, guid: 05bb712ae08d96c5aa767b3087caecb6, type: 3}
+  - {fileID: 79098093106386282, guid: 2ddc72ee3872e084293a24f0c72019a0, type: 3}
+  - {fileID: 7149191693111095102, guid: 53e0f497925b33a419ee824984ddf409, type: 3}
+  - {fileID: 7857630141037004968, guid: e57ed26a440446f459f02eb809e0d5d0, type: 3}
   houses: []
