@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 8270169752973850789}
   - component: {fileID: 6975488576571961551}
   - component: {fileID: 5411762065452503995}
+  - component: {fileID: 234340955243163986}
   m_Layer: 0
   m_Name: Pocion Velocidad Grande
   m_TagString: Untagged
@@ -128,8 +129,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AgarrarItem
   jugador: {fileID: 0}
   jugadorParent: {fileID: 0}
-  colliderItem: {fileID: 0}
+  colliderItem: {fileID: 5411762065452503995}
   agarrado: 0
+  distanciaParaAgarrarItem: 0
 --- !u!70 &5411762065452503995
 CapsuleCollider2D:
   m_ObjectHideFlags: 0
@@ -167,3 +169,17 @@ CapsuleCollider2D:
   m_Offset: {x: -0.007858276, y: 0.39854717}
   m_Size: {x: 0.45111084, y: 0.5734539}
   m_Direction: 0
+--- !u!114 &234340955243163986
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2772001024132108528}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 819d7fd36030b5d66914fb554d956815, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ItemController
+  itemInfo: {fileID: 11400000, guid: 8a0550bab349401cfba9fd31561bf59c, type: 2}
+  cantidadItem: 1

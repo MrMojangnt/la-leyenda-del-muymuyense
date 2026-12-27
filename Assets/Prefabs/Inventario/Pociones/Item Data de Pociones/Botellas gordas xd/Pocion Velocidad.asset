@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5550153efbe87980a9f416bd6126f388, type: 3}
+  m_Name: Pocion Velocidad
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  tipoItem: 1
+  nombreItem: "Poci\xF3n Velocidad"
+  iconoItem: {fileID: 4740472981434413216, guid: 83959a77df4bb0112acee09dcd51a2eb, type: 3}
+  cantidadMaximaStackeable: 1
+  prefabItem: {fileID: -2253911629886400664, guid: 83959a77df4bb0112acee09dcd51a2eb, type: 3}
+  weaponData: {fileID: 0}
+  pocionData: {fileID: 11400000, guid: 7bec42d0539ca00aeb5f8f12440b5dfd, type: 2}
