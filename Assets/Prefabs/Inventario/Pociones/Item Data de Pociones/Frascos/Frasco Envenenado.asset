@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5550153efbe87980a9f416bd6126f388, type: 3}
-  m_Name: ItemData 1
+  m_Name: Frasco Envenenado
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  tipoItem: 0
-  nombreItem: 
-  iconoItem: {fileID: 0}
-  cantidadMaximaStackeable: 0
-  prefabItem: {fileID: 0}
+  tipoItem: 1
+  nombreItem: Frasco Envenenado
+  iconoItem: {fileID: -88897944555782209, guid: e957b1d896ce3da05a0784a9699bb246, type: 3}
+  cantidadMaximaStackeable: 1
+  prefabItem: {fileID: -2253911629886400664, guid: e957b1d896ce3da05a0784a9699bb246, type: 3}
   weaponData: {fileID: 0}
-  pocionData: {fileID: 0}
+  pocionData: {fileID: 11400000, guid: 08339ba053b82b78e85c79006f02a4d5, type: 2}

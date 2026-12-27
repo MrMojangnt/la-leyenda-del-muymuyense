@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 2401709101397085974}
   - component: {fileID: 2167813805432119237}
   - component: {fileID: 2775623663285839101}
+  - component: {fileID: 8954851825762253962}
   m_Layer: 0
   m_Name: Frasco Pocion Fuerza
   m_TagString: Untagged
@@ -128,8 +129,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AgarrarItem
   jugador: {fileID: 0}
   jugadorParent: {fileID: 0}
-  colliderItem: {fileID: 0}
+  colliderItem: {fileID: 2775623663285839101}
   agarrado: 0
+  distanciaParaAgarrarItem: 0
 --- !u!70 &2775623663285839101
 CapsuleCollider2D:
   m_ObjectHideFlags: 0
@@ -167,3 +169,17 @@ CapsuleCollider2D:
   m_Offset: {x: -0.007858276, y: 0.39854717}
   m_Size: {x: 0.45111084, y: 0.5734539}
   m_Direction: 0
+--- !u!114 &8954851825762253962
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7103621401560137064}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 819d7fd36030b5d66914fb554d956815, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ItemController
+  itemInfo: {fileID: 11400000, guid: a9d69c8d20bb7afc2aa9aec88e8e87b5, type: 2}
+  cantidadItem: 1

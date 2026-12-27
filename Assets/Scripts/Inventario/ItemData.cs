@@ -6,7 +6,8 @@ public enum TipoItem
     Pocion,
     Comida,
     Armadura,
-    Plantas
+    Plantas,
+    Stackeable,
 };
 
 [CreateAssetMenu(fileName = "ItemData", menuName = "Inventario/ItemData")]
