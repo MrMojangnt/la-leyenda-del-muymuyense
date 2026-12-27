@@ -1,5 +1,6 @@
+using System;
 using System.Collections.Generic;
-using Unity.VisualScripting;
+using System.Data;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -18,6 +19,20 @@ public class ChunkManager : MonoBehaviour
     public Tilemap cliff2Map;
     public Tilemap decoMap;
     public Transform objectsRoot;
+    
+    [Header("Orillas del agua")]
+    public Tilemap shoreMap;
+    [Tooltip("Los 9 del bosque 3x3, de izquierda a derecha y de arriba hacia abajo. El 4 queda vacio")]
+    public TileBase[] shoreTiles = new TileBase[9];
+    [Tooltip("Los 4 del bloque 2x2: arriba-izq, arriba-der, abajo-izq, abajo-der")]
+    public TileBase[] innerCorners = new TileBase[4];
+
+    [Header("Riscos")]
+    public TileBase[] cliffTop = new TileBase[9];
+    public TileBase[] cliffFace = new TileBase[6];
+    public TileBase[] cliffInner = new TileBase[4];
+
+    const int ShoreLayers = 4;
 
     struct Spawned { public GameObject go, prefab;}
     class Chunk { public readonly List<Spawned> objs = new List<Spawned>(); }
@@ -155,6 +170,7 @@ public class ChunkManager : MonoBehaviour
             st.Push(sp.go);
         }
         loaded.Remove(c);
+        ClearShore(c.x * n,  c.y * n, n);
     }
     void Generate(Vector2Int c)
     {
@@ -165,8 +181,6 @@ public class ChunkManager : MonoBehaviour
         var g = new TileBase[n * n];
         var w = new TileBase[n * n];
         var p = new TileBase[n * n];
-        var c1 = new TileBase[n * n];
-        var c2 = new TileBase[n * n];
         var d = new TileBase[n * n];
 
         for (int y = 0; y < n; y++)
@@ -186,8 +200,6 @@ public class ChunkManager : MonoBehaviour
                 }
 
                 if (cell.path) p[i] = settings.pathTile;
-                if (cell.level >= 1) c1[i] = settings.cliffTile;
-                if (cell.level >= 2) c2[i] = settings.cliffTile2 != null ? settings.cliffTile2 : settings.cliffTile;
                 d[i] = PickDeco(wx, wy, cell);
                 if (d[i] != null && NearWater(wx, wy, 1, 1, 1)) d[i] = null;
             }
@@ -196,9 +208,10 @@ public class ChunkManager : MonoBehaviour
         groundMap.SetTilesBlock(b, g);
         waterMap.SetTilesBlock(b, w);
         pathMap.SetTilesBlock(b, p);
-        cliff1Map.SetTilesBlock(b, c1);
-        cliff2Map.SetTilesBlock(b, c2);
+        PaintCliff(cliff1Map, 1, cells, x0, y0, n);
+        PaintCliff(cliff2Map, 2, cells, x0, y0, n);
         decoMap.SetTilesBlock(b, d);
+        PaintShore(cells, x0, y0, n);
         
         var chunk = new Chunk();
         loaded[c] = chunk;
@@ -245,15 +258,6 @@ public class ChunkManager : MonoBehaviour
         return t[idx];
     }
 
-    TileBase PickGrass(int x, int y)
-    {
-        var t = settings.grassTiles;
-        if (t == null || t.Length == 0) return null;
-        if (t.Length == 1) return t[0];
-        if (gen.H(x, y, 7) > settings.grassVariantChance) return t[0];
-        int idx = 1 + Mathf.Min(t.Length - 2, (int)(gen.H(x, y, 8) * (t.Length - 1)));
-        return t[idx];
-    }
      TileBase PickDeco(int x, int y, Cell cell)
     {
         if (cell.path || cell.inVillage) return null;
@@ -533,6 +537,7 @@ public class ChunkManager : MonoBehaviour
         }
         return true;
     }
+    
 
     bool NearWater(int x, int y, int side, int down, int up)
     {
@@ -578,7 +583,108 @@ public class ChunkManager : MonoBehaviour
         ch.objs.Add(new Spawned { go = go, prefab = prefab });
         return go;
     }
+    void PaintShore(Cell[,] cells, int x0, int y0, int n)
+    {
+        if (shoreMap == null || shoreTiles.Length < 9 || innerCorners.Length < 4) return;
 
+        var land = new bool[n + 2, n + 2];
+        for (int y = -1; y <= n; y++)
+        {
+            for (int x = -1; x < n; x++)
+            {
+                bool inside = x >= 0 && x < n && y >= 0 && y < n;
+                Cell c = inside ? cells[x, y] : gen.Sample(x0 + x, y0 + y);
+                land[x + 1, y + 1] = !c.water;
+            }
+        }
+        var tiles = new TileBase[n * n * ShoreLayers];
+        for (int y = 0; y < n; y++)
+        {
+            for (int x = 0; x < n; x++)
+            {
+                int px = x + 1, py = y + 1;
+                if (land[px, py]) continue;
+
+                int i = x + y * n;
+                int layer = 0;
+                bool up = land[px, py + 1], down = land[px, py - 1];
+                bool left = land[px - 1, py], right = land[px + 1, py];
+
+                if (up || down || left || right)
+                {
+                    int row = up ? 0 : down ? 2 : 1;
+                    int col = left ? 0 : right ? 2 : 1;
+                    tiles[i + n * n * layer++] = shoreTiles[row * 3 + col];
+
+                    if ((up && down) || (left && right))
+                    {
+                        int row2 = down ? 2 : row;
+                        int col2 = right ? 2 : col;
+                        tiles[i + n * n * layer++] = shoreTiles[row2 * 3 + col2];
+                    }
+                }
+                if (!up && !left && land[px - 1, py + 1]) tiles[i + n * n * layer++] = innerCorners[0];
+                if (!up && !right && land[px + 1, py + 1]) tiles[i + n * n * layer++] = innerCorners[1];
+                if (!down && !left && land[px - 1, py - 1]) tiles[i + n * n * layer++] = innerCorners[2];
+                if (!down && !right && land[px + 1, py - 1]) tiles[i + n * n * layer++] = innerCorners[3];
+            }
+        }
+        shoreMap.SetTilesBlock(new BoundsInt(x0 , y0, 0, n, n, ShoreLayers), tiles);
+    }
+
+    void ClearShore(int x0, int y0, int n)
+    {
+        if (shoreMap == null) return;
+        shoreMap.SetTilesBlock(new BoundsInt(x0, y0, 0, n, n, ShoreLayers), new TileBase[n * n * ShoreLayers]);
+    }
+
+    bool High(Cell[,] cells, int x, int y, int x0, int y0, int n, int level)
+    {
+        if (x >= 0 && x < n && y >= 0 && y < n)
+        return !cells[x, y].water && cells[x, y].level >= level;
+        var t = gen.SampleTerrain(x0 + x, y0 + y);
+        return !t.water && t.level >= level;
+    }
+    void PaintCliff(Tilemap map, int level, Cell[,] cells, int x0, int y0, int n)
+    {
+        if (map == null || cliffTop.Length < 9) return;
+        var tiles = new TileBase[n * n];
+
+        for (int y = 0; y < n; y++)
+        {
+            for (int x = 0; x < n; x++)
+            {
+                bool H(int dx, int dy) => High(cells, x + dx, y + dy, x0, y0, n, level);
+                int i = x + y * n;
+
+                if (H(0, 0))
+                {
+                    int row = !H(0, 1) ? 0 : !H(0, -1) ? 2 : 1;
+                    int col = !H(-1, 0) ? 0 : !H(1, 0) ? 2 : 1;
+                    tiles[i] = cliffTop[row * 3 + col];
+
+                    if (row == 1 && col == 1 && cliffInner.Length >= 4)
+                    {
+                        TileBase corner = null;
+                        if (!H(-1, 1)) corner = cliffInner[0];
+                        else if (!H(1, 1)) corner = cliffInner[1];
+                        else if (!H(-1, -1)) corner = cliffInner[2];
+                        else if (!H(1, -1)) corner = cliffInner[3];
+                        if (corner != null) tiles[i] = corner;
+                    }
+                    continue;
+                }
+                for (int k = 1; k <= cliffFace.Length / 3; k++)
+                {
+                    if (!H(0, k)) continue;
+                    int col = !H(-1, k) ? 0 : !H(1, k) ? 2 : 1;
+                    tiles[i] = cliffFace[(k - 1) * 3 + col];
+                    break;
+                }
+            }
+        }
+        map.SetTilesBlock(new BoundsInt(x0, y0, 0, n, n, 1), tiles);
+    }
 
     [ContextMenu("Regenerate")]
     public void Regenerate()
