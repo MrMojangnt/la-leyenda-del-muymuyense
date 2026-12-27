@@ -152,15 +152,21 @@ public class mainCharacter : Characters
         }
 
         weaponInUse = GetComponentInChildren<WeaponController>();
+        Debug.Log($"WeaponinUse sigue siendo nula creo. Mira: {weaponInUse}");
         if (weaponInUse != null) return;
 
         var weaponObject = MyUtilities.BuscarHijoPorTag(gameObject.transform, "Weapon");
         weaponInUse = weaponObject.GetComponent<WeaponController>();
+        Debug.Log($"WeaponinUse sigue siendo nula creo. Mira: {weaponInUse}");
+
 
         if (weaponInUse == null)
         {
             weaponInUse = weaponObject.GetComponentInChildren<WeaponController>();
         }
+
+        Debug.Log($"WeaponinUse sigue siendo nula creo. Mira: {weaponInUse}");
+
 
     }
 

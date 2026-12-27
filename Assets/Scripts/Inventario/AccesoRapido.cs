@@ -98,11 +98,6 @@ public class AccesoRapido : MonoBehaviour
         }
     }
 
-    private void FixedUpdate()
-    {
-        VerificarArma();
-    }
-
     private void VerificarArma()
     {
         if (armaEnMano == true) return;
@@ -164,6 +159,8 @@ public class AccesoRapido : MonoBehaviour
             inventarioBolsa.slots.RemoveAt(indiceSlotInventario);
             SetearIndiceSelected();
         }
+
+        VerificarArma();
 
         SetearSlots();
         return true;
@@ -235,6 +232,7 @@ public class AccesoRapido : MonoBehaviour
                 else
                 {
                     equipado = EquiparDesdeInventario(inventarioBolsa.indiceItemSelected, indice);
+                    jugador.VerificarArma();
                     break;
                 }
             case TipoSlotAccesoRapido.Pocion:
@@ -268,7 +266,6 @@ public class AccesoRapido : MonoBehaviour
         if (equipado == true)
         {
             inventarioBolsa.IrAItemSiguiente();
-            jugador.VerificarArma();
         }
 
         return equipado;
