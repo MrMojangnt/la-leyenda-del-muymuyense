@@ -409,6 +409,7 @@ public class Inventario : MonoBehaviour
 
             if (textoCantidadItem != null)
             {
+                textoCantidadItem.enabled = false;
                 textoCantidadItem.text = "";
             }
 
@@ -442,10 +443,12 @@ public class Inventario : MonoBehaviour
         {
             if (slotActual.cantidad > 1)
             {
+                textoCantidadItem.enabled = true;
                 textoCantidadItem.text = $"{slotActual.cantidad.ToString()} / {slotActual.item.cantidadMaximaStackeable}";
             }
             else
             {
+                textoCantidadItem.enabled = false;
                 textoCantidadItem.text = "";
             }
         }

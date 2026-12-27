@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5550153efbe87980a9f416bd6126f388, type: 3}
+  m_Name: Hacha ItemData
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  tipoItem: 0
+  nombreItem: Hacha
+  iconoItem: {fileID: -7258164078524035943, guid: eb1d5de4815f6e98594c864e7467990b, type: 3}
+  infoItem: 
+  cantidadMaximaStackeable: 1
+  prefabItem: {fileID: 1401767383034245178, guid: eda3d82f8575cd6458d1f966537c5b64, type: 3}
+  weaponData: {fileID: 11400000, guid: 3d96ec4ad110e2a3e857036b89b83a2b, type: 2}
+  pocionData: {fileID: 0}
