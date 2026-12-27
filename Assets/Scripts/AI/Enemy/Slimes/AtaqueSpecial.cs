@@ -16,14 +16,10 @@ public class AtaqueSpecial : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (PuedeAtacar.CouldBe == true)
+        if (PuedeAtacar.ActivarAtaqueSpecial == true)
         {
-            Probabilidades = Random.Range(0, ProbabilidadDeAtaqueEspecial);
-            if (Probabilidades > ProbabilidadDeAtaqueEspecial / 1.2)
-            {
-                PuedeAtacar.ActivarAtaqueSpecial = true;
-                Instantiate(ObjetoLanzado, PuedeAtacar.Jugador.gameObject.transform.position, Quaternion.identity);
-            }
+            Instantiate(ObjetoLanzado, PuedeAtacar.Jugador.gameObject.transform.position, Quaternion.identity);
+            PuedeAtacar.ActivarAtaqueSpecial = false;
         }
     }
 }

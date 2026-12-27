@@ -1,4 +1,3 @@
-using Unity.VisualScripting;
 using UnityEngine;
 
 public class ItemController : MonoBehaviour
@@ -28,7 +27,7 @@ public class ItemController : MonoBehaviour
             return;
         }
 
-        if (iconoItem != null && itemInfo.iconoItem)
+        if (iconoItem != null && itemInfo.iconoItem != null)
         {
             iconoItem.sprite = itemInfo.iconoItem;
         }
@@ -38,8 +37,15 @@ public class ItemController : MonoBehaviour
 
     public bool SePuedeRecoger(GameObject jugador)
     {
-        if (itemInfo == null) return false;
-        if (jugador == null) return false;
+        if (itemInfo == null)
+        {
+            return false;
+        }
+
+        if (jugador == null)
+        {
+            return false;
+        }
 
         Inventario inventarioScript = null;
         Transform transformActual = jugador.transform;
@@ -47,7 +53,10 @@ public class ItemController : MonoBehaviour
         while (transformActual != null)
         {
             inventarioScript = transformActual.GetComponent<Inventario>();
-            if (inventarioScript != null) break;
+            if (inventarioScript != null)
+            {
+                break;
+            }
 
             transformActual = transformActual.parent;
         }
@@ -58,15 +67,21 @@ public class ItemController : MonoBehaviour
             foreach (Transform hijo in hijos)
             {
                 inventarioScript = hijo.GetComponent<Inventario>();
-                if (inventarioScript != null) break;
+                if (inventarioScript != null)
+                {
+                    break;
+                }
             }
         }
 
-        if (inventarioScript == null) return false;
+        if (inventarioScript == null)
+        {
+            return false;
+        }
 
         return inventarioScript.AgregarItem(itemInfo, cantidadItem);
     }
-
+ 
     public WeaponData ObtenerWeaponData()
     {
         if (itemInfo == null || itemInfo.tipoItem != TipoItem.Arma) return null;

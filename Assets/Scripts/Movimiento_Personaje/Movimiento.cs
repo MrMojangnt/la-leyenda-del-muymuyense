@@ -44,6 +44,8 @@ public class Movimiento : mainCharacter
 
     private void Awake()
     {
+        if (rb == null)  rb = GetComponent<Rigidbody2D>();
+        
         if (animaciones == null) animaciones = GetComponent<Animaciones>();
         if (animaciones == null) animaciones = GetComponentInChildren<Animaciones>();
         if (animaciones == null) animaciones = GetComponentInParent<Animaciones>();

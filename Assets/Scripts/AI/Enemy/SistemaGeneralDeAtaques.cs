@@ -19,9 +19,11 @@ public class SistemaGeneralDeAtaques : MonoBehaviour
     [Header("Comprobadores antes del ataque")]
     public bool TocadoParaAtacar = false;
     public bool Atacando = false;
-    public bool ActivarAtaqueSpecial = false;
     public bool CouldBe;
     public float timering;
+    [Header("Configuracion")]
+    public bool TieneAtaqueEspecial;
+    public bool ActivarAtaqueSpecial = false;
     [Header("Para el UI")]
     public TMP_Text TextoDano;
     [UnitHeaderInspectable("Player")]
@@ -54,24 +56,28 @@ public class SistemaGeneralDeAtaques : MonoBehaviour
         if (Atacando){
             timering += Time.deltaTime;
             CouldBe = true;
-            if (ActivarAtaqueSpecial == false && timering >= cooldownAtaque)
-            {
-                
-                RNDProbabilidades = Random.Range(0,MaxProbabilidadesCR);
-                if (RNDProbabilidades >= MaxProbabilidadesCR / 1.2)
+            if (timering >= cooldownAtaque && TieneAtaqueEspecial == true){
+                RNDProbabilidades = Random.Range(0,40);
+                ActivarAtaqueSpecial = RNDProbabilidades > 40/1.3f;
+                if (ActivarAtaqueSpecial == false)
                 {
-                    AtaqueTotal += critico;
+                    
+                    RNDProbabilidades = Random.Range(0,MaxProbabilidadesCR);
+                    if (RNDProbabilidades >= MaxProbabilidadesCR / 1.2)
+                    {
+                        AtaqueTotal += critico;
+                    }
+                    RNDProbabilidades = Random.Range(0, MaxProbabilidadesMID);
+                    if (RNDProbabilidades >= MaxProbabilidadesMID / 1.7)
+                    {
+                        AtaqueTotal += mid;
+                    }
+                    Jugador._currentHP -= AtaqueTotal;
+                    Debug.Log("El enemigo a quitado " + AtaqueTotal + " de vida {}: " + RNDProbabilidades);
+                    timering = 0;
+                    CouldBe = false;
+                    AtaqueTotal = ataqueInicial;
                 }
-                RNDProbabilidades = Random.Range(0, MaxProbabilidadesMID);
-                if (RNDProbabilidades >= MaxProbabilidadesMID / 1.7)
-                {
-                    AtaqueTotal += mid;
-                }
-                Jugador._currentHP -= AtaqueTotal;
-                Debug.Log("El enemigo a quitado " + AtaqueTotal + " de vida {}: " + RNDProbabilidades);
-                timering = 0;
-                CouldBe = false;
-                AtaqueTotal = ataqueInicial;
             }
         } else if (Atacando == false && TocadoParaAtacar == false)
         {

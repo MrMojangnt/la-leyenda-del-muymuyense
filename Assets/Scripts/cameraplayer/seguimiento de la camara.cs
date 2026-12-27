@@ -1,6 +1,7 @@
 using UnityEngine;
 
 public class SeguimientoCamara2DMundo : MonoBehaviour
+
 {
     [Header("Objeto")]
     [SerializeField] private Transform objetivo;
