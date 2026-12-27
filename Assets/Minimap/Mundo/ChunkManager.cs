@@ -686,6 +686,51 @@ public class ChunkManager : MonoBehaviour
         map.SetTilesBlock(new BoundsInt(x0, y0, 0, n, n, 1), tiles);
     }
 
+    bool MesetaFits(Vector2Int pos, Vector2Int size)
+    {
+        for (int x = -1; x <= size.x; x++)
+        {
+            for (int y = -1; y <= size.y; y++)
+            {
+                var c = gen.Sample(pos.x + x, pos.y + y);
+                if (c)
+            }
+        }
+    }
+
+    bool InMeseta(int x, int y, int margin)
+    {
+        if (!Has(settings.mesetas)) return false;
+        int R = settings.mesetaRegion;
+        for (int ry = WorldGen.FloorDiv(y - margin, R); ry <= WorldGen.FloorDiv(y + margin, R); ry ++)
+        {
+            for (int rx = WorldGen.FloorDiv(x - margin, R); rx <= WorldGen.FloorDiv(x + margin, R); rx++)
+            {
+                var (m, pos) = GetMeseta(rx, ry);
+                if (m == null) continue;
+                if (x >= pos.x - margin && x < pos.x + m.size.x + margin &&
+                    y >= pos.y - margin && y < pos.y + m.size.y + margin) return true;
+            }
+        }
+        return false;
+    }
+
+    void SpawnMesetas(Chunk ch, int x0, int y0, int n)
+    {
+        if (!Has(settings.mesetas)) return;
+        int R = settings.mesetaRegion;
+        for (int ry = WorldGen.FloorDiv(y0, R); ry <= WorldGen.FloorDiv(y0 + n - 1, R); ry++)
+        {
+            for (int rx = WorldGen.FloorDiv(x0, R); rx <= WorldGen.FloorDiv(x0 + n - 1, R); rx++)
+            {
+                var (m, pos) = GetMeseta(rx, ry);
+                if (m == null) continue;
+                if (pos.x < x0 || pos.x >= x0 + n || pos.y < y0 || pos.y >= y0 + n) continue;
+                Spawn(ch, m.prefab, groundMap.CellToWorld(new Vector3Int(pos.x, pos.y, 0)), 0f, false);
+            }
+        }
+    }
+
     [ContextMenu("Regenerate")]
     public void Regenerate()
     {
