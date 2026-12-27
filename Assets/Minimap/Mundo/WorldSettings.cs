@@ -44,7 +44,9 @@ public class WorldSettings : ScriptableObject
     [Header("Vegetacion")]
     [Range(0f, 1f)] public float forestMoisture = 0.52f;
     [Tooltip("Tamano del bloque de colocacion de arboles. 2 = denso, 3 = mas aireado")]
-    public int treeBlock = 2;
+    public int treeBlock = 5;
+    [Tooltip("Cuando se mueve cada arbol dentro de su bloque. Menos = mas separados y ordenados")]
+    [Range(0, 8)] public int treeJitter = 2;
     [Range(0f, 1f)] public float forestTreeChance = 0.75f;
     [Range(0f, 1f)] public float meadowTreeChance = 0.04f;
     [Range(0f, 1f)] public float mountainTreeChance = 0.30f;
@@ -120,6 +122,12 @@ public class WorldSettings : ScriptableObject
     public TileBase[] snowDeco;
     [Tooltip("Hojas y ramitas sobre el suelo del blosque")]
     public TileBase[] leafLitter;
+
+    [Header("Detalle del suelo (hojas, matas, hierbas sueltas)")]
+    [Tooltip("Sprites pequenos y transparentes que rellenan el suelo: hojas, matas, hierba. Es lo que evita las zonas vacias")]
+    public TileBase[] groundDetail;
+    [Tooltip("Cantidad de detalle. 0.4 = medio, 0.7 = muy cargado")]
+    [Range(0f, 1f)] public float groundDetailDensity = 0.40f;
 
     [Header("Prefabs de arboles (pivote en la base del sprite)")]
     public GameObject[] broadleafTrees;

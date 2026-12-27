@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -25,6 +26,7 @@ public class ChunkManager : MonoBehaviour
     readonly Dictionary<Vector2Int, Chunk> loaded = new Dictionary<Vector2Int, Chunk>();
     readonly Dictionary<GameObject, Stack<GameObject>> pool = new Dictionary<GameObject, Stack<GameObject>>();
     readonly Queue<Vector2Int> queue = new Queue<Vector2Int>();
+    readonly HashSet<Vector2Int> occ = new HashSet<Vector2Int>();
     TileBase[] empty;
     Vector2Int lastChunk = new Vector2Int(int.MinValue, int.MinValue);
 
@@ -113,11 +115,13 @@ public class ChunkManager : MonoBehaviour
         int r = settings.loadRadius;
         var list = new List<Vector2Int>();
         for (int dx = -r; dx <= r; dx++)
-           for (int dy = -r; dy <= r; dy++)
+        {
+            for (int dy = -r;  dy <= r; dy++)
             {
                 var c = new Vector2Int(center.x + dx, center.y + dy);
                 if (!loaded.ContainsKey(c)) list.Add(c);
             }
+        }
         list.Sort((a, b) => (a - center).sqrMagnitude.CompareTo((b - center).sqrMagnitude));
         foreach (var c in list) queue.Enqueue(c);
     }
@@ -185,6 +189,7 @@ public class ChunkManager : MonoBehaviour
                 if (cell.level >= 1) c1[i] = settings.cliffTile;
                 if (cell.level >= 2) c2[i] = settings.cliffTile2 != null ? settings.cliffTile2 : settings.cliffTile;
                 d[i] = PickDeco(wx, wy, cell);
+                if (d[i] != null && NearWater(wx, wy, 1, 1, 1)) d[i] = null;
             }
         }
         var b = new BoundsInt(x0, y0, 0, n, n, 1);
@@ -198,6 +203,7 @@ public class ChunkManager : MonoBehaviour
         var chunk = new Chunk();
         loaded[c] = chunk;
 
+        occ.Clear();
         SpawnTrees(chunk, cells, x0, y0, n);
         SpawnUnderstory(chunk, cells, x0, y0, n);
         SpawnRocks(chunk, cells, x0, y0, n);
@@ -251,21 +257,63 @@ public class ChunkManager : MonoBehaviour
      TileBase PickDeco(int x, int y, Cell cell)
     {
         if (cell.path || cell.inVillage) return null;
+
         float r = gen.H(x, y, 50);
+        float cluster = gen.Patch(x, y);
+        float dens = settings.groundDetailDensity * Mathf.Lerp(0.5f, 1.5f, cluster);
 
         switch (cell.biome)
         {
-            case Bioma.Nieve: return r < 0.04f ? RandTile(settings.snowDeco, x, y) : null;
-            case Bioma.Playa: return r < 0.02f ? RandTile(settings.pebbles, x, y) : null;
-            case Bioma.Montana: return r < 0.03f ? RandTile(settings.pebbles, x, y) : null;
+            case Bioma.Nieve:
+            return r < 0.04f ? RandTile(settings.snowDeco, x, y) : null;
+            
+            case Bioma.Playa:
+            return r < 0.02f ? RandTile(settings.pebbles, x, y) : null;
+
+            case Bioma.Montana:
+               if (r < 0.03f) return RandTile(settings.pebbles, x, y);
+               return Cover(x, y, dens * 0.4f);
+
             case Bioma.Bosque:
-                 if (cell.nearPath) return r < 0.08f ? RandTile(settings.pebbles, x, y) : null;
-                 if (Has(settings.leafLitter) && r < 0.10f) return RandTile(settings.leafLitter, x, y);
-                 return (r >= 0.10f && r < 0.14f) ? RandTile(settings.mushrooms, x, y) : null;
-                 default:
-                 if (gen.Patch(x, y) > 0.6f) return  r < 0.30f ? RandTile(settings.flowers, x, y) : null;
-                 return r < 0.01f ? RandTile(settings.pebbles, x, y) : null;
+                {
+                    if (cell.nearPath) return r < 0.08f ? RandTile(settings.pebbles, x, y) : null;
+
+                    if (r < 0.04f)
+                    {
+                        TileBase m = RandTile(settings.mushrooms, x, y);
+                        if (m != null) return m;
+                    }
+                    if (r < 0.04f + 0.18f * Mathf.Lerp(0.5f, 1.5f, cluster))
+                    {
+                        TileBase l = RandTile(settings.leafLitter, x, y);
+                        if (l != null)  return l;
+                    }
+                    return Cover(x, y, dens * 1.3f);
+                }
+
+                default:
+                {
+                    if (cluster > 0.6f && r < 0.18f)
+                    {
+                        TileBase f = RandTile(settings.flowers, x, y);
+                        if (f != null) return f;
+                    }
+                    if (r > 0.992f)
+                    {
+                        TileBase pb = RandTile(settings.pebbles, x, y);
+                        if (pb != null) return pb;
+                    }
+                    return Cover(x, y, dens);
+                }
+
         }
+    }
+
+    TileBase Cover(int x, int y, float density)
+    {
+        if (!Has(settings.groundDetail)) return null;
+        if (gen.H(x, y, 51) >= density) return null;
+        return RandTile(settings.groundDetail, x, y);
     }
     TileBase RandTile(TileBase[] a, int x, int y)
     {
@@ -318,9 +366,11 @@ public class ChunkManager : MonoBehaviour
                 if (!Has(list)) continue;
 
                 if (!FlatAround(cx, cy, cell.level)) continue;
+                if (NearWater(cx, cy, 2, 1, 3)) continue;
 
                 var prefab = list[Mathf.Min(list.Length - 1, (int)(gen.H(bx, by, 104) * list.Length))];
                 Spawn(ch, prefab, CellBase(cx, cy), gen.H(bx, by, 105), true, TintFor(bx, by, cx, cy));
+                Occupy(occ, cx, cy, 2);
             }
         }
     }
@@ -363,6 +413,7 @@ public class ChunkManager : MonoBehaviour
 
                 var cell = cells[cx - x0, cy - y0];
                 if (cell.water || cell.path || cell.inVillage || cell.level >= 1) continue;
+                if (occ.Contains(new Vector2Int(cx, cy))) continue;
 
                 float r = gen.H(bx, by, 402);
                 GameObject[] list = null;
@@ -386,9 +437,11 @@ public class ChunkManager : MonoBehaviour
                     if (Has(settings.bushes) && r < settings.bushChance * 0.15f) list = settings.bushes;
                 }
                 if (!Has(list)) continue;
+                if (NearWater(cx, cy, 1, 1, 1)) continue;
 
                 var prefab = list[Mathf.Min(list.Length - 1, (int)(gen.H(bx, by, 403) * list.Length))];
                 Spawn(ch, prefab, CellBase(cx, cy), gen.H(bx, by, 404), true, Color.white);
+                Occupy(occ, cx, cy, 0);
             }
         }
     }
@@ -431,10 +484,13 @@ public class ChunkManager : MonoBehaviour
                 if (!Has(list)) continue;
                  
                 if (gen.H(bx, by, 302) > chance) continue;
+                if (occ.Contains(new Vector2Int(cx, cy))) continue;
                 if (!FlatAround(cx, cy, cell.level)) continue;
+                if (NearWater(cx, cy, 1, 1, 2)) continue;
 
                 var prefab = list[Mathf.Min(list.Length - 1, (int)(gen.H(bx, by, 303) * list.Length))];
                 Spawn(ch, prefab, CellBase(cx, cy), gen.H(bx, by, 304), true);
+                Occupy(occ, cx, cy, 1);
             }
         }
     }
@@ -458,15 +514,32 @@ public class ChunkManager : MonoBehaviour
         }
 
     }
+
+    static void Occupy(HashSet<Vector2Int> occ, int cx, int cy, int r)
+    {
+        for (int dx = -r; dx <= r; dx++)
+           for (int dy = -r; dy <= r; dy++)
+              occ.Add(new Vector2Int(cx + dx, cy + dy));
+    }
     bool FlatAround(int x, int y, int level)
     {
         for (int dx = -1; dx <= 1; dx++)
+        {
             for (int dy = -1; dy <= 1; dy++)
             {
                 var t = gen.SampleTerrain(x + dx, y + dy);
                 if (t.water || t.level != level) return false;
             }
+        }
         return true;
+    }
+
+    bool NearWater(int x, int y, int side, int down, int up)
+    {
+        for (int dx = -side; dx <= side; dx++)
+           for (int dy = -down; dy <= up; dy++)
+             if (gen.Sample(x + dx, y + dy).water) return true;
+        return false;
     }
     Vector3 CellBase(int x, int y)
     {
