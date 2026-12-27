@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5550153efbe87980a9f416bd6126f388, type: 3}
+  m_Name: Pocion Curacion
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  tipoItem: 1
+  nombreItem: "Poci\xF3n Curaci\xF3n"
+  iconoItem: {fileID: -6728316798891500559, guid: d5e6798c3e99f64e18843e525910270b, type: 3}
+  cantidadMaximaStackeable: 1
+  prefabItem: {fileID: -2253911629886400664, guid: d5e6798c3e99f64e18843e525910270b, type: 3}
+  weaponData: {fileID: 0}
+  pocionData: {fileID: 11400000, guid: 2f1d6b65d485c6df0812693efa612a98, type: 2}

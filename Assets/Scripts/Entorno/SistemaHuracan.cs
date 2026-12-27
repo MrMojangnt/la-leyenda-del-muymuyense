@@ -89,61 +89,120 @@ public class SistemaHuracan : MonoBehaviour
 
     protected float temporizadorAnillosHuuracan = 0f;
 
-    
-    private void Start()
-    {
-        if (DirectorClima.Instancia != null)
-        {
-            DirectorClima.Instancia.OnCambioClima += EvaluarClima;
-            EvaluarClima(DirectorClima.Instancia.climaActual);
-        }
-        else
-        {
-            Debug.LogWarning("[SistemaHuracan] nose encontro director clim en la scena");
 
+    //trayectoria del centro
+    public bool seguirObjetivoCentral = true;
+    [Min(0f)] public float velocidadDesplazamientoCentro = 0.5f;
+
+    [SerializeField] protected Vector2 centroHuracanActual;
+
+    //sincronizacion
+
+    [SerializeField] private DirectorClima directorClimaRef;
+    [SerializeField] private float intervaloResincronizacion = 0.25f;
+
+    //trayectoria acotada
+    [Min(1f)] public float radioMaximoDesplazamiento = 25f;
+
+    private DirectorClima directorSuscrito;
+    private PerfilClima ultimoPerfilEvaluado;
+    private Vector2 centroInicialHuracan;
+    private float temporizadorResincronizacion = 0f;
+
+    private DirectorClima ResolverDirectorclima()
+    {
+        return directorClimaRef != null ? directorClimaRef : DirectorClima.Instancia;
+    }
+
+    private void SuscribirDirectorSiDisponible(bool forzarEvaluacion)
+    {
+        DirectorClima director = ResolverDirectorclima();
+        if (director == null) return;
+
+        if (directorSuscrito != director)
+        {
+            DesuscribirDirector();
+            director.OnCambioClima += EvaluarClima;
+            directorSuscrito = director;
         }
+
+        if (forzarEvaluacion)
+        {
+            EvaluarClima(director.climaActual);
+        }
+    }
+
+    private void DesuscribirDirector()
+    {
+        if (directorSuscrito != null)
+        {
+            directorSuscrito.OnCambioClima -= EvaluarClima;
+            directorSuscrito = null;
+        }
+    }
+
+    
+    private void OnEnable()
+    {
+        ultimoPerfilEvaluado = null;
+        temporizadorResincronizacion = 0f;
+        SuscribirDirectorSiDisponible(forzarEvaluacion: true);
 
     }
 
-    private void OnDestroy()
+    private void OnDisable()
     {
-        if (DirectorClima.Instancia != null)
+        DesuscribirDirector();
+        if (huracanActivo)
         {
-            DirectorClima.Instancia.OnCambioClima -= EvaluarClima;
+            FinalizarHuracan();
         }
     } 
 
     private void Update()
     {
+        temporizadorResincronizacion -= Time.deltaTime;
+        if (temporizadorResincronizacion <= 0f)
+        {
+            temporizadorResincronizacion = intervaloResincronizacion;
+            SuscribirDirectorSiDisponible(forzarEvaluacion: false);
+
+            DirectorClima director = ResolverDirectorclima();
+            if (director != null && director.climaActual != ultimoPerfilEvaluado)
+            {
+                EvaluarClima(director.climaActual);
+            }
+        }
+
         if (!huracanActivo) return;
         if (DirectorClima.Instancia != null && DirectorClima.Instancia.climaPausado) return;
 
         ActualizarProgresoYFase();
         ActualizarDireccionViento();
-
+        ActualizarCentroHuracan();
         ActualizarRafagasViolentas();
         EvaluarEstructurasDestructibles();
-
         ActualizarGeneracionEscombros();
 
         temporizadorAnillosHuuracan += Time.deltaTime;
-        if (temporizadorAnillosHuuracan > 1.5f)
+        if (temporizadorAnillosHuuracan > 2.2f)
         {
             temporizadorAnillosHuuracan = 0f;
             EmitirVisualesFaseHuracan();
         }
-        
+
         float fuerzaAudio = ObtenerFuerzaVientoEfectiva();
         if (rafagaViolentaActiva) fuerzaAudio *= multiplicadorRafaga;
         OnIntensidadAudioViento?.Invoke(Mathf.Clamp01(fuerzaAudio / vientoMaximoParaaudio));
-
     }
 
     private void EvaluarClima(PerfilClima perfil)
     {
+        ultimoPerfilEvaluado = perfil;
+
         if (perfil == null)
         {
-            FinalizarHuracan();
+            if (huracanActivo) FinalizarHuracan();
             return;
         }
 
@@ -152,15 +211,22 @@ public class SistemaHuracan : MonoBehaviour
         if (esHuracan && !huracanActivo)
         {
             IniciarHuracan(perfil);
+
         }
         else if (!esHuracan && huracanActivo)
-            {
-                FinalizarHuracan();
-            }
+        {
+            FinalizarHuracan();
+        }
     }
     protected  virtual void IniciarHuracan(PerfilClima perfil)
     {
         huracanActivo = true;
+
+        centroHuracanActual = objetivoCentral != null ? (Vector2) objetivoCentral.position : (Vector2)transform.position;
+
+        centroInicialHuracan = centroHuracanActual;
+
+
         tiempoTranscurrido = 0f;
         progresoHuracan = 0f;
 
@@ -280,6 +346,27 @@ public class SistemaHuracan : MonoBehaviour
         OnActualizacionViento?.Invoke(direccionVientoActual, ObtenerFuerzaVientoEfectiva());
     }
 
+    private void ActualizarCentroHuracan()
+    {
+        if (seguirObjetivoCentral && objetivoCentral != null)
+        {
+            centroHuracanActual = objetivoCentral.position;
+            return;
+        }
+
+        float factorFase = faseActual == FaseHuracan.Alejamiento ? 1.35f : 0.75f;
+        Vector2 candidato = centroHuracanActual + direccionVientoActual * (velocidadDesplazamientoCentro * factorFase * Time.deltaTime);
+
+        Vector2 offset = candidato - centroInicialHuracan;
+        if (offset.magnitude > radioMaximoDesplazamiento)
+        {
+            candidato = centroInicialHuracan + offset.normalized * radioMaximoDesplazamiento;
+            anguloBaseViento = Mathf.Repeat(anguloBaseViento + 180f, 360f);
+        }
+
+        centroHuracanActual = candidato;
+    }
+
     public float ObtenerFuerzaVientoEfectiva()
     {
         if (!huracanActivo || DirectorClima.Instancia == null) return 0f;
@@ -296,12 +383,13 @@ public class SistemaHuracan : MonoBehaviour
     private void OnDrawGizmosSelected()
     {
         if (objetivoCentral == null) return;
+        Vector3 origen = Application.isPlaying ? (Vector3)centroHuracanActual : objetivoCentral.position;
+
         Gizmos.color = new Color(0.2f, 0.6f, 1f, 0.35f);
-        Gizmos.DrawWireSphere(objetivoCentral.position, radioEfectivo);
+        Gizmos.DrawWireSphere(origen, radioEfectivo);
 
         //Flecha indicando direccion actual del viento
         Gizmos.color = Color.cyan;
-        Vector3 origen = objetivoCentral.position;
         Vector3 destino = origen + (Vector3)(direccionVientoActual * 4f);
         Gizmos.DrawLine(origen, destino);
         Gizmos.DrawSphere(destino, 0.25f);
@@ -326,7 +414,7 @@ public class SistemaHuracan : MonoBehaviour
             return;
         }
 
-        Collider2D[] entidades = Physics2D.OverlapCircleAll(objetivoCentral.position, radioEfectivo, capaEntidadesAfectadas);
+        Collider2D[] entidades = Physics2D.OverlapCircleAll(centroHuracanActual, radioEfectivo, capaEntidadesAfectadas);
         entidadesEmpujadasActuales = 0;
 
         foreach (Collider2D col in entidades)
@@ -389,7 +477,7 @@ public class SistemaHuracan : MonoBehaviour
                 if (objetivoCentral != null)
                 {
                     float angulo = Mathf.Atan2(direccionVientoActual.y, direccionVientoActual.x) * Mathf.Rad2Deg;
-                    Vector2 origenRafaga = (Vector2)objetivoCentral.position - direccionVientoActual * (radioEfectivo * 0.35f);
+                    Vector2 origenRafaga = centroHuracanActual - direccionVientoActual * (radioEfectivo * 0.35f);
                     GameObject  marcadorRafaga = MarcadorVisualEntorno.Crear(
                         origenRafaga,
                         new Vector2(Mathf.Clamp(radioEfectivo * 0.65f, 4f, 12f), 0.35f),
@@ -422,7 +510,7 @@ public class SistemaHuracan : MonoBehaviour
 
         if (fuerzaActual < umbralVientoDestruccion) return;
 
-        Collider2D[] estructuras = Physics2D.OverlapCircleAll(objetivoCentral.position, radioEfectivo, capaEstructurasDestructibles);
+        Collider2D[] estructuras = Physics2D.OverlapCircleAll(centroHuracanActual, radioEfectivo, capaEstructurasDestructibles);
         foreach (Collider2D estructura in estructuras)
         {
             if (estructura == null) continue;
@@ -474,7 +562,7 @@ public class SistemaHuracan : MonoBehaviour
         //Aparece en contra del viento para que cruce el area del jugador
         Vector2 perpendicular = new Vector2(-direccionVientoActual.y, direccionVientoActual.x);
         float desplazamientoLateral = UnityEngine.Random.Range(-radioEfectivo * 0.7f, radioEfectivo * 0.7f);
-        Vector2 posicionspawn = (Vector2)objetivoCentral.position - (direccionVientoActual * radioEfectivo * 0.9f) + (perpendicular * desplazamientoLateral);
+        Vector2 posicionspawn = centroHuracanActual - (direccionVientoActual * radioEfectivo * 0.9f) + (perpendicular * desplazamientoLateral);
 
 
         GameObject escombro = null;
@@ -566,9 +654,10 @@ public class SistemaHuracan : MonoBehaviour
     {
         if (objetivoCentral == null || !huracanActivo) return;
 
-        Vector2 centro = objetivoCentral.position;
-        float radioInterior = Mathf.Max(2.5f, radioEfectivo * 0.25f);
-        float radioPared = Mathf.Max(radioInterior + 2f, radioEfectivo * 0.65f);
+        Vector2 centro = centroHuracanActual;
+        float radioInterior = Mathf.Clamp(radioEfectivo * 0.22f, 2.2f, radioEfectivo * 0.45f);
+
+        float radioPared = Mathf.Clamp(radioEfectivo * 0.62f, radioInterior + 2.5f, radioEfectivo * 0.92f);
 
         if (faseActual == FaseHuracan.OjoDelHuracan)
         {
@@ -577,24 +666,25 @@ public class SistemaHuracan : MonoBehaviour
                 centro,
                 radioInterior,
                 0.28f,
-                new Color(0.75f, 0.96f, 1f, 0.55f),
-                duracion: 1.3f,
-                sortingOrder: 2
+                ObtenerColorFaseHuracan(0.55f),
+                duracion: 1.6f,
+                sortingOrder: 2,
+                segmentos: 12
             );
         }
         else
         {
             // partr tormntosa: pared del ojo sumado al anillo exterior q vendria ser mas cargado
 
-            Color colorPared = rafagaViolentaActiva ? new Color(0.35f, 0.85f, 1f, 0.75f) : new Color(0.25f, 0.65f, 1f, 0.45f);
 
             CrearAnilloMarcador(
                 centro,
                 radioPared,
-                rafagaViolentaActiva ? 0.55f : 0.32f,
-                colorPared,
-                duracion: 1.1f,
-                sortingOrder: 2
+                rafagaViolentaActiva ? 0.5f : 0.3f,
+                ObtenerColorFaseHuracan(rafagaViolentaActiva ? 0.75f : 0.45f),
+                duracion: 1.4f,
+                sortingOrder: 2,
+                segmentos: 16
             );
 
             // rafacas cortas que estaran alrededor de la pared de la tormenta para subir la sensacion de tormenta

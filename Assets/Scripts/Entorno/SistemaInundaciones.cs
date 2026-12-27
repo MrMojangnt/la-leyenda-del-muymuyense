@@ -73,7 +73,7 @@ public class ZonaInundable
 {
     public string idZona;
     public string nombreVisible;
-    public BoxCollider volumenZona;
+    public BoxCollider2D volumenZona;
     public Transform planoAgua;
 
     [Header("Alturas del Agua (Mundo Y)")]
@@ -360,6 +360,71 @@ public class SistemaInundaciones : MonoBehaviour
     protected int siguienteInstanciaEventoId = 1;
     protected float ultimoRIesgoNotificado = -1f;
 
+
+    private bool suscritoADirectorClima;
+    [SerializeField] [Range(0f, 1f)] private float umbralLluviaAutomatica = 0.65f;
+
+    private void OnEnable()
+    {
+        IntentarSuscribirClima();
+    }
+
+    private void OnDisable()
+    {
+        DesuscribirClima();
+    }
+
+    private void IntentarSuscribirClima()
+    {
+        if (suscritoADirectorClima || DirectorClima.Instancia == null) return;
+
+        DirectorClima.Instancia.OnCambioClima += ManejarCambioClima;
+        DirectorClima.Instancia.OnFinDesastre += ManejarFinDesastre;
+        suscritoADirectorClima = true;
+
+        if (DirectorClima.Instancia.climaActual != null)
+        {
+            ManejarCambioClima(DirectorClima.Instancia.climaActual);
+        }
+
+
+    }
+
+    private void DesuscribirClima()
+    {
+        if (!suscritoADirectorClima) return;
+
+        if (DirectorClima.Instancia != null)
+        {
+            DirectorClima.Instancia.OnCambioClima -= ManejarCambioClima;
+            DirectorClima.Instancia.OnFinDesastre -= ManejarFinDesastre;
+        }
+
+        suscritoADirectorClima = false;
+    }
+
+    private void ManejarCambioClima(PerfilClima perfil)
+    {
+        if (!motorActivo || perfil == null) return;
+
+        EstablecerIntensidadLluvia(perfil.intensidadLluvia);
+        EstablecerSequiaExterna(perfil.tipo == TipoClima.Despejado && perfil.intensidadLluvia <= 0.01f); //ajsutar al nombre real deel enim
+
+
+        bool activarPorClima = perfil.categoria != CategoriaDesastre.Ninguna || perfil.intensidadLluvia >= umbralLluviaAutomatica;
+
+        if (activarPorClima)
+        {
+            EvaluarDesbordeNatural(forzarOcurrecia: true);
+        }
+    }
+
+    private void ManejarFinDesastre()
+    {
+        EstablecerIntensidadTormenta(0f);
+        EstablecerIntensidadHuracan(0f);    
+    }
+
     private void Awake()
     {
         if (Instancia != null && Instancia != this)
@@ -380,6 +445,11 @@ public class SistemaInundaciones : MonoBehaviour
         ReconstruirIndiceZonas();
         ReconstruirIndiceElementos();
         InicializarPlanosAguaZonas();
+
+        if (!suscritoADirectorClima)
+        {
+            IntentarSuscribirClima();
+        }
 
         ProgramarProximaEvaluacionDesborde();
     }

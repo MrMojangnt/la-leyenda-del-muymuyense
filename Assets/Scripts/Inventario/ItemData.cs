@@ -6,7 +6,8 @@ public enum TipoItem
     Pocion,
     Comida,
     Armadura,
-    Plantas
+    Plantas,
+    Stackeable,
 };
 
 [CreateAssetMenu(fileName = "ItemData", menuName = "Inventario/ItemData")]
@@ -15,6 +16,7 @@ public class ItemData : ScriptableObject
     public TipoItem tipoItem;
     public string nombreItem;
     public Sprite iconoItem;
+    public string infoItem;
     public int cantidadMaximaStackeable;
     public GameObject prefabItem;
 
