@@ -34,6 +34,9 @@ public class AccesoRapido : MonoBehaviour
     public SlotAccesoRapido[] slotsAccesoRapido;
 
     public bool AccesoRapidoAbierto = false;
+    public bool armaEnMano;
+
+    private GameObject instanciaArma; //instancia del arma
     private GameObject playerObject;
 
     private void Start()
@@ -63,6 +66,8 @@ public class AccesoRapido : MonoBehaviour
             }
         }
 
+        armaEnMano = false;
+
         SetearTiposSlots();
 
         if (canvasAccesoRapido != null)
@@ -90,6 +95,26 @@ public class AccesoRapido : MonoBehaviour
             {
                 CerrarAccesoRapido();
             }
+        }
+    }
+
+    private void FixedUpdate()
+    {
+        VerificarArma();
+    }
+
+    private void VerificarArma()
+    {
+        if (armaEnMano == true) return;
+
+        if (slotsAccesoRapido == null || slotsAccesoRapido.Length <= 1) return;
+
+        if (slotsAccesoRapido[1].cantidadItem > 0)//es fijo pero igual valido por si acaso
+        {
+            if (slotsAccesoRapido[1].tipoSlot != TipoSlotAccesoRapido.Arma) return;
+
+            instanciaArma = Instantiate(slotsAccesoRapido[1].item.prefabItem, playerObject.transform);
+            armaEnMano = true;
         }
     }
 
@@ -198,6 +223,8 @@ public class AccesoRapido : MonoBehaviour
 
         int indiceBolsa = inventarioBolsa.indiceItemSelected;
 
+        bool equipado;// si el item puede ser equipado o no
+
         switch (slotsAccesoRapido[indice].tipoSlot)
         {
             case TipoSlotAccesoRapido.Arma:
@@ -207,8 +234,8 @@ public class AccesoRapido : MonoBehaviour
                 }
                 else
                 {
-                    inventarioBolsa.IrAItemSiguiente();
-                    return EquiparDesdeInventario(inventarioBolsa.indiceItemSelected, indice);
+                    equipado = EquiparDesdeInventario(inventarioBolsa.indiceItemSelected, indice);
+                    break;
                 }
             case TipoSlotAccesoRapido.Pocion:
                 if (inventarioBolsa.slots[indiceBolsa].item.tipoItem != TipoItem.Pocion)
@@ -217,8 +244,8 @@ public class AccesoRapido : MonoBehaviour
                 }
                 else
                 {
-                    inventarioBolsa.IrAItemSiguiente();
-                    return EquiparDesdeInventario(inventarioBolsa.indiceItemSelected, indice);
+                    equipado = EquiparDesdeInventario(inventarioBolsa.indiceItemSelected, indice);
+                    break;
                 }
             case TipoSlotAccesoRapido.Casco:
             case TipoSlotAccesoRapido.Pechera:
@@ -230,13 +257,20 @@ public class AccesoRapido : MonoBehaviour
                 }
                 else
                 {
-                    inventarioBolsa.IrAItemSiguiente();
-                    return EquiparDesdeInventario(inventarioBolsa.indiceItemSelected, indice);
+                    equipado = EquiparDesdeInventario(inventarioBolsa.indiceItemSelected, indice);
+                    break;
                 }
             default:
-                return false;
+                equipado = false;
+                break;
         }
 
+        if (equipado == true)
+        {
+            inventarioBolsa.IrAItemSiguiente();
+        }
+
+        return equipado;
     }
 
     private void SetearIndiceSelected()
@@ -280,10 +314,17 @@ public class AccesoRapido : MonoBehaviour
         {
             return false;
         }
-
+        
+        if (inventarioOrigen.item.tipoItem == TipoItem.Arma)
+        {
+            Destroy(instanciaArma);
+            instanciaArma = null;
+        }
+        
         inventarioBolsa.AgregarItem(inventarioOrigen.item, inventarioOrigen.cantidadItem);
         inventarioOrigen.item = null;
         inventarioOrigen.cantidadItem = 0;
+        armaEnMano = false;//mejor de ultimo por si acaso se vuelve a instanciar despues
 
         SetearSlots();
         return true;
