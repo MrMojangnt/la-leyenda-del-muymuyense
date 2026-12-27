@@ -71,6 +71,7 @@ public class AccesoRapido : MonoBehaviour
         }
 
         SetearSlots();
+        SetearBotones();
     }
 
     private void Update()
@@ -141,6 +142,61 @@ public class AccesoRapido : MonoBehaviour
 
         SetearSlots();
         return true;
+    }
+
+    private void SetearBotones()
+    {
+        if(slotsAccesoRapido == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < TotalSlots; i++)
+        {
+            if (slotsAccesoRapido[i] == null) continue;
+
+            if (slotsAccesoRapido[i].boton != null)
+            {
+                int indice = i;
+                slotsAccesoRapido[i].boton.onClick.RemoveAllListeners();
+                slotsAccesoRapido[i].boton.onClick.AddListener(delegate
+                {
+                   OnClickSlotAccesoRapido(indice); 
+                });
+            }
+        }
+    }
+
+    private void OnClickSlotAccesoRapido(int indice)
+    {
+        if (indice < 0 || indice >= slotsAccesoRapido.Length)
+        {
+            return;
+        }
+
+        SlotAccesoRapido slotActual = slotsAccesoRapido[indice];
+        if (slotActual == null)
+        {
+            return;
+        }
+
+        if (slotActual.item != null && slotActual.cantidadItem > 0)
+        {
+            DesequiparAInventario(indice);
+            return;
+        }
+
+        EquiparItemSelected(indice);
+    }
+
+    private bool EquiparItemSelected(int indice)
+    {
+        if (inventarioBolsa == null)
+        {
+            return false;
+        }
+
+        return EquiparDesdeInventario(inventarioBolsa.indiceItemSelected, indice);
     }
 
     private void SetearIndiceSelected()
@@ -274,17 +330,22 @@ public class AccesoRapido : MonoBehaviour
             SlotAccesoRapido slot = slotsAccesoRapido[i];
             if (slot == null) continue;
 
-            if (slot.iconoItem != null)
+            if (slot.iconoItem == null) continue;
+
+            if (slot.item && slot.cantidadItem > 0)
             {
+                slot.cantidadItem = 1;
                 slot.iconoItem.sprite = slot.item.iconoItem;
                 slot.iconoItem.enabled = true;
             }
             else
             {
+                slot.item = null;
+                slot.cantidadItem = 0;
                 slot.iconoItem.sprite = null;
                 slot.iconoItem.enabled = false;
             }
         }
-
     }
+
 }
