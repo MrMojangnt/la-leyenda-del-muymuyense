@@ -8322,32 +8322,32 @@ MonoBehaviour:
   - tipoSlot: 4
     item: {fileID: 0}
     cantidadItem: 0
-    boton: {fileID: 0}
+    boton: {fileID: 192519261}
     iconoItem: {fileID: 1950576379}
   - tipoSlot: 5
     item: {fileID: 0}
     cantidadItem: 0
-    boton: {fileID: 0}
+    boton: {fileID: 330143711}
     iconoItem: {fileID: 1245093255}
   - tipoSlot: 0
     item: {fileID: 0}
     cantidadItem: 0
-    boton: {fileID: 0}
+    boton: {fileID: 1005781125}
     iconoItem: {fileID: 993223884}
   - tipoSlot: 1
     item: {fileID: 0}
     cantidadItem: 0
-    boton: {fileID: 0}
+    boton: {fileID: 937813288}
     iconoItem: {fileID: 187078760}
   - tipoSlot: 2
     item: {fileID: 0}
     cantidadItem: 0
-    boton: {fileID: 0}
+    boton: {fileID: 937813288}
     iconoItem: {fileID: 92764573}
   - tipoSlot: 3
     item: {fileID: 0}
     cantidadItem: 0
-    boton: {fileID: 0}
+    boton: {fileID: 172250696}
     iconoItem: {fileID: 1499796005}
   AccesoRapidoAbierto: 0
 --- !u!1 &1929671984

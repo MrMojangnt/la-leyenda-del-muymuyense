@@ -146,7 +146,7 @@ public class AccesoRapido : MonoBehaviour
 
     private void SetearBotones()
     {
-        if(slotsAccesoRapido == null)
+        if (slotsAccesoRapido == null)
         {
             return;
         }
@@ -161,7 +161,7 @@ public class AccesoRapido : MonoBehaviour
                 slotsAccesoRapido[i].boton.onClick.RemoveAllListeners();
                 slotsAccesoRapido[i].boton.onClick.AddListener(delegate
                 {
-                   OnClickSlotAccesoRapido(indice); 
+                    OnClickSlotAccesoRapido(indice);
                 });
             }
         }
@@ -196,7 +196,47 @@ public class AccesoRapido : MonoBehaviour
             return false;
         }
 
-        return EquiparDesdeInventario(inventarioBolsa.indiceItemSelected, indice);
+        int indiceBolsa = inventarioBolsa.indiceItemSelected;
+
+        switch (slotsAccesoRapido[indice].tipoSlot)
+        {
+            case TipoSlotAccesoRapido.Arma:
+                if (inventarioBolsa.slots[indiceBolsa].item.tipoItem != TipoItem.Arma)
+                {
+                    return false;
+                }
+                else
+                {
+                    inventarioBolsa.IrAItemSiguiente();
+                    return EquiparDesdeInventario(inventarioBolsa.indiceItemSelected, indice);
+                }
+            case TipoSlotAccesoRapido.Pocion:
+                if (inventarioBolsa.slots[indiceBolsa].item.tipoItem != TipoItem.Pocion)
+                {
+                    return false;
+                }
+                else
+                {
+                    inventarioBolsa.IrAItemSiguiente();
+                    return EquiparDesdeInventario(inventarioBolsa.indiceItemSelected, indice);
+                }
+            case TipoSlotAccesoRapido.Casco:
+            case TipoSlotAccesoRapido.Pechera:
+            case TipoSlotAccesoRapido.Pantalones:
+            case TipoSlotAccesoRapido.Botas:
+                if (inventarioBolsa.slots[indiceBolsa].item.tipoItem != TipoItem.Armadura)
+                {
+                    return false;
+                }
+                else
+                {
+                    inventarioBolsa.IrAItemSiguiente();
+                    return EquiparDesdeInventario(inventarioBolsa.indiceItemSelected, indice);
+                }
+            default:
+                return false;
+        }
+
     }
 
     private void SetearIndiceSelected()
