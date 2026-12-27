@@ -268,6 +268,7 @@ public class AccesoRapido : MonoBehaviour
         if (equipado == true)
         {
             inventarioBolsa.IrAItemSiguiente();
+            jugador.VerificarArma();
         }
 
         return equipado;
