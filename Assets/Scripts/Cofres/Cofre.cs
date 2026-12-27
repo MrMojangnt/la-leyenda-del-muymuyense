@@ -1,4 +1,3 @@
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -27,6 +26,8 @@ public class Cofre : MonoBehaviour
 
     private void Start()
     {
+        NormalizarSlots();
+
         if (SetearSlots() == false)
         {
             Debug.LogWarning($"Falta asignar algunas variables de slots dentro de {name}");
@@ -74,6 +75,8 @@ public class Cofre : MonoBehaviour
 
         originalSpeed = jugadorScript._speed;
 
+        SetearBotones();
+
         canvasCofreUI.enabled = false;
         CofreAbierto = false;
     }
@@ -92,8 +95,10 @@ public class Cofre : MonoBehaviour
 
         if (canvasCofreUI == null) return;
 
+        jugadorScript._speed = 0f;
         canvasCofreUI.enabled = true;
         CofreAbierto = true;
+        SetearSlots();
     }
 
     private void DesactivarCofre()
@@ -104,14 +109,21 @@ public class Cofre : MonoBehaviour
 
         canvasCofreUI.enabled = false;
         CofreAbierto = false;
+        jugadorScript._speed = originalSpeed;
     }
 
     private void SetearBotones()
     {
         if (slotsCofre == null) return;
 
-        for (int i = 0; i < TotalSlots; i++)
+        for (int i = 0; i < slotsCofre.Length; i++)
         {
+            Button boton = slotsCofre[i].botonItem;
+            if (boton == null)
+            {
+                continue;
+            }
+
             int indice = i;
             slotsCofre[i].botonItem.onClick.RemoveAllListeners();
             slotsCofre[i].botonItem.onClick.AddListener(delegate
@@ -123,15 +135,21 @@ public class Cofre : MonoBehaviour
 
     private void OnClickSlotCofre(int indice)
     {
-        if (indice < 0 || indice >= slotsCofre.Length)
+        if (slotsCofre == null || indice < 0 || indice >= slotsCofre.Length)
         {
             return;
         }
 
         SlotCofre slot = slotsCofre[indice];
-
         if (slot.item != null && slot.cantidadItem > 0)
         {
+            if (inventarioBolsa != null && inventarioBolsa.InventarioAbierto == false
+            && VerificarItemRepetido(inventarioBolsa.indiceItemSelected, indice) == true)
+            {
+                EquiparItemSelected(indice);
+                return;
+            }
+
             DesequiparAInventario(indice);
             return;
         }
@@ -139,9 +157,38 @@ public class Cofre : MonoBehaviour
         EquiparItemSelected(indice);
     }
 
+    private bool VerificarItemRepetido(int indiceSlotInventario, int indiceSlotCofre)
+    {
+        if (inventarioBolsa == null || inventarioBolsa.slots == null)
+        {
+            return false;
+        }
+
+        if (indiceSlotInventario < 0 || indiceSlotInventario >= inventarioBolsa.slots.Count)
+        {
+            return false;
+        }
+
+        if (slotsCofre == null || indiceSlotCofre < 0 || indiceSlotCofre >= slotsCofre.Length)
+        {
+            return false;
+        }
+
+        SlotCofre slotCofre = slotsCofre[indiceSlotCofre];
+        SlotInventario slotInventario = inventarioBolsa.slots[indiceSlotInventario];
+
+        if (slotCofre.item == null || slotInventario == null || slotInventario.item == null)
+        {
+            return false;
+        }
+
+
+        return slotCofre.item == slotInventario.item;
+    }
+
     private bool EquiparItemSelected(int indice)
     {
-        if (inventarioBolsa == null)
+        if (inventarioBolsa == null || inventarioBolsa.slots == null)
         {
             return false;
         }
@@ -152,12 +199,16 @@ public class Cofre : MonoBehaviour
         }
 
         int indiceBolsa = inventarioBolsa.indiceItemSelected;
+        if (indiceBolsa < 0 || indiceBolsa >= inventarioBolsa.slots.Count)
+        {
+            return false;
+        }
 
         bool itemGuardado;//para mantener la logica de acceso rapido
 
-        itemGuardado = EquiparDesdeInventario(inventarioBolsa.indiceItemSelected, indice);
+        itemGuardado = EquiparDesdeInventario(indiceBolsa, indice);
 
-        if (itemGuardado == true)
+        if (itemGuardado == true && inventarioBolsa.slots[indiceBolsa].item == null)
         {
             inventarioBolsa.IrAItemSiguiente();
         }
@@ -209,6 +260,7 @@ public class Cofre : MonoBehaviour
         if (inventarioOrigen.cantidad <= 0)
         {
             inventarioBolsa.slots.RemoveAt(indiceSlotInventario);
+            SetearIndiceSelected();
         }
 
         SetearSlots();
@@ -227,7 +279,7 @@ public class Cofre : MonoBehaviour
             return false;
         }
 
-        SlotCofre inventarioOrigen =slotsCofre[indice];
+        SlotCofre inventarioOrigen = slotsCofre[indice];
         if (inventarioOrigen.item == null || inventarioOrigen.cantidadItem <= 0)
         {
             return false;
@@ -239,6 +291,30 @@ public class Cofre : MonoBehaviour
 
         SetearSlots();
         return true;
+    }
+
+    private void SetearIndiceSelected()
+    {
+        if (inventarioBolsa == null || inventarioBolsa.slots == null)
+        {
+            return;
+        }
+
+        if (inventarioBolsa.slots.Count == 0)
+        {
+            inventarioBolsa.indiceItemSelected = 0;
+            return;
+        }
+
+        if (inventarioBolsa.indiceItemSelected >= inventarioBolsa.slots.Count)
+        {
+            inventarioBolsa.indiceItemSelected = inventarioBolsa.slots.Count - 1;
+        }
+
+        if (inventarioBolsa.indiceItemSelected < 0)
+        {
+            inventarioBolsa.indiceItemSelected = 0;
+        }
     }
 
     private bool SetearSlots()
@@ -272,5 +348,33 @@ public class Cofre : MonoBehaviour
         }
 
         return true;
+    }
+
+    private void NormalizarSlots()
+    {
+        if (slotsCofre == null)
+        {
+            slotsCofre = new SlotCofre[TotalSlots];
+            return;
+        }
+
+        if (slotsCofre.Length == TotalSlots)
+        {
+            return;
+        }
+
+        SlotCofre[] nuevoArray = new SlotCofre[TotalSlots];
+        int limite = slotsCofre.Length;
+        if (limite > TotalSlots)
+        {
+            limite = TotalSlots;
+        }
+
+        for (int i = 0; i < limite; i++)
+        {
+            nuevoArray[i] = slotsCofre[i];
+        }
+
+        slotsCofre = nuevoArray;
     }
 }
