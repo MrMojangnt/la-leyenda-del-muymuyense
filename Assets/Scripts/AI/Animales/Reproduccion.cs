@@ -1,4 +1,6 @@
+using JetBrains.Annotations;
 using Unity.Mathematics;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class Reproduccion : MonoBehaviour
@@ -8,12 +10,13 @@ public class Reproduccion : MonoBehaviour
     public int rnd;
     public float TiempoEnElQueSePodranReproducir;
     public Reproduccion OtroAnimal;
+    public AnimalesIA OtroAnimalIA;
     public AnimalesIA AnimalPath;
     public GameObject prefabAnimalito;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+        AnimalPath = GetComponentInParent<AnimalesIA>();
     }
 
     // Update is called once per frame
@@ -32,7 +35,7 @@ public class Reproduccion : MonoBehaviour
             }
             timerForReproduction = 0;
         }
-        if (OtroAnimal != null && OtroAnimal.isReproduccion == true)
+        if (isReproduccion == true &&OtroAnimal != null && OtroAnimal.isReproduccion == true && OtroAnimalIA.Raza == AnimalPath.Raza)
         {
             transform.parent.position = Vector2.MoveTowards(transform.parent.position, OtroAnimal.transform.parent.position, AnimalPath.velocidad * Time.deltaTime);
             if (transform.parent.position == OtroAnimal.transform.parent.position)
@@ -40,6 +43,7 @@ public class Reproduccion : MonoBehaviour
                 //Instanciar otro animalito
                 GameObject ElAnimalito = Instantiate(prefabAnimalito,transform.parent.position,quaternion.identity, transform.parent.parent);
                 Vida AnotherAnimal;
+                ElAnimalito.name = AnimalPath.Raza;
                 AnotherAnimal = ElAnimalito.GetComponent<Vida>();
                 AnotherAnimal.TiempoDeVita = 0;
                 AnotherAnimal.Timering = 0;
@@ -53,10 +57,16 @@ public class Reproduccion : MonoBehaviour
         if (collision.TryGetComponent(out Reproduccion rep))
         {
             OtroAnimal = rep;
+            OtroAnimalIA = rep.AnimalPath;
         }
     }
     void OnTriggerExit2D(Collider2D collision)
     {
-        OtroAnimal = null;
+        if (collision.TryGetComponent(out Reproduccion rep))
+        {
+            OtroAnimal = null;
+            OtroAnimalIA = null;
+        }
+        
     }
 }
