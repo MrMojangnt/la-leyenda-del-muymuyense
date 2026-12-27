@@ -37,6 +37,7 @@ MonoBehaviour:
   trailWidth: 0.01
   forestMoisture: 0.52
   treeBlock: 2
+  treeJitter: 2
   forestTreeChance: 0.75
   meadowTreeChance: 0.04
   mountainTreeChance: 0.3
@@ -88,6 +89,17 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 060d50bf6fa887449857a78111a5b739, type: 2}
   - {fileID: 11400000, guid: 5ac8d13b77dac534686b163bb3e6b203, type: 2}
   - {fileID: 11400000, guid: e3088f63f60359044a5cbc5eebee9d4c, type: 2}
+  groundDetail:
+  - {fileID: 11400000, guid: f4786d4b240c3244282adb86753e0010, type: 2}
+  - {fileID: 11400000, guid: 59e47760fac59cb4eb518b4fef5a45f0, type: 2}
+  - {fileID: 11400000, guid: dc1014502557dd34aa321fc8e9b8f4b8, type: 2}
+  - {fileID: 11400000, guid: f11ee70b99eb696498feb8ce20c5c27b, type: 2}
+  - {fileID: 11400000, guid: ff01fd921aca57543ab60ddeb6509254, type: 2}
+  - {fileID: 11400000, guid: 6416f8b223100324b8ae627d25af31dd, type: 2}
+  - {fileID: 11400000, guid: bc0261835739ce448afdc9d2e4a653df, type: 2}
+  - {fileID: 11400000, guid: 7bdb49ae7a637804eb5377a5c12bb428, type: 2}
+  - {fileID: 11400000, guid: 060d50bf6fa887449857a78111a5b739, type: 2}
+  groundDetailDensity: 0.4
   broadleafTrees:
   - {fileID: 3592864833016626659, guid: 05705cb3a8fe05d4f8304fe22092247e, type: 3}
   - {fileID: 5230550524881482611, guid: 5a301dae178ff444ca80e8451bf1dff0, type: 3}
@@ -105,7 +117,10 @@ MonoBehaviour:
   meadowRocks: []
   mountainRocks: []
   snowRocks: []
-  bushes: []
+  bushes:
+  - {fileID: 2494244336600156755, guid: bf18f3c71f6e3a64c9537a312239a20f, type: 3}
+  - {fileID: 2172904549663015874, guid: 574470150c23f04479d4bc812b988401, type: 3}
+  - {fileID: 1070477730225589908, guid: a4138ddf1a8f8a04d859030a661dd452, type: 3}
   logs:
   - {fileID: 7122673621330795269, guid: ac719d19888cca445a9f4682dea95a8f, type: 3}
   - {fileID: 5149162517256346979, guid: 7aa012d63d0485b409a6703aed99be09, type: 3}
