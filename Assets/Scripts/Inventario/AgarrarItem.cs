@@ -15,89 +15,69 @@ public class AgarrarItem : MonoBehaviour
 
     private void Start()
     {
-        camaraPrincipal = Camera.main;
-        itemControllerScript = GetComponent<ItemController>();
-        if (itemControllerScript == null) itemControllerScript = GetComponentInChildren<ItemController>();
-
-        if (itemControllerScript == null) itemControllerScript = GetComponentInParent<ItemController>();
-
-        if (itemControllerScript == null)
+        if (SetearVariables() == false)
         {
-            Debug.LogWarning($"Hace falta un ItemController en {name}");
-        }
-
-        if (jugador == null || jugador.CompareTag("Player") == false)
-        {
-            jugador = GameObject.FindGameObjectWithTag("Player");
-        }
-
-        if (jugador == null)
-        {
-            Debug.LogWarning($"Hace falta el jugador en [{name}], xd");
+            Debug.LogError($"Hay variables nulas en {gameObject.name}");
             return;
         }
 
-        jugadorParent = jugador.transform.root;
-
-
-        inventarioJugador = jugador.GetComponent<Inventario>();
-        if (inventarioJugador == null) inventarioJugador = jugador.GetComponentInChildren<Inventario>();
-
-        if (inventarioJugador == null) inventarioJugador = jugador.GetComponentInParent<Inventario>();
-
-        if (inventarioJugador == null) Debug.LogWarning($"No hay un \"Inventario\" en {name}");
-
-
-        if (distanciaParaAgarrarItem == 0)
-        {
-            distanciaParaAgarrarItem = 1.1f;
-        }
-
-        colliderItem = gameObject.GetComponent<Collider2D>();
-
-        if (colliderItem == null) colliderItem = GetComponentInChildren<Collider2D>();
-
-        if (colliderItem == null) colliderItem = GetComponentInParent<Collider2D>();
-
-        if (colliderItem == null)
-        {
-            Debug.LogWarning($"Hace falta un collider en [{name}] xd");
-            return;
-        }
+        agarrado = false;
     }
 
     private void Update()
     {
         if (agarrado == true)
         {
-            if (colliderItem != null) colliderItem.enabled = false;
+            if (colliderItem != null)
+            {
+                colliderItem.enabled = false;
+            }
+
             return;
         }
-
-        if (colliderItem != null) colliderItem.enabled = true;
 
         OnMouseRightDown();
     }
 
     private bool ComprobarPuntero()
     {
-        if (Mouse.current == null || Mouse.current.rightButton == null) return false;
+        if (Mouse.current == null || Mouse.current.rightButton == null)
+        {
+            return false;
+        }
 
-        if (camaraPrincipal == null) camaraPrincipal = Camera.main;
-        if (camaraPrincipal == null) return false;
+        if (camaraPrincipal == null)
+        {
+            camaraPrincipal = Camera.main;
+        }
+
+        if (camaraPrincipal == null)
+        {
+            return false;
+        }
 
         Vector3 mousePos = Mouse.current.position.ReadValue();
         mousePos.z = Mathf.Abs(camaraPrincipal.transform.position.z - transform.position.z);
 
         var pointer = camaraPrincipal.ScreenToWorldPoint(mousePos);
-
         var puntoColision = Physics2D.OverlapPoint(pointer);
 
-        if (puntoColision == null) return false;
+        if (puntoColision == null)
+        {
+            return false;
+        }
 
-        if (puntoColision.transform.root == transform.root) return true;
-        else { return false; }
+        if (puntoColision == colliderItem)
+        {
+            return true;
+        }
 
+        if (puntoColision.gameObject == gameObject)
+        {
+            return true;
+        }
+
+        return false;
     }
 
     public void OnMouseRightDown()
@@ -111,12 +91,12 @@ public class AgarrarItem : MonoBehaviour
         if (jugadorParent == null) return;
 
         if (MyUtilities.VerificarDistancia(jugadorParent.gameObject, gameObject, distanciaParaAgarrarItem) == false) return;
-
+    
         if (itemControllerScript == null) return;
 
-        if(inventarioJugador == null) return;
+        if (inventarioJugador == null) return;
 
-        if(itemControllerScript.SePuedeRecoger(inventarioJugador.gameObject) == false) return;
+        if (itemControllerScript.SePuedeRecoger(inventarioJugador.gameObject) == false) return;
 
         AgarrarXItem();
     }
@@ -124,8 +104,111 @@ public class AgarrarItem : MonoBehaviour
     private void AgarrarXItem()
     {
         agarrado = true;
+
+        if(colliderItem != null)
+        {
+            colliderItem.enabled = false;
+        }
+
         Destroy(gameObject);
-        //transform.SetParent(jugadorParent);
     }
 
+
+    private bool SetearVariables()// las validaciones
+    {
+        camaraPrincipal = Camera.main;
+
+        if (camaraPrincipal == null)
+        {
+            Debug.LogError("No hay cámara principal xddd");
+            return false;
+        }
+
+        itemControllerScript = GetComponent<ItemController>();
+        if (itemControllerScript == null)
+        {
+            itemControllerScript = GetComponentInChildren<ItemController>();
+        }
+        if (itemControllerScript == null)
+        {
+            itemControllerScript = GetComponentInParent<ItemController>();
+        }
+
+        if (itemControllerScript == null)
+        {
+            Debug.LogWarning($"Hace falta un ItemController en {name}");
+            return false;
+        }
+
+        //jugador
+        if (jugador == null || jugador.CompareTag("Player") == false)
+        {
+            jugador = GameObject.FindGameObjectWithTag("Player");
+        }
+
+        if (jugador == null)
+        {
+            Debug.LogWarning($"Hace falta el jugador en [{name}] xd");
+            return false;
+        }
+
+        //jugadorParent
+        if (jugadorParent == null)
+        {
+            jugadorParent = jugador.transform.root;
+        }
+
+        if (jugadorParent == null)
+        {
+            Debug.LogError($"No está asignado el transform del jugador");
+            return false;
+        }
+
+        inventarioJugador = jugador.GetComponent<Inventario>();
+        if (inventarioJugador == null)
+        {
+            inventarioJugador = jugador.GetComponentInChildren<Inventario>();
+        }
+
+        if (inventarioJugador == null)
+        {
+            inventarioJugador = jugador.GetComponentInParent<Inventario>();
+        }
+
+        if (inventarioJugador == null)
+        {
+            Debug.LogError($"El jugador no tiene inventario xd");
+            return false;
+        }
+
+        //distancia
+        if (distanciaParaAgarrarItem == 0)
+        {
+            distanciaParaAgarrarItem = 1.1f;
+        }
+
+        //collider
+        if (colliderItem == null)
+        {
+            colliderItem = gameObject.GetComponent<Collider2D>();
+        }
+
+        if (colliderItem == null)
+        {
+            colliderItem = gameObject.GetComponentInChildren<Collider2D>();
+        }
+
+        if (colliderItem == null)
+        {
+            colliderItem = gameObject.GetComponentInParent<Collider2D>();
+        }
+
+        if (colliderItem == null)
+        {
+            Debug.LogError($"{gameObject.name} no tiene un collider2D");
+            return false;
+        }
+
+        return true;
+    }
 }

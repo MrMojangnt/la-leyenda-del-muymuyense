@@ -155,8 +155,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 10.975189, y: -11.056}
+  m_SizeDelta: {x: -376.0046, y: -223.9577}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &31696313
 MonoBehaviour:
@@ -171,7 +171,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 0.392}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -5229,6 +5229,7 @@ Transform:
   - {fileID: 184402350}
   - {fileID: 174147218}
   - {fileID: 647969276}
+  - {fileID: 1847712245}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!50 &1529418289
@@ -5287,7 +5288,7 @@ MonoBehaviour:
   TimeCooldown: 0
   TemporizadorPotencia: 0
   IsPressing: 0
-  inventarioJugador: {fileID: 0}
+  inventarioJugador: {fileID: 1847712246}
   proyectilPrefab: {fileID: 0}
   firePoint: {fileID: 0}
   animaciones: {fileID: 0}
@@ -6747,12 +6748,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1847712244}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -191.70978, y: 24.4042, z: 0}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 4.290222, y: 2.4041996, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 1529418288}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1847712246
 MonoBehaviour:
@@ -6780,7 +6781,13 @@ MonoBehaviour:
   - {fileID: -5659775146004031262, guid: a6d710779cd672724bf165a2097377b2, type: 3}
   - {fileID: 6096121888536650922, guid: a6d710779cd672724bf165a2097377b2, type: 3}
   player: {fileID: 1529418290}
-  slots: []
+  slots:
+  - item: {fileID: 11400000, guid: ff7bebdfec0579131aa6bdc2d0d49c4c, type: 2}
+    cantidad: 1
+  - item: {fileID: 11400000, guid: 016bde8ecf60ed7529882da7157d5248, type: 2}
+    cantidad: 1
+  - item: {fileID: 11400000, guid: 8d91aa096286f6291a51adb1b0209f44, type: 2}
+    cantidad: 1
   indiceItemSelected: 0
   InventarioAbierto: 0
 --- !u!1 &1929671984
@@ -17933,5 +17940,4 @@ SceneRoots:
   - {fileID: 2117105946}
   - {fileID: 835241735}
   - {fileID: 1809600223}
-  - {fileID: 1847712245}
   - {fileID: 1929671988}
