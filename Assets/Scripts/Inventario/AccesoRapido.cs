@@ -1,6 +1,6 @@
 using System;
-using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public enum TipoSlotAccesoRapido
@@ -18,7 +18,8 @@ public class SlotAccesoRapido
 {
     public TipoSlotAccesoRapido tipoSlot;
     public ItemData item;
-    public int cantidadItem;
+    [Range(0, 1)]
+    public int cantidadItem = 0;
     public Button boton;
     public Image iconoItem;
 }
@@ -27,8 +28,12 @@ public class AccesoRapido : MonoBehaviour
 {
     public Inventario inventarioBolsa;
     public mainCharacter jugador;
+
+    public const int TotalSlots = 6;
+    public Canvas canvasAccesoRapido;
     public SlotAccesoRapido[] slotsAccesoRapido;
 
+    public bool AccesoRapidoAbierto = false;
     private GameObject playerObject;
 
     private void Start()
@@ -58,7 +63,33 @@ public class AccesoRapido : MonoBehaviour
             }
         }
 
+        SetearTiposSlots();
+
+        if (canvasAccesoRapido != null)
+        {
+            canvasAccesoRapido.enabled = AccesoRapidoAbierto;
+        }
+
         SetearSlots();
+    }
+
+    private void Update()
+    {
+        var teclado = Keyboard.current;
+
+        if (teclado == null) return;
+
+        if (teclado.tabKey.wasPressedThisFrame)
+        {
+            if (AccesoRapidoAbierto == false)
+            {
+                AbrirAccesoRapido();
+            }
+            else
+            {
+                CerrarAccesoRapido();
+            }
+        }
     }
 
     public bool EquiparDesdeInventario(int indiceSlotInventario, int indiceSlotAccesoRapido)
@@ -86,9 +117,14 @@ public class AccesoRapido : MonoBehaviour
             return false;
         }
 
+        if (inventarioDestino == null)
+        {
+            return false;
+        }
+
         if (inventarioDestino.item != null)
         {
-            inventarioBolsa.AgregarItem(inventarioDestino.item, inventarioDestino.cantidadItem);
+            inventarioBolsa.AgregarItem(inventarioDestino.item, 1);
             inventarioDestino.item = null;
             inventarioDestino.cantidadItem = 0;
         }
@@ -100,11 +136,130 @@ public class AccesoRapido : MonoBehaviour
         if (inventarioOrigen.cantidad <= 0)
         {
             inventarioBolsa.slots.RemoveAt(indiceSlotInventario);
-
+            SetearIndiceSelected();
         }
 
         SetearSlots();
         return true;
+    }
+
+    private void SetearIndiceSelected()
+    {
+        if (inventarioBolsa == null || inventarioBolsa.slots == null)
+        {
+            return;
+        }
+
+        if (inventarioBolsa.slots.Count == 0)
+        {
+            inventarioBolsa.indiceItemSelected = 0;
+            return;
+        }
+
+        if (inventarioBolsa.indiceItemSelected >= inventarioBolsa.slots.Count)
+        {
+            inventarioBolsa.indiceItemSelected = inventarioBolsa.slots.Count - 1;
+        }
+
+        if (inventarioBolsa.indiceItemSelected < 0)
+        {
+            inventarioBolsa.indiceItemSelected = 0;
+        }
+    }
+
+    public bool DesequiparAInventario(int indiceSlotAccesoRapido)
+    {
+        if (inventarioBolsa == null || slotsAccesoRapido == null)
+        {
+            return false;
+        }
+
+        if (indiceSlotAccesoRapido < 0 || indiceSlotAccesoRapido >= slotsAccesoRapido.Length)
+        {
+            return false;
+        }
+
+        SlotAccesoRapido inventarioOrigen = slotsAccesoRapido[indiceSlotAccesoRapido];
+        if (inventarioOrigen == null || inventarioOrigen.item == null || inventarioOrigen.cantidadItem <= 0)
+        {
+            return false;
+        }
+
+        inventarioBolsa.AgregarItem(inventarioOrigen.item, inventarioOrigen.cantidadItem);
+        inventarioOrigen.item = null;
+        inventarioOrigen.cantidadItem = 0;
+
+        SetearSlots();
+        return true;
+    }
+
+    public void AbrirAccesoRapido()
+    {
+        if (AccesoRapidoAbierto == true)
+        {
+            return;
+        }
+
+        if (canvasAccesoRapido == null) return;
+
+        canvasAccesoRapido.enabled = true;
+        AccesoRapidoAbierto = true;
+    }
+
+    public void CerrarAccesoRapido()
+    {
+        if (AccesoRapidoAbierto == false)
+        {
+            return;
+        }
+
+        if (canvasAccesoRapido == null) return;
+
+        canvasAccesoRapido.enabled = false;
+        AccesoRapidoAbierto = false;
+    }
+
+    private void SetearTiposSlots()
+    {
+        if (slotsAccesoRapido == null || slotsAccesoRapido.Length != TotalSlots)
+        {
+            SlotAccesoRapido[] newArray = new SlotAccesoRapido[TotalSlots];
+
+            if (slotsAccesoRapido != null)
+            {
+                int limite = slotsAccesoRapido.Length;
+                if (limite > TotalSlots)
+                {
+                    limite = TotalSlots;
+                }
+
+                for (int i = 0; i < limite; i++)
+                {
+                    newArray[i] = slotsAccesoRapido[i];
+                }
+            }
+
+            slotsAccesoRapido = newArray;
+        }
+
+        TipoSlotAccesoRapido[] tipos = new TipoSlotAccesoRapido[TotalSlots]
+        {
+            TipoSlotAccesoRapido.Pocion,
+            TipoSlotAccesoRapido.Arma,
+            TipoSlotAccesoRapido.Casco,
+            TipoSlotAccesoRapido.Pechera,
+            TipoSlotAccesoRapido.Pantalones,
+            TipoSlotAccesoRapido.Botas
+        };
+
+        for (int i = 0; i < TotalSlots; i++)
+        {
+            if (slotsAccesoRapido[i] == null)
+            {
+                slotsAccesoRapido[i] = new SlotAccesoRapido();
+                slotsAccesoRapido[i].tipoSlot = tipos[i];
+            }
+        }
     }
 
     private void SetearSlots()
