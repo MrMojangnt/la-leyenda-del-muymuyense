@@ -1225,11 +1225,11 @@ MonoBehaviour:
   Slot:
   - slot: {fileID: 5690525896211572752}
     IconoItem: {fileID: 1952651027501112999}
-    InfoItem: {fileID: 0}
+    InfoItem: {fileID: 237947617174610179}
     ItemCompleto: 0
   - slot: {fileID: 8685676223272756980}
     IconoItem: {fileID: 6520136440429896016}
-    InfoItem: {fileID: 0}
+    InfoItem: {fileID: 8205346685221086252}
     ItemCompleto: 0
   IconoPocionObtenida: {fileID: 1055450671211130139}
   botonCraftear: {fileID: 6091876460256538728}

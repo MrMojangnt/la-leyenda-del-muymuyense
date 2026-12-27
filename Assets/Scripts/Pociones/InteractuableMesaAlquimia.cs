@@ -181,7 +181,7 @@ public class InteractuableMesaAlquimia : MonoBehaviour
             }
         }
 
-        return FindFirstObjectByType<Inventario>();
+        return FindAnyObjectByType<Inventario>();
     }
 
     private void ValidarIndice()
