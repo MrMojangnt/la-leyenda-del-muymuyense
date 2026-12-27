@@ -1211,7 +1211,10 @@ MonoBehaviour:
   MaxPage: 0
   ExisteReceta: 0
   PuedeCraftear: 0
-  ItemsDisponibles: []
+  progressPotionBar: {fileID: 0}
+  TemporizadorPocion: 0
+  pocionEnCurso: 0
+  jugadorScript: {fileID: 0}
   PaginaPresentacion: {fileID: 258143510126348312}
   TituloPaginaPresentacion: {fileID: 4936127514232240086}
   PaginaRecetaConocida: {fileID: 5360159517851019393}
@@ -1219,9 +1222,18 @@ MonoBehaviour:
   NombrePocion: {fileID: 2560404573486364915}
   DescripcionPocion: {fileID: 3794553281423556037}
   TituloPaginaDerecha: {fileID: 5219849828460335702}
-  Slot: []
+  Slot:
+  - slot: {fileID: 5690525896211572752}
+    IconoItem: {fileID: 1952651027501112999}
+    InfoItem: {fileID: 0}
+    ItemCompleto: 0
+  - slot: {fileID: 8685676223272756980}
+    IconoItem: {fileID: 6520136440429896016}
+    InfoItem: {fileID: 0}
+    ItemCompleto: 0
   IconoPocionObtenida: {fileID: 1055450671211130139}
   botonCraftear: {fileID: 6091876460256538728}
+  textoBotonCraftear: {fileID: 2500364408892594195}
   PaginaRecetaDesconocida: {fileID: 2447493180962104391}
   TituloPaginaIzquierdaRecetaDesconocida: {fileID: 3842509440419424961}
   TituloPaginaDerechaRecetaDesconocida: {fileID: 4401884083382351925}
@@ -2126,8 +2138,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 100, y: 100}
+  m_AnchoredPosition: {x: 12.151, y: -22.754}
+  m_SizeDelta: {x: 110.614, y: 104.203}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &6480479848423587178
 GameObject:
@@ -2163,8 +2175,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 100.700096, y: 137.40004}
-  m_SizeDelta: {x: 100, y: 100}
+  m_AnchoredPosition: {x: 0.0005455, y: -0.00043824}
+  m_SizeDelta: {x: 110.61, y: 104.2}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7009360177611712670
 CanvasRenderer:

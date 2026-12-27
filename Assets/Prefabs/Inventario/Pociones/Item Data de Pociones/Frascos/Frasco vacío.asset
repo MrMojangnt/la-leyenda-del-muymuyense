@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5550153efbe87980a9f416bd6126f388, type: 3}
   m_Name: "Frasco vac\xEDo"
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  tipoItem: 1
+  tipoItem: 5
   nombreItem: "Frasco vac\xEDo"
   iconoItem: {fileID: 6310007858273907726, guid: 7dd7166f141e8e056b69ac8b5515cc0d, type: 3}
   cantidadMaximaStackeable: 8

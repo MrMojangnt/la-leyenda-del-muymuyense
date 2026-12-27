@@ -7,7 +7,7 @@ public struct SlotGrimorioUI
 {
     public GameObject slot;
     public Image IconoItem;
-    public Text InfoItem;
+    public TMP_Text InfoItem;
     public bool ItemCompleto;
 }
 
@@ -155,17 +155,33 @@ public class InteractuableMesaAlquimia : MonoBehaviour
 
     private Inventario InicializarInventario()
     {
-        if (jugadorScript != null && jugadorScript.inventarioJugador != null) return jugadorScript.inventarioJugador;
+        if (jugadorScript != null && jugadorScript.inventarioJugador != null)
+        {
+            return jugadorScript.inventarioJugador;
+        }
 
-        if (jugadorObject == null) return null;
+        if (jugadorObject != null)
+        {
+            Inventario inventario = jugadorObject.GetComponent<Inventario>();
+            if (inventario != null)
+            {
+                return inventario;
+            }
 
-        var inventario = jugadorObject.GetComponent<Inventario>();
-        if (inventario != null) return inventario;
+            inventario = jugadorObject.GetComponentInChildren<Inventario>(true);
+            if (inventario != null)
+            {
+                return inventario;
+            }
 
-        inventario = jugadorObject.GetComponentInChildren<Inventario>(true);
-        if (inventario != null) return inventario;
+            inventario = jugadorObject.GetComponentInParent<Inventario>(true);
+            if (inventario != null)
+            {
+                return inventario;
+            }
+        }
 
-        return jugadorObject.GetComponentInParent<Inventario>();
+        return FindFirstObjectByType<Inventario>();
     }
 
     private void ValidarIndice()
@@ -354,15 +370,23 @@ public class InteractuableMesaAlquimia : MonoBehaviour
 
             cantidadActual = ContarItemEnInventario(itemInfo);
 
+            Sprite spriteIngrediente = null;
+            string nombre = "Ítem faltante";
+            
+            if (itemInfo != null)
+            {
+                spriteIngrediente = itemInfo.iconoItem;
+                nombre = itemInfo.nombreItem;
+            }
+
             if (Slot[i].IconoItem != null)
             {
-                Slot[i].IconoItem.sprite = itemInfo != null ? itemInfo.iconoItem : null;
+                Slot[i].IconoItem.sprite = spriteIngrediente;
             }
 
             if (Slot[i].InfoItem != null)
             {
-                string nombre = itemInfo != null ? itemInfo.nombreItem : "Ítem faltante";
-                Slot[i].InfoItem.text = $"{nombre} ({cantidadActual}/{cantidadRequerida})";
+                Slot[i].InfoItem.text = $"{nombre} ({cantidadActual} / {cantidadRequerida})";
             }
 
             if (itemInfo != null && cantidadActual >= cantidadRequerida)
@@ -505,11 +529,21 @@ public class InteractuableMesaAlquimia : MonoBehaviour
 
             for (int j = inventarioJugador.slots.Count - 1; j >= 0; j--)
             {
-                if (restante <= 0) break;
+                if (restante <= 0)
+                {
+                    break;
+                }
 
                 SlotInventario slotInv = inventarioJugador.slots[j];
-                if (slotInv == null) continue;
-                if (slotInv.item != req.item) continue;
+                if (slotInv == null)
+                {
+                    continue;
+                }
+
+                if (slotInv.item != req.item)
+                {
+                    continue;
+                }
 
                 int cantidadARestar = slotInv.cantidad;
                 if (restante < cantidadARestar)
@@ -525,6 +559,17 @@ public class InteractuableMesaAlquimia : MonoBehaviour
                     inventarioJugador.slots.RemoveAt(j);
                 }
             }
+
+            if (inventarioJugador.indiceItemSelected >= inventarioJugador.slots.Count)
+            {
+                inventarioJugador.indiceItemSelected = inventarioJugador.slots.Count - 1;
+            }
+
+            if (inventarioJugador.indiceItemSelected < 0)
+            {
+                inventarioJugador.indiceItemSelected = 0;
+            }
+
         }
         return true;
     }

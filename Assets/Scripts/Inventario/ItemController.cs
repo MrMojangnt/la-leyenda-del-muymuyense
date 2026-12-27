@@ -3,6 +3,7 @@ using UnityEngine;
 public class ItemController : MonoBehaviour
 {
     public ItemData itemInfo;
+    public string infoItemActual;
 
     [Min(1)]
     public int cantidadItem = 1;
@@ -31,6 +32,8 @@ public class ItemController : MonoBehaviour
         {
             iconoItem.sprite = itemInfo.iconoItem;
         }
+
+        infoItemActual = itemInfo.infoItem;
 
         gameObject.name = $"Item_{itemInfo.nombreItem}";
     }

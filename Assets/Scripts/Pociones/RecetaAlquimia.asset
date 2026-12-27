@@ -16,16 +16,36 @@ MonoBehaviour:
   - nombrePocion: Pocion Curacion Grande
     tipoPocion: 2
     pocionResultante: {fileID: 11400000, guid: 2f1d6b65d485c6df0812693efa612a98, type: 2}
-    MaterialesRequeridos: 
+    pocionResultanteItem: {fileID: 11400000, guid: 227c2d7219ff96af3b9f2e5cefa6c3cf, type: 2}
+    MaterialesRequeridos:
+    - item: {fileID: 11400000, guid: 149eb44191131caf1a42fe05375b175c, type: 2}
+      cantidad: 3
+    - item: {fileID: 11400000, guid: bddd31c7223415650b9924c4749c2099, type: 2}
+      cantidad: 2
   - nombrePocion: "Poci\xF3n Velocidad Grande"
     tipoPocion: 3
     pocionResultante: {fileID: 11400000, guid: 7bec42d0539ca00aeb5f8f12440b5dfd, type: 2}
-    MaterialesRequeridos: 
+    pocionResultanteItem: {fileID: 11400000, guid: 8a0550bab349401cfba9fd31561bf59c, type: 2}
+    MaterialesRequeridos:
+    - item: {fileID: 11400000, guid: 9a9c1390c1b94d49380ba1a4d996382f, type: 2}
+      cantidad: 2
+    - item: {fileID: 11400000, guid: 241662ac5fdb5e92587e22f1e4b04f37, type: 2}
+      cantidad: 1
   - nombrePocion: Pocion Fuerza Grande
     tipoPocion: 4
     pocionResultante: {fileID: 11400000, guid: a31c4415f838f29189dff9dc76403fbf, type: 2}
-    MaterialesRequeridos: 
+    pocionResultanteItem: {fileID: 11400000, guid: 8ae4c9e75a6ca4effb1a87f8091d34cc, type: 2}
+    MaterialesRequeridos:
+    - item: {fileID: 11400000, guid: 31681f873fef370428d3edd378d2c69f, type: 2}
+      cantidad: 2
+    - item: {fileID: 11400000, guid: 88aab8dc66608c654b5d7a45d9f419fb, type: 2}
+      cantidad: 4
   - nombrePocion: Pocion Envenenada Grande
     tipoPocion: 1
     pocionResultante: {fileID: 11400000, guid: 69e3ae99659f40fdcbbe929cccb8aefe, type: 2}
-    MaterialesRequeridos: 
+    pocionResultanteItem: {fileID: 11400000, guid: 3114175ab77f474f18dcd7bb497a5bbd, type: 2}
+    MaterialesRequeridos:
+    - item: {fileID: 11400000, guid: 3b4beca43c1d52ebca1804236421fa63, type: 2}
+      cantidad: 2
+    - item: {fileID: 11400000, guid: 49e1db7c6ca7c415eb059ef0e19ba333, type: 2}
+      cantidad: 1

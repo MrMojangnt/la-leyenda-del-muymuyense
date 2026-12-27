@@ -16,6 +16,7 @@ public class ItemData : ScriptableObject
     public TipoItem tipoItem;
     public string nombreItem;
     public Sprite iconoItem;
+    public string infoItem;
     public int cantidadMaximaStackeable;
     public GameObject prefabItem;
 
