@@ -369,13 +369,15 @@ public class SistemaInundaciones : MonoBehaviour
         IntentarSuscribirClima();
     }
 
-    private void ODisable()
+    private void OnDisable()
     {
         DesuscribirClima();
     }
 
     private void IntentarSuscribirClima()
     {
+        if (suscritoADirectorClima || DirectorClima.Instancia == null) return;
+
         DirectorClima.Instancia.OnCambioClima += ManejarCambioClima;
         DirectorClima.Instancia.OnFinDesastre += ManejarFinDesastre;
         suscritoADirectorClima = true;
@@ -409,7 +411,7 @@ public class SistemaInundaciones : MonoBehaviour
         EstablecerSequiaExterna(perfil.tipo == TipoClima.Despejado && perfil.intensidadLluvia <= 0.01f); //ajsutar al nombre real deel enim
 
 
-        bool activarPorClima = perfil.categoria == CategoriaDesastre.Inundacion || perfil.intensidadLluvia >= umbralLluviaAutomatica;
+        bool activarPorClima = perfil.categoria != CategoriaDesastre.Ninguna || perfil.intensidadLluvia >= umbralLluviaAutomatica;
 
         if (activarPorClima)
         {
@@ -421,7 +423,7 @@ public class SistemaInundaciones : MonoBehaviour
     {
         EstablecerIntensidadTormenta(0f);
         EstablecerIntensidadHuracan(0f);    
-3   }
+    }
 
     private void Awake()
     {
@@ -443,6 +445,11 @@ public class SistemaInundaciones : MonoBehaviour
         ReconstruirIndiceZonas();
         ReconstruirIndiceElementos();
         InicializarPlanosAguaZonas();
+
+        if (!suscritoADirectorClima)
+        {
+            IntentarSuscribirClima();
+        }
 
         ProgramarProximaEvaluacionDesborde();
     }
