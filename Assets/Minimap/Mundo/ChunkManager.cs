@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.VisualScripting.Antlr3.Runtime.Tree;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -70,7 +71,8 @@ public class ChunkManager : MonoBehaviour
         }
     }
     void Start()
-    {
+    { 
+        Debug.Log($"Settings: {settings.name}, mesetas: {settings.mesetas?.Length}, chance: {settings.mesetaChance}");
         if (target == null) return;
         if (placeTargetAtSpawn) MoverObjetivo(gen.FindSpawn());
 
@@ -220,6 +222,8 @@ public class ChunkManager : MonoBehaviour
         SpawnUnderstory(chunk, cells, x0, y0, n);
         SpawnRocks(chunk, cells, x0, y0, n);
         SpawnHouses(chunk, x0, y0, n);
+        SpawnMesetas(chunk, x0, y0, n);
+        SpawnMushrooms(chunk, cells, x0, y0, n);
     }
 
     static bool Has<T>(T[] a)
@@ -518,6 +522,31 @@ public class ChunkManager : MonoBehaviour
 
     }
 
+    void SpawnMushrooms(Chunk ch, Cell[,] cells, int x0, int y0, int n)
+    {
+        var list = settings.mushroomPrefabs;
+        if (!Has(list)) return;
+
+        for (int y = 0; y < n; y++)
+        {
+            for (int x = 0; x < n; x++)
+            {
+                var cell = cells[x, y];
+                if (cell.water || cell.path || cell.inVillage) continue;
+                if (cell.biome != Bioma.Bosque && cell.biome != Bioma.Pradera) continue;
+
+                int wx = x0 + x, wy = y0 + y;
+                if (gen.H(wx, wy, 600) >= settings.mushroomChance) continue;
+                if (occ.Contains(new Vector2Int(wx, wy))) continue;
+                if (NearWater(wx, wy, 1, 1, 1) || InMeseta(wx, wy, 1)) continue;
+
+                var prefab = list[Mathf.Min(list.Length - 1, (int)(gen.H(wx, wy, 601) * list.Length))];
+                Vector3 pos = groundMap.CellToWorld(new Vector3Int(wx, wy, 0)) + new Vector3(0.5f, 0.2f, 0f);
+                Spawn(ch, prefab, pos, gen.H(wx, wy, 602), true);
+            }
+        }
+    }
+
     static void Occupy(HashSet<Vector2Int> occ, int cx, int cy, int r)
     {
         for (int dx = -r; dx <= r; dx++)
@@ -752,6 +781,7 @@ public class ChunkManager : MonoBehaviour
                 var (m, pos) = GetMeseta(rx, ry);
                 if (m == null) continue;
                 if (pos.x < x0 || pos.x >= x0 + n || pos.y < y0 || pos.y >= y0 + n) continue;
+                Debug.Log($"Meseta creada en la celda {pos}");
                 Spawn(ch, m.prefab, groundMap.CellToWorld(new Vector3Int(pos.x, pos.y, 0)), 0f, false);
             }
         }

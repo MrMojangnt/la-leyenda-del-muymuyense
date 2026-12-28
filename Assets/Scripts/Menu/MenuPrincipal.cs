@@ -8,9 +8,9 @@ public class MenuPrincipal : MonoBehaviour
 
     public void Jugar()
     {
-        transicion.CargarEscena("para_Testar");
+        MostrarPanel(PanelJugar);
     }
-
+        [SerializeField] private GameObject PanelJugar;
         [SerializeField] private GameObject panelPrincipal;
         [SerializeField] private GameObject panelOpciones;
         [SerializeField] private GameObject panelCreditos;
@@ -52,6 +52,7 @@ public class MenuPrincipal : MonoBehaviour
 
     private void MostrarPanel(GameObject panel)
     {
+        PanelJugar.SetActive(panel == PanelJugar);
         panelPrincipal.SetActive(panel == panelPrincipal);
         panelOpciones.SetActive(panel == panelOpciones);
         panelCreditos.SetActive(panel == panelCreditos);
