@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 public class MenuPrincipal : MonoBehaviour
 {
     [SerializeField] private TransicionEscena transicion;
@@ -14,6 +15,9 @@ public class MenuPrincipal : MonoBehaviour
         [SerializeField] private GameObject panelPrincipal;
         [SerializeField] private GameObject panelOpciones;
         [SerializeField] private GameObject panelCreditos;
+        [Header("Al abrir jugar")]
+        [SerializeField] private GameObject buttonPlay;
+        private string Chooser;
 
         private void Start()
     {
@@ -34,7 +38,26 @@ public class MenuPrincipal : MonoBehaviour
             }
         }
     }
-
+    public void ModosDeJuego(string Mode)
+    {
+        Chooser = Mode;
+        buttonPlay.SetActive(true);
+    }
+    public void JugarModo()
+    {
+        if (Chooser == "Ola")
+        {
+            transicion.CargarEscena("");
+        }
+        if (Chooser == "Procedural")
+        {
+            transicion.CargarEscena("Prueba Procedural");
+        }
+        if (Chooser == "Historia")
+        {
+            transicion.CargarEscena("Escena Mauricio");
+        }
+    }
     public void AbrirOpciones()
     {
         MostrarPanel(panelOpciones);
