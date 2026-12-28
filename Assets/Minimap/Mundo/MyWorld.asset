@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f30b1e0492babbe4f9df4a80f7882a0c, type: 3}
   m_Name: MyWorld
   m_EditorClassIdentifier: Assembly-CSharp::WorldSettings
-  seed: 12345
+  seed: 666
   chunkSize: 32
   loadRadius: 3
   unloadExtra: 1
@@ -22,7 +22,7 @@ MonoBehaviour:
   warpScale: 0.02
   warpStrength: 14
   contrast: 1.7
-  waterLevel: 0.36
+  waterLevel: 0.175
   plateau1: 0.6
   plateau2: 0.74
   temperatureScale: 0.006
@@ -69,8 +69,10 @@ MonoBehaviour:
   plazaRadius: 3
   grassTiles:
   - {fileID: 11400000, guid: 1ac4de4394c000d4b80a9bcf090b7953, type: 2}
-  snowTiles: []
-  sandTiles: []
+  snowTiles:
+  - {fileID: 11400000, guid: 2b006ebc8f8f9dfcaa2b3050bc71caa2, type: 2}
+  sandTiles:
+  - {fileID: 11400000, guid: a31f43fd87b7a881dbe13e2e8adcf0fa, type: 2}
   mountainGroundTiles: []
   forestFloorTiles: []
   dirtTiles: []
@@ -88,7 +90,10 @@ MonoBehaviour:
   mushrooms:
   - {fileID: 0}
   pebbles: []
-  snowDeco: []
+  snowDeco:
+  - {fileID: 11400000, guid: 842a25751b7a074fd91f032fda0e1bac, type: 2}
+  - {fileID: 11400000, guid: 1d65c4ac2e909d776ba5c351ea5af977, type: 2}
+  - {fileID: 11400000, guid: 201f5857da7064b9f815d642f0d3dded, type: 2}
   leafLitter:
   - {fileID: 11400000, guid: 7bdb49ae7a637804eb5377a5c12bb428, type: 2}
   - {fileID: 11400000, guid: 414dbe6318aecc449b17608ddb31ccbb, type: 2}
@@ -122,7 +127,12 @@ MonoBehaviour:
   - {fileID: 6752865397039953982, guid: 065ebd77d60665a4ea74b4896d4564e7, type: 3}
   meadowRocks: []
   mountainRocks: []
-  snowRocks: []
+  snowRocks:
+  - {fileID: 6054883434117159540, guid: 56593b1bbca12f943ac6ec06f4ec82f0, type: 3}
+  - {fileID: 6906988912939835148, guid: 080dc556d8c2eb447b611d28c2420a93, type: 3}
+  - {fileID: 5222690223752951964, guid: 71f44249edab2594f8814ebbf085f44a, type: 3}
+  - {fileID: 3924643181182949011, guid: 5dbf222713fe8cd45931866d64d7c53f, type: 3}
+  - {fileID: 8884397594276995394, guid: 4178e49f9df0e664ba6bf61eaa64f251, type: 3}
   bushes:
   - {fileID: 2494244336600156755, guid: bf18f3c71f6e3a64c9537a312239a20f, type: 3}
   - {fileID: 2172904549663015874, guid: 574470150c23f04479d4bc812b988401, type: 3}
@@ -140,3 +150,22 @@ MonoBehaviour:
   - {fileID: 7149191693111095102, guid: 53e0f497925b33a419ee824984ddf409, type: 3}
   - {fileID: 7857630141037004968, guid: e57ed26a440446f459f02eb809e0d5d0, type: 3}
   houses: []
+  mesetas:
+  - prefab: {fileID: 7688545496247617467, guid: fa97b65669f6bdd4dbab67e0d3b11c84, type: 3}
+    size: {x: 11, y: 9}
+  - prefab: {fileID: 8334293557009390986, guid: bd2a2c64fd34944459f0761d90893827, type: 3}
+    size: {x: 9, y: 9}
+  - prefab: {fileID: 306269234051519802, guid: 031ac333abb126b4bbb5499c2840dd61, type: 3}
+    size: {x: 9, y: 9}
+  - prefab: {fileID: 9065723348831456978, guid: d56dcaf9851e03246a97a4e905b41c1d, type: 3}
+    size: {x: 9, y: 9}
+  - prefab: {fileID: 7758146093425431459, guid: ea648d5b6f1c6644c8eb2fdfe59da6d0, type: 3}
+    size: {x: 9, y: 9}
+  - prefab: {fileID: 306269234051519802, guid: 031ac333abb126b4bbb5499c2840dd61, type: 3}
+    size: {x: 9, y: 9}
+  mesetaRegion: 24
+  mesetaChance: 1
+  mushroomPrefabs: []
+  mushroomChance: 0.03
+  trailsInSnow: 0
+  snowDecoDensity: 0.1

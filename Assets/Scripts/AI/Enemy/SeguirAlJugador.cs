@@ -1,26 +1,32 @@
-using UnityEditor.Localization.Plugins.XLIFF.V12;
-using UnityEditor.Localization.Plugins.XLIFF.V20;
 using UnityEngine;
 
 public class SeguirAlJugador : MonoBehaviour
 {
-    
+
     public float velocidad;
-    public bool PlayerSeen= false;
+    public bool PlayerSeen = false;
     public bool HaveEverSeen;
-    private Movimiento Jugador;
+    public Movimiento Jugador;
     public Vector2 PosicionIniciale;
     private Patrullar Patrullaje;
     private DatosGeneralesEnemigos Data;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
     {
-
     }
     void Start()
     {
         Data = GetComponentInParent<DatosGeneralesEnemigos>();
+        if (Data == null)
+        {
+            Data = GetComponent<DatosGeneralesEnemigos>();
+        }
         Patrullaje = GetComponentInParent<Patrullar>();
+        if (Patrullaje == null)
+        {
+            Patrullaje = GetComponent<Patrullar>();
+        }
+        Jugador = GameObject.FindGameObjectWithTag("Player").GetComponent<Movimiento>();
         PosicionIniciale = transform.position;
         velocidad = Data.Enemigos.speed;
     }
@@ -28,14 +34,15 @@ public class SeguirAlJugador : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (Data.speed <= 0) return;
         if (PlayerSeen == true && Data.PuedePatrullar == true)
         {
             Patrullaje.PuedeSeguirPatrullando = false;
-            transform.parent.position = Vector2.MoveTowards(transform.parent.position,Jugador.transform.position, velocidad * Time.deltaTime);
+            transform.parent.position = Vector2.MoveTowards(transform.parent.position, Jugador.transform.position, velocidad * Time.deltaTime);
         }
         if (PlayerSeen == true && Data.PuedePatrullar == false)
         {
-            transform.parent.position = Vector2.MoveTowards(transform.parent.position,Jugador.transform.position, velocidad * Time.deltaTime);
+            transform.parent.position = Vector2.MoveTowards(transform.parent.position, Jugador.transform.position, velocidad * Time.deltaTime);
         }
     }
     void OnTriggerEnter2D(Collider2D collision)
@@ -47,5 +54,5 @@ public class SeguirAlJugador : MonoBehaviour
             Jugador = movimiento;
         }
     }
-    
+
 }

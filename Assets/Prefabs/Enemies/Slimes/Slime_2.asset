@@ -15,8 +15,8 @@ MonoBehaviour:
   raza: 6
   Name: Slime
   strenght: 15
-  speed: 8
-  defense: 6
+  speed: 3
+  defense: 2
   maxHP: 75
-  xp_otorged: 20
+  xp_otorged: 10
   cooldownAtaque: 2

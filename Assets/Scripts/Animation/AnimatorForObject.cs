@@ -1,8 +1,5 @@
-using UnityEditor.Localization.Plugins.XLIFF.V20;
-using UnityEditor.ProjectWindowCallback;
 using UnityEngine;
-using UnityEngine.Rendering;
-using UnityEngine.Rendering.Universal;
+
 
 public class AnimatorForObject : MonoBehaviour
 {
@@ -15,40 +12,48 @@ public class AnimatorForObject : MonoBehaviour
     public bool Disparador;
     public SpriteRenderer spriteRenderer;
     private float Timer;
-    public bool conclusion=false;
+    public bool conclusion = false;
     public int PosicionDelSprite;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
     {
-        spriteRenderer = GetComponent<SpriteRenderer>();
+        if (spriteRenderer == null)
+        {
+            spriteRenderer = GetComponent<SpriteRenderer>();
+        }
+        if (spriteRenderer == null)
+        {
+            spriteRenderer = GetComponentInParent<SpriteRenderer>();
+        }
     }
     void Start()
     {
-        
+
     }
 
     // Update is called once per frame
     void Update()
     {
-        
+
         if (frames.Length == 0) return;
-        if (TieneDisparador == false){
+        if (TieneDisparador == false)
+        {
             if (SeRepite == true)
             {
                 Timer += Time.deltaTime;
                 if (Timer >= 1f / TiempoPorsegundo)
                 {
                     Timer -= 1f / TiempoPorsegundo;
-                    PosicionDelSprite = (PosicionDelSprite+1) % frames.Length;
+                    PosicionDelSprite = (PosicionDelSprite + 1) % frames.Length;
                     spriteRenderer.sprite = frames[PosicionDelSprite];
                 }
-            } 
+            }
             if (SeRepite == false && conclusion == false)
             {
                 Timer += Time.deltaTime;
                 if (Timer >= TiempoEnELQueTerminaraTimerSR)
                 {
-                    PosicionDelSprite = PosicionDelSprite+1;
+                    PosicionDelSprite = PosicionDelSprite + 1;
                     Timer = 0;
                     if (PosicionDelSprite >= frames.Length)
                     {
@@ -56,7 +61,8 @@ public class AnimatorForObject : MonoBehaviour
                         conclusion = true;
                         return;
                     }
-                    else{
+                    else
+                    {
                         spriteRenderer.sprite = frames[PosicionDelSprite];
                     }
                 }
@@ -64,22 +70,22 @@ public class AnimatorForObject : MonoBehaviour
         }
         if (TieneDisparador == true)
         {
-             if (SeRepite == true && Disparador == true)
+            if (SeRepite == true && Disparador == true)
             {
                 Timer += Time.deltaTime;
                 if (Timer >= 1f / TiempoPorsegundo)
                 {
                     Timer -= 1f / TiempoPorsegundo;
-                    PosicionDelSprite = (PosicionDelSprite+1) % frames.Length;
+                    PosicionDelSprite = (PosicionDelSprite + 1) % frames.Length;
                     spriteRenderer.sprite = frames[PosicionDelSprite];
                 }
-            } 
+            }
             if (SeRepite == false && conclusion == false && Disparador == true)
             {
                 Timer += Time.deltaTime;
                 if (Timer >= TiempoEnELQueTerminaraTimerSR)
                 {
-                    PosicionDelSprite = PosicionDelSprite+1;
+                    PosicionDelSprite = PosicionDelSprite + 1;
                     Timer = 0;
                     if (PosicionDelSprite >= frames.Length)
                     {
@@ -87,7 +93,8 @@ public class AnimatorForObject : MonoBehaviour
                         conclusion = true;
                         return;
                     }
-                    else{
+                    else
+                    {
                         spriteRenderer.sprite = frames[PosicionDelSprite];
                     }
                 }

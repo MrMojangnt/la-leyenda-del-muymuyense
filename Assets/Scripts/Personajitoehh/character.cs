@@ -6,7 +6,7 @@ public class Characters : MonoBehaviour
 {
     [Header("Vida")]
     [SerializeField] public int _currentHP; 
-    [SerializeField] protected int _maxHP; 
+    [SerializeField] public int _maxHP; 
     [Header("Estadísticas")]
     [SerializeField] public int _strenght; //puntos de fuerza, determina cuanto hace de daño a otra criatura sin tener en cuenta la defensa de la criatura
     [SerializeField] public float _speed; 
