@@ -22,7 +22,7 @@ MonoBehaviour:
   warpScale: 0.02
   warpStrength: 14
   contrast: 1.7
-  waterLevel: 0.36
+  waterLevel: 0.175
   plateau1: 0.6
   plateau2: 0.74
   temperatureScale: 0.006
@@ -69,7 +69,8 @@ MonoBehaviour:
   plazaRadius: 3
   grassTiles:
   - {fileID: 11400000, guid: 1ac4de4394c000d4b80a9bcf090b7953, type: 2}
-  snowTiles: []
+  snowTiles:
+  - {fileID: 0}
   sandTiles: []
   mountainGroundTiles: []
   forestFloorTiles: []

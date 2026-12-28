@@ -2,17 +2,16 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 using System.IO;
-using UnityEditor.Tilemaps;
 
 public class ConvertirSpritesATiles : EditorWindow
 {
-    private const string CarpetaPadre = "Asset";
+    private const string CarpetaPadre = "Assets";
     private const string NombreCarpeta = "TilesGenerados";
     private static string RutaCarpeta => $"{CarpetaPadre}/{NombreCarpeta}";
     [MenuItem("Tools/Convertir Sprites a Tiles")]
     private static void Convertir()
     {
-        AsegurarCarpetaAsset();
+        AsegurarCarpetaAssets();
 
         Object[] seleccionados = Selection.objects;
         int cantidad = 0;
@@ -46,7 +45,7 @@ public class ConvertirSpritesATiles : EditorWindow
         Debug.Log($"Se crearon {cantidad} Tiles en '{RutaCarpeta}'.");
 
     }
-    private static void AsegurarCarpetaAsset()
+    private static void AsegurarCarpetaAssets()
     {
         if  (!AssetDatabase.IsValidFolder(RutaCarpeta))
         {
