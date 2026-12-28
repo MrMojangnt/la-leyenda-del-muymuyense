@@ -34,6 +34,9 @@ public class AccesoRapido : MonoBehaviour
     public SlotAccesoRapido[] slotsAccesoRapido;
 
     public bool AccesoRapidoAbierto = false;
+    public bool armaEnMano;
+
+    private GameObject instanciaArma; //instancia del arma
     private GameObject playerObject;
 
     private void Start()
@@ -63,6 +66,8 @@ public class AccesoRapido : MonoBehaviour
             }
         }
 
+        armaEnMano = false;
+
         SetearTiposSlots();
 
         if (canvasAccesoRapido != null)
@@ -71,6 +76,7 @@ public class AccesoRapido : MonoBehaviour
         }
 
         SetearSlots();
+        SetearBotones();
     }
 
     private void Update()
@@ -89,6 +95,21 @@ public class AccesoRapido : MonoBehaviour
             {
                 CerrarAccesoRapido();
             }
+        }
+    }
+
+    private void VerificarArma()
+    {
+        if (armaEnMano == true) return;
+
+        if (slotsAccesoRapido == null || slotsAccesoRapido.Length <= 1) return;
+
+        if (slotsAccesoRapido[1].cantidadItem > 0)//es fijo pero igual valido por si acaso
+        {
+            if (slotsAccesoRapido[1].tipoSlot != TipoSlotAccesoRapido.Arma) return;
+
+            instanciaArma = Instantiate(slotsAccesoRapido[1].item.prefabItem, playerObject.transform);
+            armaEnMano = true;
         }
     }
 
@@ -139,8 +160,115 @@ public class AccesoRapido : MonoBehaviour
             SetearIndiceSelected();
         }
 
+        VerificarArma();
+
         SetearSlots();
         return true;
+    }
+
+    private void SetearBotones()
+    {
+        if (slotsAccesoRapido == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < TotalSlots; i++)
+        {
+            if (slotsAccesoRapido[i] == null) continue;
+
+            if (slotsAccesoRapido[i].boton != null)
+            {
+                int indice = i;
+                slotsAccesoRapido[i].boton.onClick.RemoveAllListeners();
+                slotsAccesoRapido[i].boton.onClick.AddListener(delegate
+                {
+                    OnClickSlotAccesoRapido(indice);
+                });
+            }
+        }
+    }
+
+    private void OnClickSlotAccesoRapido(int indice)
+    {
+        if (indice < 0 || indice >= slotsAccesoRapido.Length)
+        {
+            return;
+        }
+
+        SlotAccesoRapido slotActual = slotsAccesoRapido[indice];
+        if (slotActual == null)
+        {
+            return;
+        }
+
+        if (slotActual.item != null && slotActual.cantidadItem > 0)
+        {
+            DesequiparAInventario(indice);
+            return;
+        }
+
+        EquiparItemSelected(indice);
+    }
+
+    private bool EquiparItemSelected(int indice)
+    {
+        if (inventarioBolsa == null)
+        {
+            return false;
+        }
+
+        int indiceBolsa = inventarioBolsa.indiceItemSelected;
+
+        bool equipado;// si el item puede ser equipado o no
+
+        switch (slotsAccesoRapido[indice].tipoSlot)
+        {
+            case TipoSlotAccesoRapido.Arma:
+                if (inventarioBolsa.slots[indiceBolsa].item.tipoItem != TipoItem.Arma)
+                {
+                    return false;
+                }
+                else
+                {
+                    equipado = EquiparDesdeInventario(inventarioBolsa.indiceItemSelected, indice);
+                    jugador.VerificarArma();
+                    break;
+                }
+            case TipoSlotAccesoRapido.Pocion:
+                if (inventarioBolsa.slots[indiceBolsa].item.tipoItem != TipoItem.Pocion)
+                {
+                    return false;
+                }
+                else
+                {
+                    equipado = EquiparDesdeInventario(inventarioBolsa.indiceItemSelected, indice);
+                    break;
+                }
+            case TipoSlotAccesoRapido.Casco:
+            case TipoSlotAccesoRapido.Pechera:
+            case TipoSlotAccesoRapido.Pantalones:
+            case TipoSlotAccesoRapido.Botas:
+                if (inventarioBolsa.slots[indiceBolsa].item.tipoItem != TipoItem.Armadura)
+                {
+                    return false;
+                }
+                else
+                {
+                    equipado = EquiparDesdeInventario(inventarioBolsa.indiceItemSelected, indice);
+                    break;
+                }
+            default:
+                equipado = false;
+                break;
+        }
+
+        if (equipado == true)
+        {
+            inventarioBolsa.IrAItemSiguiente();
+        }
+
+        return equipado;
     }
 
     private void SetearIndiceSelected()
@@ -184,10 +312,17 @@ public class AccesoRapido : MonoBehaviour
         {
             return false;
         }
-
+        
+        if (inventarioOrigen.item.tipoItem == TipoItem.Arma)
+        {
+            Destroy(instanciaArma);
+            instanciaArma = null;
+        }
+        
         inventarioBolsa.AgregarItem(inventarioOrigen.item, inventarioOrigen.cantidadItem);
         inventarioOrigen.item = null;
         inventarioOrigen.cantidadItem = 0;
+        armaEnMano = false;//mejor de ultimo por si acaso se vuelve a instanciar despues
 
         SetearSlots();
         return true;
@@ -274,17 +409,22 @@ public class AccesoRapido : MonoBehaviour
             SlotAccesoRapido slot = slotsAccesoRapido[i];
             if (slot == null) continue;
 
-            if (slot.iconoItem != null)
+            if (slot.iconoItem == null) continue;
+
+            if (slot.item && slot.cantidadItem > 0)
             {
+                slot.cantidadItem = 1;
                 slot.iconoItem.sprite = slot.item.iconoItem;
                 slot.iconoItem.enabled = true;
             }
             else
             {
+                slot.item = null;
+                slot.cantidadItem = 0;
                 slot.iconoItem.sprite = null;
                 slot.iconoItem.enabled = false;
             }
         }
-
     }
+
 }

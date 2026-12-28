@@ -6,6 +6,7 @@ using UnityEngine.Rendering.Universal;
 
 public class AnimatorForObject : MonoBehaviour
 {
+    public string Utilidad;
     [SerializeField] public Sprite[] frames;
     [SerializeField] private float TiempoPorsegundo;
     public bool SeRepite;

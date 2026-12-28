@@ -7,7 +7,7 @@ public struct SlotGrimorioUI
 {
     public GameObject slot;
     public Image IconoItem;
-    public Text InfoItem;
+    public TMP_Text InfoItem;
     public bool ItemCompleto;
 }
 

@@ -5,7 +5,7 @@ using UnityEngine;
 public class AnimalesIA : MonoBehaviour
 {
     public float velocidad;
-    public string[] Gustos;
+    public string Raza;
     public int DanoProducido;
     [Header("Area de spawn")]
     public Collider2D AreaDeSpawn;
@@ -22,7 +22,9 @@ public class AnimalesIA : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+        radarcomida = GetComponentInChildren<RadarComida>();
+        rp = GetComponentInChildren<Reproduccion>();
+        AreaDeSpawn = GetComponentInParent<Collider2D>();
     }
 
     // Update is called once per frame
@@ -58,7 +60,7 @@ public class AnimalesIA : MonoBehaviour
             Esperar(0.3f);
             return;
         }
-        if (radarcomida.ObtenerComida == null || rp.OtroAnimal == false && rp.OtroAnimal.isReproduccion == true && rp.OtroAnimal.isReproduccion == true)
+        if (radarcomida.ObtenerComida == null || rp.OtroAnimal == null || rp.OtroAnimal.isReproduccion == false )
         {
             Mover(nueva);
         }

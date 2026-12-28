@@ -2,13 +2,13 @@ using UnityEngine;
 using System;
 
 
-public class WeaponController: MonoBehaviour
+public class WeaponController : MonoBehaviour
 {
     [Header("Character")]
     [SerializeField] protected Characters portadorArma;
     private mainCharacter portadorJugador;
     private Enemies portadorEnemigo;
-    
+
     public GameObject proyectilPrefabActual;
     public Transform firePoint;
 
@@ -19,27 +19,36 @@ public class WeaponController: MonoBehaviour
     public int durabilidadActual;
     public float alcanceActual;
     public _tipoAlcance tipoAlcance;
-    [Range(0,10)]
+    [Range(0, 10)]
     public float pesoActual;
-    
-    
+
+
     //los cooldown
 
 
     //propiedades
-    public Vector2 pointerPosition  {get; set;}
+    public Vector2 pointerPosition { get; set; }
 
 
 
 
     void Start()
     {
-        if(portadorArma is mainCharacter player)
+        if (portadorArma is mainCharacter player)
         {
             portadorJugador = player;
-        }else if(portadorArma is Enemies enemigo)
+        }
+        else if (portadorArma is Enemies enemigo)
         {
             portadorEnemigo = enemigo;
+        }
+
+        if (portadorArma == null)
+        {
+            var jugadorObject = GameObject.FindGameObjectWithTag("Player");
+
+            portadorArma = jugadorObject.GetComponent<Characters>();
+            portadorJugador = jugadorObject.GetComponent<mainCharacter>();
         }
 
         SetearArma();
@@ -48,32 +57,32 @@ public class WeaponController: MonoBehaviour
 
     void Update()
     {
-        Vector2 direction = (pointerPosition-(Vector2)transform.position).normalized;
+        Vector2 direction = (pointerPosition - (Vector2)transform.position).normalized;
         transform.right = direction;
 
         Vector2 scale = transform.localScale;
-        if(direction.x < 0)
+        if (direction.x < 0)
         {
             scale.y = -1;
         }
-        else if(direction.x > 0)
+        else if (direction.x > 0)
         {
             scale.y = 1;
         }
         transform.localScale = scale;
-        
+
     }
 
     void AplicarPeso()
     {
-        if(portadorArma == null) return;
+        if (portadorArma == null) return;
         portadorArma._speed -= pesoActual;
 
     }
 
     void SetearArma()
     {
-        
+
         if (weapon != null)
         {
             nombreActual = weapon.nombre;
@@ -83,7 +92,7 @@ public class WeaponController: MonoBehaviour
             tipoAlcance = weapon.tipoAlcance;
             pesoActual = weapon.peso;
             proyectilPrefabActual = weapon.proyectilPrefab;
-            
+
             weaponRenderer = GetComponentInChildren<SpriteRenderer>();
             weaponRenderer.sprite = weapon.weaponImage;
 
@@ -102,7 +111,7 @@ public class WeaponController: MonoBehaviour
     public float Usar(float danio)
     {
         danio += damageActual;
-        if(durabilidadActual > 0) durabilidadActual -=1;
+        if (durabilidadActual > 0) durabilidadActual -= 1;
         else
         {
             Destroy(gameObject);
@@ -114,26 +123,26 @@ public class WeaponController: MonoBehaviour
     //funciones para atacar
     public void AtacarCuerpoACuerpo()
     {
-        if(portadorJugador == null) return;
+        if (portadorJugador == null) return;
 
         var targetCollider = portadorJugador.BuscarCollider();
-        if(targetCollider == null) return;
+        if (targetCollider == null) return;
         var target = targetCollider.GetComponentInParent<Enemies>();
-        if(target == null) return;
+        if (target == null) return;
 
-        if(portadorJugador.CanAttack(targetCollider) && portadorJugador.ConsultarCooldown())
+        if (portadorJugador.CanAttack(targetCollider) && portadorJugador.ConsultarCooldown())
         {
-            target.RecibirDano(portadorJugador, damageType.PlayertoEnemy, enemigo : target);
+            target.RecibirDano(portadorJugador, damageType.PlayertoEnemy, enemigo: target);
         }
     }
 
     public void AtacarADistancia()
     {
-        if(portadorJugador == null) return;
-        if(proyectilPrefabActual == null) return;
-        if(weapon == null) return;
+        if (portadorJugador == null) return;
+        if (proyectilPrefabActual == null) return;
+        if (weapon == null) return;
 
-        if(!portadorJugador.ConsultarCooldown()) return;
+        if (!portadorJugador.ConsultarCooldown()) return;
 
         float potencia = SacarPotencia();
         /*
@@ -141,32 +150,32 @@ public class WeaponController: MonoBehaviour
         (Vector2)firePoint.position : (portadorJugador != null ? (Vector2)portadorJugador.transform.position : (Vector2)transform.position);
         */
 
-        Vector2 puntoOrigen = firePoint != null?
+        Vector2 puntoOrigen = firePoint != null ?
         (Vector2)firePoint.position : (Vector2)transform.position;
 
         Vector2 target = pointerPosition;
         Vector2 direccion = (target - puntoOrigen).normalized;
 
-        if(direccion.sqrMagnitude < 0.0001f)
+        if (direccion.sqrMagnitude < 0.0001f)
         {
             direccion = (Vector2)transform.right;
         }
-        
+
         GameObject instancia = Instantiate(proyectilPrefabActual, puntoOrigen, Quaternion.identity);
-        if(instancia.TryGetComponent<Proyectil>(out Proyectil proyectil))
+        if (instancia.TryGetComponent<Proyectil>(out Proyectil proyectil))
         {
             int danoArma = damageActual + Convert.ToInt32(potencia * 2f);
-            proyectil.Configurar(portadorJugador, direccion, potencia, danoAdicional : danoArma);
+            proyectil.Configurar(portadorJugador, direccion, potencia, danoAdicional: danoArma);
         }
     }
 
     public float SacarPotencia()
     {
-        if(portadorJugador == null) return 0f;
+        if (portadorJugador == null) return 0f;
         float potencia = 0f;
         var j = portadorJugador; //solo para no escribir tanto xddd
 
-        if(j.IsPressing == true)
+        if (j.IsPressing == true)
         {
             j.TemporizadorPotencia = j.TemporizadorPotencia + Time.deltaTime;
 

@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5550153efbe87980a9f416bd6126f388, type: 3}
+  m_Name: Hacha Doble ItemData
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  tipoItem: 0
+  nombreItem: Hacha Doble Hoja
+  iconoItem: {fileID: 5722205364412979306, guid: 366672d91f67706ff8da975b17e48b2c, type: 3}
+  infoItem: 
+  cantidadMaximaStackeable: 1
+  prefabItem: {fileID: 7244402866823126554, guid: fa2714c47c614e2fe9e374ba21d12fd8, type: 3}
+  weaponData: {fileID: 11400000, guid: fd3b4b3ed66f433c8b9f577933da36a7, type: 2}
+  pocionData: {fileID: 0}

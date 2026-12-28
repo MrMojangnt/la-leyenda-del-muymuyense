@@ -5,7 +5,7 @@ public class mainCharacter : Characters
 {
     //jugador
 
-    public float _bucks; 
+    public float _bucks;
 
     public int _loyalty; //opinion que tiene el pueblo de nosotros en base a nuestras acciones
     public int luck; //para ver que tan probable es que le ocurran ciertos eventos aleatorios
@@ -17,13 +17,14 @@ public class mainCharacter : Characters
     //temporizadores
     public float TimeCooldown; //para verificar si puede atacar
     public float TemporizadorPotencia;//para determinar la potencia segun cuanto presione
-    //se está pensando en eliminar cooldown ataque para que dependa del arma y no del personaje
-    
+                                      //se está pensando en eliminar cooldown ataque para que dependa del arma y no del personaje
+
     public bool IsPressing;
 
     private Vector2 pointerPos;
 
     [SerializeField] public Inventario inventarioJugador;
+    [SerializeField] public AccesoRapido accesoRapido;
 
     [Header("Atacar a Distancia")]
     [SerializeField] private GameObject proyectilPrefab;
@@ -33,49 +34,47 @@ public class mainCharacter : Characters
     {
         rb = GetComponent<Rigidbody2D>();
         weaponInUse = GetComponentInChildren<WeaponController>();
-        tipoAlcance999 = weaponInUse != null?
-        weaponInUse.tipoAlcance: _tipoAlcance.puno;
+        tipoAlcance999 = weaponInUse != null ?
+        weaponInUse.tipoAlcance : _tipoAlcance.puno;
         //cooldownAtaque = 2f;
     }
 
     void Update()
     {
-        pointerPos= GetPointerInput();
-        if(weaponInUse != null) 
-        {weaponInUse.pointerPosition = pointerPos;}
+        pointerPos = GetPointerInput();
+        if (weaponInUse != null)
+        { weaponInUse.pointerPosition = pointerPos; }
 
 
-       if (TimeCooldown > 0)
+        if (TimeCooldown > 0)
         {
-            TimeCooldown-= Time.deltaTime;
-            if(TimeCooldown < 0) TimeCooldown = 0;
+            TimeCooldown -= Time.deltaTime;
+            if (TimeCooldown < 0) TimeCooldown = 0;
         }
 
-        if(Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame == true)
+        if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame == true)
         {
             InvocarAtaquesCuerpoACuerpo();
         }
 
         if (Mouse.current != null && Mouse.current.leftButton.isPressed == true)
         {
-            if(IsPressing == true)
+            if (IsPressing == true)
             {
                 TemporizadorPotencia = TemporizadorPotencia + Time.deltaTime;
             }
-            
+
         }
 
-        if(Mouse.current != null && Mouse.current.leftButton.wasReleasedThisFrame == true)
+        if (Mouse.current != null && Mouse.current.leftButton.wasReleasedThisFrame == true)
         {
-            if(IsPressing == true && tipoAlcance999 == _tipoAlcance.ADistancia)
+            if (IsPressing == true && tipoAlcance999 == _tipoAlcance.ADistancia)
             {
                 weaponInUse.AtacarADistancia();
                 TemporizadorPotencia = 0f;
                 IsPressing = false;
             }
         }
-        
-        
     }
 
     private void InvocarAtaquesCuerpoACuerpo()
@@ -98,57 +97,77 @@ public class mainCharacter : Characters
     public bool ConsultarCooldown()
     {
         float cooldownPorSiAcaso;
-        if(weaponInUse == null || weaponInUse.weapon== null) cooldownPorSiAcaso = 2f;
+        if (weaponInUse == null || weaponInUse.weapon == null) cooldownPorSiAcaso = 2f;
         else
         {
             cooldownPorSiAcaso = weaponInUse.weapon.cooldownAtaque;
         }
-        if(TimeCooldown <= 0)
-            {
-                TimeCooldown = cooldownPorSiAcaso;
-                return true;
-            }
-            else
-            {
-                return false;
-            }
-            
+        if (TimeCooldown <= 0)
+        {
+            TimeCooldown = cooldownPorSiAcaso;
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+
     }
     public override void Morir(Characters cadaver)
-    {  
+    {
 
         if (_currentHP <= 0)
         {
             _speed = 0;
             _strenght = 0;
             _bucks = 0;
-            
+
             gameObject.SetActive(false);
 
         }
-    }   
-    
-    
+    }
+
+
     public Vector2 GetPointerInput()
     {
-        if(Mouse.current == null) return Vector2.zero;
+        if (Mouse.current == null) return Vector2.zero;
         Vector3 mousePos = Mouse.current.position.ReadValue();
         mousePos.z = Camera.main.nearClipPlane;
 
         return Camera.main.ScreenToWorldPoint(mousePos);
     }
-    
 
-    public bool SpendMoney(float price) //Gastar Dinero
+    public void VerificarArma()
     {
-        //codigo de cuando tradea
-        if(price > _bucks) return false;
-        else
+        if (accesoRapido == null)
         {
-            _bucks -= price;
-            return true;
+            Debug.LogError("No hay un script de acceso rapido asignado en el script del objeto del jugador");
+            return;
         }
-        
+
+        if (accesoRapido.armaEnMano == false)
+        {
+            weaponInUse = null;
+            return;
+        }
+
+        weaponInUse = GetComponentInChildren<WeaponController>();
+        Debug.Log($"WeaponinUse sigue siendo nula creo. Mira: {weaponInUse}");
+        if (weaponInUse != null) return;
+
+        var weaponObject = MyUtilities.BuscarHijoPorTag(gameObject.transform, "Weapon");
+        weaponInUse = weaponObject.GetComponent<WeaponController>();
+        Debug.Log($"WeaponinUse sigue siendo nula creo. Mira: {weaponInUse}");
+
+
+        if (weaponInUse == null)
+        {
+            weaponInUse = weaponObject.GetComponentInChildren<WeaponController>();
+        }
+
+        Debug.Log($"WeaponinUse sigue siendo nula creo. Mira: {weaponInUse}");
+
+
     }
 
     //metodos par atacar
@@ -156,48 +175,48 @@ public class mainCharacter : Characters
     {
 
         var punto = Physics2D.OverlapPoint(pointerPos);
-        if(punto==null) return null;
+        if (punto == null) return null;
 
         if (transform.root == punto.transform.root)
         {
             return null;
         }
-        else{return punto;}
+        else { return punto; }
 
     }
 
     private void AtacarConPuno()
     {
         var targetCollider = BuscarCollider();
-        if(targetCollider == null) return;
+        if (targetCollider == null) return;
         var target = targetCollider.GetComponentInParent<Enemies>();
-        if(target == null) return;
+        if (target == null) return;
 
-        if(CanAttack(targetCollider) && ConsultarCooldown())
+        if (CanAttack(targetCollider) && ConsultarCooldown())
         {
-            target.RecibirDano(this, damageType.PlayertoEnemy, enemigo : target);
+            target.RecibirDano(this, damageType.PlayertoEnemy, enemigo: target);
         }
     }
-    
+
 
     public bool CanAttack(Collider2D targetCollider)
     {
-        if(this == null) return false;
-        if(targetCollider == null) return false;
+        if (this == null) return false;
+        if (targetCollider == null) return false;
 
         var targetObject = targetCollider.transform.root;
 
-        if(targetObject.CompareTag("Enemy") == false)
+        if (targetObject.CompareTag("Enemy") == false)
         {
             return false;
         }
-        
+
         Vector3 playerPos = transform.position;
         Vector3 targetPos = targetObject.transform.position;
 
         float distancia = Vector3.Distance(playerPos, targetPos);
 
-        if(weaponInUse == null)
+        if (weaponInUse == null)
         {
             float alcance = 2f;
             return distancia <= alcance;
@@ -211,7 +230,7 @@ public class mainCharacter : Characters
     public void SoltarItem() //para verificar que el jugador tenga un item en su jerarquia, probablemente lo cambie cuando determinemos como será el inventario
     {
         var itemAgarrable = gameObject.GetComponentInChildren<AgarrarItem>();
-        if(itemAgarrable == null) return;
+        if (itemAgarrable == null) return;
 
         itemAgarrable.transform.SetParent(null);
         itemAgarrable.agarrado = false;
@@ -221,7 +240,7 @@ public class mainCharacter : Characters
     public void VerificarPocion()
     {
         var pocionScript = gameObject.GetComponentInChildren<PocionController>();
-        if(pocionScript == null) return;
+        if (pocionScript == null) return;
         else
         {
             pocionScript.BeberPocion(this);

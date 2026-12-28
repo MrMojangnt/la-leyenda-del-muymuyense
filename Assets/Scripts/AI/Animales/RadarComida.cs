@@ -1,3 +1,4 @@
+using System.IO.Pipes;
 using System.Threading;
 using UnityEngine;
 
@@ -45,6 +46,13 @@ public class RadarComida : MonoBehaviour
         if (collision.TryGetComponent(out Comida comida))
         {
             ObtenerComida = comida;
+        }
+    }
+    void OnTriggerExit2D(Collider2D collision)
+    {
+        if (collision.TryGetComponent(out Comida comida))
+        {
+            ObtenerComida = null;
         }
     }
 }
