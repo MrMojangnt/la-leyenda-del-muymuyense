@@ -8,6 +8,8 @@ public class Enemies : Characters
     public GameObject player;
     public mainCharacter playerScript;
 
+    public AnimatorForEnemies animatorController;
+
 
     public float cooldownAtaqueActual;
 
@@ -29,6 +31,11 @@ public class Enemies : Characters
         if (playerScript == null)
         {
             playerScript = player.GetComponentInChildren<mainCharacter>();
+        }
+
+        if (animatorController == null)
+        {
+            animatorController = GetComponentInChildren<AnimatorForEnemies>();
         }
     }
 
@@ -68,20 +75,30 @@ public class Enemies : Characters
     {
         if (IsDead == true) return;
         IsDead = true;
+        var colider = GetComponent<Collider2D>();
+        colider.enabled = false;
 
         if (playerScript != null)
         {
             playerScript.AddXP(xp_otorged);
         }
 
+        animatorController.ActivarDeath();
+        _speed = 0f;
+        _strenght = 0;
+
         OnEnemyDied?.Invoke(this);
-        Destroy(gameObject, 0.05f);
+        Destroy(gameObject, 1.5f);
     }
 
     void OnCollisionEnter2D(Collision2D collision)
     {
         if (collision.gameObject.TryGetComponent(out mainCharacter target))
         {
+            if (animatorController != null)
+            {
+                animatorController.ActivarAtaque();
+            }
             target.RecibirDano(target, damageType.Enemy, enemigo: this);
         }
     }

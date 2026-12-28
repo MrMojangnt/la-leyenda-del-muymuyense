@@ -13,7 +13,6 @@ public class SeguirAlJugador : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
     {
-
     }
     void Start()
     {
@@ -35,6 +34,7 @@ public class SeguirAlJugador : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (Data.speed <= 0) return;
         if (PlayerSeen == true && Data.PuedePatrullar == true)
         {
             Patrullaje.PuedeSeguirPatrullando = false;

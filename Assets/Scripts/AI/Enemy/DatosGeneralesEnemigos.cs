@@ -8,6 +8,7 @@ public class DatosGeneralesEnemigos : MonoBehaviour
     public int vida;
     public int strenght;
     public int defense;
+    public float speed;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -23,6 +24,7 @@ public class DatosGeneralesEnemigos : MonoBehaviour
         if (enemigoScript != null)
         {
             vida = enemigoScript._currentHP;
-        }
+            speed = enemigoScript._speed;
+        } 
     }
 }
