@@ -17,6 +17,8 @@ GameObject:
   - component: {fileID: 1816150633516563817}
   - component: {fileID: 179284692319451839}
   - component: {fileID: 6370904471004614181}
+  - component: {fileID: 8413292061344519659}
+  - component: {fileID: 9083819232193877750}
   m_Layer: 0
   m_Name: Slime_2_prefab
   m_TagString: Enemy
@@ -179,7 +181,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9778c6c1aba8344bb889ce8e936e6384, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ReproducirseAlMorir
-  Data: {fileID: 0}
+  Data: {fileID: 1816150633516563817}
   PrefabDelSlime: {fileID: 1440524709756016949}
   CantidadDeSlimesPorEtapa: 
   Etapa: 0
@@ -238,6 +240,50 @@ MonoBehaviour:
   OnSpawn: 1
   DirSpawn: {x: 0, y: 0}
   tiempoParaAsentarse: 0
+--- !u!114 &8413292061344519659
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1440524709756016949}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fcd25cd6f9b2c44dab747f57139ed046, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SistemaGeneralDeAtaques
+  AtaqueTotal: 0
+  RNDProbabilidades: 0
+  MaxProbabilidadesCR: 0
+  MaxProbabilidadesMID: 0
+  critico: 0
+  mid: 0
+  TocadoParaAtacar: 0
+  Atacando: 0
+  CouldBe: 0
+  timering: 0
+  TieneAtaqueEspecial: 0
+  ActivarAtaqueSpecial: 0
+  TextoDano: {fileID: 0}
+  Jugador: {fileID: 0}
+  cooldownAtaque: 0
+--- !u!114 &9083819232193877750
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1440524709756016949}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e50a93fc3b5e34f119c7df2a704cda61, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AtaqueSpecial
+  PuedeAtacar: {fileID: 8413292061344519659}
+  ProbabilidadDeAtaqueEspecial: 0
+  Probabilidades: 0
+  danoProducido: 0
+  ObjetoLanzado: {fileID: 3780267579529092273, guid: d24b355c2f1a54d43bf1ac2bcda4dfcd, type: 3}
 --- !u!1 &4907785844391013143
 GameObject:
   m_ObjectHideFlags: 0
