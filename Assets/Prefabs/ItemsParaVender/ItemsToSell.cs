@@ -9,6 +9,8 @@ public enum Categoria
 
 public class ItemsToSell : ScriptableObject
 {
+    public ItemData itemData;
+    
     [Header("Datos Generales")]
     public string Nombre;
     public Sprite Imagen;
