@@ -15,8 +15,8 @@ MonoBehaviour:
   raza: 1
   Name: Orquito
   strenght: 20
-  speed: 6
+  speed: 5
   defense: 10
-  maxHP: 6
+  maxHP: 50
   xp_otorged: 15
   cooldownAtaque: 3

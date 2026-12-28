@@ -10,6 +10,9 @@ public class AnimatorForEnemies : MonoBehaviour
     public AnimatorForObject[] AnimacionesHurt;
     public AnimatorForObject[] AnimacionesDeath;
 
+    private float tiempoAtaqueRestante = 0;
+    public float duracionAtaque = 0.4f;
+
     private bool isDead;
     private int ultimaDireccion = 3;
 
@@ -27,6 +30,13 @@ public class AnimatorForEnemies : MonoBehaviour
     void LateUpdate()
     {
         if (isDead == true) return;
+
+        if(tiempoAtaqueRestante > 0f)
+        {
+            tiempoAtaqueRestante -= Time.deltaTime;
+            PosicionAnterior = transform.position;
+            return;
+        }
 
         if (transform.position == PosicionAnterior)
         {
@@ -76,6 +86,7 @@ public class AnimatorForEnemies : MonoBehaviour
     public void ActivarAtaque()
     {
         if (isDead) return;
+        tiempoAtaqueRestante = duracionAtaque;
         ApagarTodos();
 
         ActivarArrayAnimado(AnimacionesAtaque);
