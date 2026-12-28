@@ -3829,6 +3829,50 @@ Transform:
   - {fileID: 1069469054}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &982166093 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4371302876427490026, guid: ee0e585774ff9ece8a076a39aec64482, type: 3}
+  m_PrefabInstance: {fileID: 2719285518345934107}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73479dbf117b6492da42a128c1929648, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatorForObject
+--- !u!114 &982166094 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7586320077947251098, guid: ee0e585774ff9ece8a076a39aec64482, type: 3}
+  m_PrefabInstance: {fileID: 2719285518345934107}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73479dbf117b6492da42a128c1929648, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatorForObject
+--- !u!114 &982166095 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 9060940150798845332, guid: ee0e585774ff9ece8a076a39aec64482, type: 3}
+  m_PrefabInstance: {fileID: 2719285518345934107}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73479dbf117b6492da42a128c1929648, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatorForObject
+--- !u!114 &982166096 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4487713501312881434, guid: ee0e585774ff9ece8a076a39aec64482, type: 3}
+  m_PrefabInstance: {fileID: 2719285518345934107}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73479dbf117b6492da42a128c1929648, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatorForObject
 --- !u!1 &991430216
 GameObject:
   m_ObjectHideFlags: 0
@@ -19658,6 +19702,10 @@ PrefabInstance:
       propertyPath: animatorController
       value: 
       objectReference: {fileID: 2719285518345934110}
+    - target: {fileID: 794440548717776227, guid: ee0e585774ff9ece8a076a39aec64482, type: 3}
+      propertyPath: m_Name
+      value: Animacion Death
+      objectReference: {fileID: 0}
     - target: {fileID: 1480940924726224689, guid: ee0e585774ff9ece8a076a39aec64482, type: 3}
       propertyPath: SeRepite
       value: 0
@@ -19750,10 +19798,30 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7145318135809385318, guid: ee0e585774ff9ece8a076a39aec64482, type: 3}
+      propertyPath: m_Name
+      value: Animacion Hurt
+      objectReference: {fileID: 0}
     - target: {fileID: 8050960033510391773, guid: ee0e585774ff9ece8a076a39aec64482, type: 3}
       propertyPath: m_Name
       value: Orco_1_prefab
       objectReference: {fileID: 0}
+    - target: {fileID: 8814857521211041183, guid: ee0e585774ff9ece8a076a39aec64482, type: 3}
+      propertyPath: 'AnimacionesHurt.Array.data[0]'
+      value: 
+      objectReference: {fileID: 982166096}
+    - target: {fileID: 8814857521211041183, guid: ee0e585774ff9ece8a076a39aec64482, type: 3}
+      propertyPath: 'AnimacionesHurt.Array.data[1]'
+      value: 
+      objectReference: {fileID: 982166095}
+    - target: {fileID: 8814857521211041183, guid: ee0e585774ff9ece8a076a39aec64482, type: 3}
+      propertyPath: 'AnimacionesHurt.Array.data[2]'
+      value: 
+      objectReference: {fileID: 982166094}
+    - target: {fileID: 8814857521211041183, guid: ee0e585774ff9ece8a076a39aec64482, type: 3}
+      propertyPath: 'AnimacionesHurt.Array.data[3]'
+      value: 
+      objectReference: {fileID: 982166093}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
