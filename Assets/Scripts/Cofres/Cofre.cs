@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.InputSystem;
 
 [System.Serializable]
 public struct SlotCofre
@@ -28,7 +29,7 @@ public class Cofre : MonoBehaviour
     {
         NormalizarSlots();
 
- 
+
 
         var jugadorObject = GameObject.FindGameObjectWithTag("Player");
 
@@ -86,17 +87,29 @@ public class Cofre : MonoBehaviour
         ActivarCofre();
     }
 
+    private void Update()
+    {
+        var teclado = Keyboard.current;
+
+        if (teclado == null) return;
+
+        if (teclado.escapeKey.wasPressedThisFrame && CofreAbierto)
+        {
+            DesactivarCofre();
+        }
+    }
+
     public void ActivarCofre()
     {
         if (CofreAbierto == true) return; //doble verificacion xdddd
 
         if (canvasCofreUI == null) return;
 
-        if (jugadorScript  != null)
+        if (jugadorScript != null)
         {
             jugadorScript._speed = 0f;
         }
-        
+
         canvasCofreUI.enabled = true;
         CofreAbierto = true;
         SetearSlots();
@@ -115,6 +128,8 @@ public class Cofre : MonoBehaviour
         {
             jugadorScript._speed = originalSpeed;
         }
+
+        jugadorScript._speed = originalSpeed;
     }
 
     private void SetearBotones()

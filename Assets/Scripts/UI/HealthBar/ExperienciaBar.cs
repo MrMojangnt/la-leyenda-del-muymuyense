@@ -47,7 +47,7 @@ public class ExperienciaBar : MonoBehaviour
 
         if (xpCharacter.nivel != nivelPlayer)
         {
-            ActualizarNivelMaximo(false);
+            ActualizarNivelMaximo(true);
         }
 
         if (nivelTexto != null)
