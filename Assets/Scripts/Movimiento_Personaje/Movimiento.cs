@@ -124,9 +124,6 @@ public class Movimiento : mainCharacter
         if (teclado.downArrowKey.isPressed || teclado.sKey.isPressed) movY -= valor;
         if (teclado.upArrowKey.isPressed || teclado.wKey.isPressed) movY += valor;
 
-        if (teclado.bKey.isPressed) VerificarPocion();
-
-        if (teclado.qKey.isPressed) SoltarItem();
 
         direccion = new Vector2(movX, movY).normalized;
 

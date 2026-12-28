@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5550153efbe87980a9f416bd6126f388, type: 3}
+  m_Name: Zanahoria ItemData
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  tipoItem: 2
+  nombreItem: Zanahoria
+  iconoItem: {fileID: 1401991307115887000, guid: f852a3a9af3344b93867d8ccc7e4e819, type: 3}
+  infoItem: 
+  cantidadMaximaStackeable: 24
+  prefabItem: {fileID: 0}
+  weaponData: {fileID: 0}
+  pocionData: {fileID: 0}

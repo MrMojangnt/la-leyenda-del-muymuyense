@@ -79,8 +79,14 @@ MonoBehaviour:
   pathTile: {fileID: 11400000, guid: cda68b11f918c524e8d0a11f74103d37, type: 2}
   cliffTile: {fileID: 0}
   cliffTile2: {fileID: 0}
-  flowers: []
-  mushrooms: []
+  flowers:
+  - {fileID: 11400000, guid: 948aeea12654ee84980ffbe7be517c5e, type: 2}
+  - {fileID: 11400000, guid: 260ac2c4f51aa0b43894c4d4bfff6e59, type: 2}
+  - {fileID: 11400000, guid: f301042cc91f2d8419f47e4b87b363d0, type: 2}
+  - {fileID: 11400000, guid: 260ac2c4f51aa0b43894c4d4bfff6e59, type: 2}
+  - {fileID: 11400000, guid: 6d23bff3dacbd5e40a660225060e717d, type: 2}
+  mushrooms:
+  - {fileID: 0}
   pebbles: []
   snowDeco: []
   leafLitter:
@@ -99,15 +105,15 @@ MonoBehaviour:
   - {fileID: 11400000, guid: bc0261835739ce448afdc9d2e4a653df, type: 2}
   - {fileID: 11400000, guid: 7bdb49ae7a637804eb5377a5c12bb428, type: 2}
   - {fileID: 11400000, guid: 060d50bf6fa887449857a78111a5b739, type: 2}
-  groundDetailDensity: 0.4
+  groundDetailDensity: 0.644
   broadleafTrees:
   - {fileID: 3592864833016626659, guid: 05705cb3a8fe05d4f8304fe22092247e, type: 3}
   - {fileID: 5230550524881482611, guid: 5a301dae178ff444ca80e8451bf1dff0, type: 3}
   - {fileID: 2701332967484872354, guid: bb407de246eb2e44fb5dca3a9f9ed873, type: 3}
   pineTrees:
-  - {fileID: 4992744055219256097, guid: 976a82f0268bf2b29a7dc4eef10a9501, type: 3}
-  - {fileID: 5367695418433155314, guid: f80fd3dd237318ac98562a830f5e1bc5, type: 3}
-  - {fileID: 4756923918016520326, guid: f795533b59abe40bb9ed9da65e6a18a6, type: 3}
+  - {fileID: 5452937845397481086, guid: 143c39e0c23a2784589486982c2924c5, type: 3}
+  - {fileID: 8030193891966146899, guid: 564ff13bf6081864495e79bd78f4afe1, type: 3}
+  - {fileID: 6727811845224607440, guid: 1be46afdc67afd048a16a0da817365cf, type: 3}
   snowPineTrees: []
   beachTrees: []
   bigRocks:

@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering.Universal;
 
 [Serializable]
 public class SlotInventario
@@ -31,6 +32,8 @@ public class Inventario : MonoBehaviour
 
     private float originalSpeed;
     private bool cambiandoItem;
+
+    private Coroutine rutinaCambioSlot;
 
     private void Start()
     {
@@ -195,18 +198,45 @@ public class Inventario : MonoBehaviour
 
     public void IrAItemSiguiente()
     {
-        if (slots.Count <= 1)
+        if (slots.Count == 0)
         {
+            indiceItemSelected = 0;
+            SetearInventario();
             return;
         }
 
-        int nuevoIndice = indiceItemSelected + 1;
+        if (slots.Count == 1)
+        {
+            indiceItemSelected = 0;
+            SetearInventario();
+            return;
+        }
+
+        int nuevoIndice = indiceItemSelected +1;
         if (nuevoIndice >= slots.Count)
         {
             nuevoIndice = 0;
         }
 
         StartCoroutine(CambiarSlot(nuevoIndice));
+    }
+
+    public void AnimarCambioSlot(int nuevoIndice)
+    {
+        if (InventarioAbierto == false)
+        {
+            indiceItemSelected = nuevoIndice;
+            SetearInventario();
+            return;
+        }
+
+        if (rutinaCambioSlot != null)
+        {
+            StopCoroutine(rutinaCambioSlot);
+            rutinaCambioSlot = null;
+        }
+
+        rutinaCambioSlot = StartCoroutine(CambiarSlot(nuevoIndice));
     }
 
     public SlotInventario ObtenerSlotActual()
@@ -380,7 +410,7 @@ public class Inventario : MonoBehaviour
         cambiandoItem = false;
     }
 
-    private void SetearInventario()
+    public void SetearInventario()
     {
         if (InventarioAbierto == false)
         {
@@ -410,6 +440,7 @@ public class Inventario : MonoBehaviour
             if (textoCantidadItem != null)
             {
                 textoCantidadItem.text = "";
+                textoCantidadItem.enabled = false;
             }
 
             if (PanelBolsaInventario != null && spritesBolsaInventario != null && spritesBolsaInventario.Length > 0)
@@ -442,10 +473,12 @@ public class Inventario : MonoBehaviour
         {
             if (slotActual.cantidad > 1)
             {
+                textoCantidadItem.enabled = true;
                 textoCantidadItem.text = $"{slotActual.cantidad.ToString()} / {slotActual.item.cantidadMaximaStackeable}";
             }
             else
             {
+                textoCantidadItem.enabled = false;
                 textoCantidadItem.text = "";
             }
         }

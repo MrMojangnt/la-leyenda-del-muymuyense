@@ -14,6 +14,7 @@ TagManager:
   - EnemyZone
   - HealthBar
   - Grimorio
+  - Inventario
   layers:
   - Default
   - TransparentFX

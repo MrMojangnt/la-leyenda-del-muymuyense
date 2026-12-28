@@ -121,4 +121,24 @@ public static class MyUtilities
 
         return Vector3.Distance(posJugador, posTarget);
     }
+
+    public static Transform BuscarHijoPorTag(Transform parent, string tag)
+    {
+        if (parent == null)
+        {
+            return null;
+        }
+
+        for (int i = 0; i < parent.childCount; i++)
+        {
+            Transform hijo = parent.GetChild(i);
+
+            if (hijo.CompareTag(tag))
+            {
+                return hijo;
+            }
+        }
+
+        return null;
+    }
 }

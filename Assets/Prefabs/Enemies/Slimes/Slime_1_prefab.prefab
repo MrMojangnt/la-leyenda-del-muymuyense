@@ -12,6 +12,13 @@ GameObject:
   - component: {fileID: 6077034423452252003}
   - component: {fileID: 3293716534999302538}
   - component: {fileID: 8648858268742000350}
+  - component: {fileID: 4832017853649100256}
+  - component: {fileID: 6682199424468911810}
+  - component: {fileID: 3514183228459945571}
+  - component: {fileID: 8953883236533760001}
+  - component: {fileID: 4476713171519628760}
+  - component: {fileID: 4989413682772766353}
+  - component: {fileID: 7815919751243208588}
   m_Layer: 0
   m_Name: Slime_1_prefab
   m_TagString: Enemy
@@ -122,6 +129,8 @@ MonoBehaviour:
   frameWidth: 64
   frameHeight: 64
   pixelsPerUnit: 16
+  cuadrosCuadrados: 1
+  filasDeLaHoja: 4
   leerTecladoDirecto: 0
   idleFPS: 5
   walkFPS: 10
@@ -129,9 +138,152 @@ MonoBehaviour:
   jumpFPS: 10
   hurtFPS: 10
   deathFPS: 8
-  upRow: 0
-  sideRow: 1
-  downRow: 2
+  filaAbajo: 0
+  filaArriba: 3
+  filaIzquierda: 1
+  filaDerecha: 2
+--- !u!114 &4832017853649100256
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 590685802559951455}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9778c6c1aba8344bb889ce8e936e6384, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ReproducirseAlMorir
+  Data: {fileID: 0}
+  PrefabDelSlime: {fileID: 590685802559951455}
+  CantidadDeSlimesPorEtapa: 0400000002000000i
+  Etapa: 0
+  Dispersion: 2
+--- !u!114 &6682199424468911810
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 590685802559951455}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1796e0d00431e4fd391f473f07cdff2c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DatosGeneralesEnemigos
+  Enemigos: {fileID: 11400000, guid: 70bfb357b99ca4feabaf888fba7912fd, type: 2}
+  PuedePatrullar: 1
+  vida: 0
+  strenght: 0
+  defense: 0
+--- !u!114 &3514183228459945571
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 590685802559951455}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27f4a8609b9234c9e89573dd3780897d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Patrullar
+  velocidad: 0
+  ObjetoSpawn: {fileID: 0}
+  Obstaculos:
+    serializedVersion: 2
+    m_Bits: 0
+  radio: 0.3
+  intentos: 10
+  moviendo: 0
+  esperaHasta: 0
+  PuedeSeguirPatrullando: 1
+--- !u!114 &8953883236533760001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 590685802559951455}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 18b1097f56678409fabf1a9ec3a98d68, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RegresarPuntoSpawn
+  OnSpawn: 1
+  DirSpawn: {x: 0, y: 0}
+  tiempoParaAsentarse: 3
+--- !u!114 &4476713171519628760
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 590685802559951455}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fcd25cd6f9b2c44dab747f57139ed046, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SistemaGeneralDeAtaques
+  AtaqueTotal: 0
+  RNDProbabilidades: 0
+  MaxProbabilidadesCR: 10
+  MaxProbabilidadesMID: 10
+  critico: 8
+  mid: 4
+  TocadoParaAtacar: 0
+  Atacando: 0
+  CouldBe: 0
+  timering: 0
+  TieneAtaqueEspecial: 1
+  ActivarAtaqueSpecial: 0
+  TextoDano: {fileID: 0}
+  Jugador: {fileID: 0}
+  cooldownAtaque: 0
+--- !u!114 &4989413682772766353
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 590685802559951455}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e50a93fc3b5e34f119c7df2a704cda61, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AtaqueSpecial
+  PuedeAtacar: {fileID: 0}
+  ProbabilidadDeAtaqueEspecial: 10
+  Probabilidades: 0
+  danoProducido: 0
+  ObjetoLanzado: {fileID: 3780267579529092273, guid: d24b355c2f1a54d43bf1ac2bcda4dfcd, type: 3}
+--- !u!114 &7815919751243208588
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 590685802559951455}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 81ff1d50edf18d9b48360cf2c5988d5b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Enemies
+  _currentHP: 0
+  _maxHP: 0
+  _strenght: 0
+  _speed: 0
+  _defense: 0
+  _criticalPoint: 0
+  nivel: 1
+  _Race: 0
+  _status: 0
+  weaponInUse: {fileID: 0}
+  enemieDataInstancia: {fileID: 11400000, guid: 70bfb357b99ca4feabaf888fba7912fd, type: 2}
+  player: {fileID: 0}
+  playerScript: {fileID: 0}
+  cooldownAtaqueActual: 0
+  IsDead: 0
 --- !u!1 &7023034006222272828
 GameObject:
   m_ObjectHideFlags: 0
