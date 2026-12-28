@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using Unity.VisualScripting.Antlr3.Runtime.Tree;
+using UnityEditor.Localization.Plugins.XLIFF.V12;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -30,6 +30,9 @@ public class ChunkManager : MonoBehaviour
     public TileBase[] cliffTop = new TileBase[9];
     public TileBase[] cliffFace = new TileBase[6];
     public TileBase[] cliffInner = new TileBase[4];
+
+    [Header("Bordes de caminos")]
+    public Tilemap pathEdgeMap;
 
     const int ShoreLayers = 4;
 
@@ -72,7 +75,6 @@ public class ChunkManager : MonoBehaviour
     }
     void Start()
     { 
-        Debug.Log($"Settings: {settings.name}, mesetas: {settings.mesetas?.Length}, chance: {settings.mesetaChance}");
         if (target == null) return;
         if (placeTargetAtSpawn) MoverObjetivo(gen.FindSpawn());
 
@@ -170,6 +172,8 @@ public class ChunkManager : MonoBehaviour
             if (!pool.TryGetValue(sp.prefab, out st)) {st = new Stack<GameObject>(); pool[sp.prefab] = st; }
             st.Push(sp.go);
         }
+        if(pathEdgeMap != null)
+           pathEdgeMap.SetTilesBlock(new BoundsInt(c.x * n, c.y * n, 0, n, n, ShoreLayers), new TileBase[n * n * ShoreLayers]);
         loaded.Remove(c);
         ClearShore(c.x * n,  c.y * n, n);
     }
@@ -200,7 +204,7 @@ public class ChunkManager : MonoBehaviour
                     continue;
                 }
 
-                if (cell.path) p[i] = settings.pathTile;
+                if (cell.path && cell.biome != Bioma.Nieve) p[i] = settings.pathTile;
                 d[i] = PickDeco(wx, wy, cell);
                 if (d[i] != null && NearWater(wx, wy, 1, 1, 1)) d[i] = null;
             }
@@ -213,6 +217,7 @@ public class ChunkManager : MonoBehaviour
         PaintCliff(cliff2Map, 2, cells, x0, y0, n);
         decoMap.SetTilesBlock(b, d);
         PaintShore(cells, x0, y0, n);
+        PaintPathEdges(cells, x0, y0, n);
         
         var chunk = new Chunk();
         loaded[c] = chunk;
@@ -272,7 +277,8 @@ public class ChunkManager : MonoBehaviour
         switch (cell.biome)
         {
             case Bioma.Nieve:
-            return r < 0.04f ? RandTile(settings.snowDeco, x, y) : null;
+            return r < settings.snowDecoDensity * Mathf.Lerp(0.5f, 1.5f, cluster)
+               ? RandTile(settings.snowDeco, x, y) : null;
             
             case Bioma.Playa:
             return r < 0.02f ? RandTile(settings.pebbles, x, y) : null;
@@ -341,6 +347,7 @@ public class ChunkManager : MonoBehaviour
 
                 var cell = cells[cx - x0, cy - y0];
                 if (cell.water || cell.path || cell.nearPath || cell.inVillage) continue;
+                if  (InMeseta(cx, cy, 1)) continue;
 
                 float chance;
                 GameObject[] list;
@@ -618,7 +625,7 @@ public class ChunkManager : MonoBehaviour
         var land = new bool[n + 2, n + 2];
         for (int y = -1; y <= n; y++)
         {
-            for (int x = -1; x < n; x++)
+            for (int x = -1; x <= n; x++)
             {
                 bool inside = x >= 0 && x < n && y >= 0 && y < n;
                 Cell c = inside ? cells[x, y] : gen.Sample(x0 + x, y0 + y);
@@ -666,12 +673,79 @@ public class ChunkManager : MonoBehaviour
         shoreMap.SetTilesBlock(new BoundsInt(x0, y0, 0, n, n, ShoreLayers), new TileBase[n * n * ShoreLayers]);
     }
 
+    bool EsCamino(Cell c) => !c.water && c.path && c.biome != Bioma.Nieve;
+
+    bool EsPastoJuntoACamino(int x, int y)
+    {
+        var c = gen.Sample(x, y);
+        return !c.water && !c.path && c.biome != Bioma.Nieve && c.biome != Bioma.Playa;
+    }
+
+    void PaintPathEdges(Cell[,] cells, int x0, int y0, int n)
+    {
+        if (pathEdgeMap == null || shoreTiles.Length < 9 || innerCorners.Length < 4) return;
+
+        var tiles = new TileBase[n * n * ShoreLayers];
+
+        for (int  y = 0; y < n; y++)
+        {
+            for (int x = 0; x < n; x++)
+            {
+                if (!EsCamino(cells[x, y])) continue;
+
+                bool G(int dx, int dy) => EsPastoJuntoACamino(x0 + x + dx, y0 + y + dy);
+                bool up = G(0, 1), down = G(0, -1), left = G(-1, 0), right = G(1, 0);
+
+                int i = x + y * n;
+                int layer = 0;
+                void Poner(TileBase t) => tiles[i + n * n * layer++] = t;
+
+                if (up || down || left || right)
+                {
+                    int row = up ? 0 : down ? 2 : 1;
+                    int col = left ? 0 : right ? 2 : 1;
+                    Poner(shoreTiles[row * 3 + col]);
+
+                    if ((up && down )|| (left && right ))
+                      Poner(shoreTiles[(down ? 2 : row) * 3 + (right ? 2 : col)]);
+                }
+                if (!up && !left && G(-1, 1)) Poner(innerCorners[0]);
+                if (!up && !right && G(1, 1)) Poner(innerCorners[1]);
+                if (!down && !left && G(-1, 1)) Poner(innerCorners[2]);
+                if (!down && !right && G(1, -1)) Poner(innerCorners[3]);
+            }
+        }
+        pathEdgeMap.SetTilesBlock(new BoundsInt(x0, y0, 0, n, n, ShoreLayers), tiles);
+    }
+
+    readonly Dictionary<Vector2Int, bool> cacheNieve = new Dictionary<Vector2Int, bool>();
+    const int MargenNieve = 2;
+
+    bool CercaDeNieve(int x, int y)
+    {
+        var key = new Vector2Int(x, y);
+        if (cacheNieve.TryGetValue(key, out bool cerca)) return cerca;
+
+        for (int dx = -MargenNieve; dx <= MargenNieve && !cerca; dx++)
+            for (int dy = -MargenNieve; dy <= MargenNieve && !cerca; dy++)
+               cerca = gen.Sample(x + dx, y + dy).biome == Bioma.Nieve;
+
+        cacheNieve[key] = cerca;
+        return cerca;
+    }
+
     bool High(Cell[,] cells, int x, int y, int x0, int y0, int n, int level)
     {
+        bool alto;
         if (x >= 0 && x < n && y >= 0 && y < n)
-        return !cells[x, y].water && cells[x, y].level >= level;
-        var t = gen.SampleTerrain(x0 + x, y0 + y);
-        return !t.water && t.level >= level;
+           alto = !cells[x, y].water && cells[x, y].level >= level;
+        
+        else
+        {
+            var t = gen.SampleTerrain(x0 + x, y0 + y);
+            alto = !t.water && t.level >= level;
+        }
+        return alto && !CercaDeNieve(x0 + x, y0 + y);
     }
     void PaintCliff(Tilemap map, int level, Cell[,] cells, int x0, int y0, int n)
     {
@@ -747,7 +821,7 @@ public class ChunkManager : MonoBehaviour
             for (int y = -1; y <= size.y; y++)
             {
                 var c = gen.Sample(pos.x + x, pos.y + y);
-                if (c.water || c.path || c.inVillage) return false;
+                if (c.water || c.path || c.inVillage || CercaDeNieve(pos.x + x, pos.y + y)) return false;
             }
         }
         return true;
@@ -781,7 +855,6 @@ public class ChunkManager : MonoBehaviour
                 var (m, pos) = GetMeseta(rx, ry);
                 if (m == null) continue;
                 if (pos.x < x0 || pos.x >= x0 + n || pos.y < y0 || pos.y >= y0 + n) continue;
-                Debug.Log($"Meseta creada en la celda {pos}");
                 Spawn(ch, m.prefab, groundMap.CellToWorld(new Vector3Int(pos.x, pos.y, 0)), 0f, false);
             }
         }

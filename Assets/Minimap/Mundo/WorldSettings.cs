@@ -162,6 +162,8 @@ public class WorldSettings : ScriptableObject
     [Header("Hongos (prefabs)")]
     public GameObject[] mushroomPrefabs;
     [Range(0f, 0.2f)] public float mushroomChance = 0.03f;
+    public bool trailsInSnow = false;
+    [Range(0f, 1f)] public float snowDecoDensity = 0.10f;
 }
 [System.Serializable]
 public class Meseta
