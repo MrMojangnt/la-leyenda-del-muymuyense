@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemieData
   raza: 1
   Name: Orquito 2
-  strenght: 20
+  strenght: 21
   speed: 5
   defense: 13
   maxHP: 80
