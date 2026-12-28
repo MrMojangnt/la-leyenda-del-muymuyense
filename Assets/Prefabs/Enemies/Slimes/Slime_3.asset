@@ -13,12 +13,10 @@ MonoBehaviour:
   m_Name: Slime_3
   m_EditorClassIdentifier: Assembly-CSharp::EnemieData
   raza: 6
-  arma: {fileID: 0}
+  Name: 
   strenght: 20
   speed: 8
-  defense: 8
+  defense: 2
   maxHP: 75
-  xp_otorged: 35
-  rangoDeteccion: 8
-  rangoAtaque: 5
+  xp_otorged: 10
   cooldownAtaque: 2
