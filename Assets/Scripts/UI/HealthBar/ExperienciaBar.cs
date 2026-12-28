@@ -7,7 +7,7 @@ public class ExperienciaBar : MonoBehaviour
     public Image XPFill;
     public TMP_Text nivelTexto;
 
-    public Characters xpCharacter;
+    public mainCharacter xpCharacter;
     public int maxXP;
     private int nivelPlayer;
 

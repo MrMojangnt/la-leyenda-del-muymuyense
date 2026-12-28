@@ -13,12 +13,10 @@ MonoBehaviour:
   m_Name: Slime_1
   m_EditorClassIdentifier: Assembly-CSharp::EnemieData
   raza: 6
-  arma: {fileID: 0}
+  Name: Slime Verde
   strenght: 10
   speed: 5
   defense: 5
   maxHP: 50
   xp_otorged: 20
-  rangoDeteccion: 8
-  rangoAtaque: 5
   cooldownAtaque: 2
