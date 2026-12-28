@@ -33,6 +33,8 @@ public class ChunkManager : MonoBehaviour
 
     [Header("Bordes de caminos")]
     public Tilemap pathEdgeMap;
+    public TileBase[] pathSides = new TileBase[9];
+    public TileBase[] pathCorners = new TileBase[4];
 
     const int ShoreLayers = 4;
 
@@ -75,6 +77,9 @@ public class ChunkManager : MonoBehaviour
     }
     void Start()
     { 
+        Debug.Log ($"ChunkManager en {name} | shoreMap: {shoreMap != null} | pathEdgeMap: {pathEdgeMap != null} " +
+                   $"| pathSides: {System.Array.FindAll(pathSides, t => t != null).Length}/8 " +
+                   $"| pathCornes: {System.Array.FindAll(pathCorners, t => t != null).Length}/4");
         if (target == null) return;
         if (placeTargetAtSpawn) MoverObjetivo(gen.FindSpawn());
 
@@ -683,7 +688,7 @@ public class ChunkManager : MonoBehaviour
 
     void PaintPathEdges(Cell[,] cells, int x0, int y0, int n)
     {
-        if (pathEdgeMap == null || shoreTiles.Length < 9 || innerCorners.Length < 4) return;
+        if (pathEdgeMap == null || pathSides.Length < 9 || pathCorners.Length < 4) return;
 
         var tiles = new TileBase[n * n * ShoreLayers];
 
@@ -704,15 +709,15 @@ public class ChunkManager : MonoBehaviour
                 {
                     int row = up ? 0 : down ? 2 : 1;
                     int col = left ? 0 : right ? 2 : 1;
-                    Poner(shoreTiles[row * 3 + col]);
+                    Poner(pathSides[row * 3 + col]);
 
                     if ((up && down )|| (left && right ))
-                      Poner(shoreTiles[(down ? 2 : row) * 3 + (right ? 2 : col)]);
+                      Poner(pathSides[(down ? 2 : row) * 3 + (right ? 2 : col)]);
                 }
-                if (!up && !left && G(-1, 1)) Poner(innerCorners[0]);
-                if (!up && !right && G(1, 1)) Poner(innerCorners[1]);
-                if (!down && !left && G(-1, 1)) Poner(innerCorners[2]);
-                if (!down && !right && G(1, -1)) Poner(innerCorners[3]);
+                if (!up && !left && G(-1, 1)) Poner(pathCorners[0]);
+                if (!up && !right && G(1, 1)) Poner(pathCorners[1]);
+                if (!down && !left && G(-1, 1)) Poner(pathCorners[2]);
+                if (!down && !right && G(1, -1)) Poner(pathCorners[3]);
             }
         }
         pathEdgeMap.SetTilesBlock(new BoundsInt(x0, y0, 0, n, n, ShoreLayers), tiles);
