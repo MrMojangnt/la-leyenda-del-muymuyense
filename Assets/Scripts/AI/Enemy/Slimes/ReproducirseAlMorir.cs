@@ -3,6 +3,7 @@ using UnityEngine;
 public class ReproducirseAlMorir : MonoBehaviour
 {
     public DatosGeneralesEnemigos Data;
+    public Enemies enemigoScript;
     public GameObject PrefabDelSlime;
     public int[] CantidadDeSlimesPorEtapa;
     public int Etapa;
@@ -13,6 +14,7 @@ public class ReproducirseAlMorir : MonoBehaviour
     void Start()
     {
         Data = GetComponent<DatosGeneralesEnemigos>();
+        enemigoScript = GetComponent<Enemies>();
         mitadvida = Data.Enemigos.maxHP / 2;
     }
 
@@ -36,7 +38,8 @@ public class ReproducirseAlMorir : MonoBehaviour
                     Hijo.Etapa = Etapa + 1;
                     DatosGeneralesEnemigos datoshijo = Objeto.GetComponent<DatosGeneralesEnemigos>();
                     DatosGeneralesEnemigos datosPadre = GetComponent<DatosGeneralesEnemigos>();
-                    datoshijo.Enemigos.maxHP = mitadvida;
+                    datoshijo.enemigoScript._maxHP = mitadvida;
+                    datoshijo.enemigoScript._currentHP = mitadvida;
                     
                 }
                 

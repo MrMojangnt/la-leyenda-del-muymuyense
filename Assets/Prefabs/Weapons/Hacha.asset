@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   weaponImage: {fileID: -7258164078524035943, guid: eb1d5de4815f6e98594c864e7467990b, type: 3}
   nombre: 'Hacha '
-  damage: 15
+  damage: 19
   potencia: 0
   durabilidad: 180
   alcance: 2.2

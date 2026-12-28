@@ -15,7 +15,7 @@ MonoBehaviour:
   raza: 6
   Name: 
   strenght: 20
-  speed: 8
+  speed: 3
   defense: 2
   maxHP: 75
   xp_otorged: 10

@@ -17,6 +17,6 @@ MonoBehaviour:
   strenght: 10
   speed: 3
   defense: 0
-  maxHP: 25
+  maxHP: 20
   xp_otorged: 5
   cooldownAtaque: 4

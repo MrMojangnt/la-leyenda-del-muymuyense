@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   weaponImage: {fileID: 8832167503239892954, guid: 257e8b633552082df892216c78e1f255, type: 3}
   nombre: sword
-  damage: 10
+  damage: 20
   potencia: 0
   durabilidad: 180
   alcance: 5

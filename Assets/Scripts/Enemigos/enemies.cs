@@ -8,7 +8,7 @@ public class Enemies : Characters
     public GameObject player;
     public mainCharacter playerScript;
 
- 
+
     public float cooldownAtaqueActual;
 
     public bool IsDead;
@@ -18,7 +18,7 @@ public class Enemies : Characters
 
     void Awake()
     {
-        if(enemieDataInstancia != null) SetearAtributos();
+        if (enemieDataInstancia != null) SetearAtributos();
         if (player == null)
         {
             player = GameObject.FindGameObjectWithTag("Player");
@@ -31,11 +31,24 @@ public class Enemies : Characters
             playerScript = player.GetComponentInChildren<mainCharacter>();
         }
     }
-    
+
+    private void Update()
+    {
+        if (IsDead)
+        {
+            return;
+        }
+
+        if (_currentHP <= 0)
+        {
+            Morir(this);
+        }
+    }
+
 
     private void SetearAtributos()
     {
-        if(enemieDataInstancia == null) return;
+        if (enemieDataInstancia == null) return;
         _maxHP = enemieDataInstancia.maxHP;
         _currentHP = _maxHP;
 
@@ -43,7 +56,7 @@ public class Enemies : Characters
         _speed = enemieDataInstancia.speed;
         _defense = enemieDataInstancia.defense;
         xp_otorged = enemieDataInstancia.xp_otorged;
-        
+
         _Race = enemieDataInstancia.raza;
 
         //para el ataque
@@ -53,19 +66,21 @@ public class Enemies : Characters
 
     public override void Morir(Characters victima)
     {
-        if(IsDead == true) return;
+        if (IsDead == true) return;
         IsDead = true;
 
-
-        playerScript.AddXP(xp_otorged);
+        if (playerScript != null)
+        {
+            playerScript.AddXP(xp_otorged);
+        }
 
         OnEnemyDied?.Invoke(this);
-        Destroy(gameObject);
+        Destroy(gameObject, 0.05f);
     }
 
     void OnCollisionEnter2D(Collision2D collision)
     {
-        if(collision.gameObject.TryGetComponent(out mainCharacter target))
+        if (collision.gameObject.TryGetComponent(out mainCharacter target))
         {
             target.RecibirDano(target, damageType.Enemy, enemigo: this);
         }

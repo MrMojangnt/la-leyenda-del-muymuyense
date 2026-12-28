@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   weaponImage: {fileID: 5608996531207871170, guid: 344a6d2095cba291d81a5980b335ff0e, type: 3}
   nombre: Arco
-  damage: 15
+  damage: 20
   potencia: 0
   durabilidad: 50
   alcance: 25
