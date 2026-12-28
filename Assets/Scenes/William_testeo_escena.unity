@@ -5124,7 +5124,7 @@ MonoBehaviour:
   _speed: 6
   _defense: 35
   _criticalPoint: 5
-  _XP: 1
+  nivel: 1
   _Race: 0
   _status: 0
   weaponInUse: {fileID: 2082775106}
@@ -5135,7 +5135,9 @@ MonoBehaviour:
   TimeCooldown: 0
   TemporizadorPotencia: 0
   IsPressing: 0
+  XP: 0
   inventarioJugador: {fileID: 0}
+  accesoRapido: {fileID: 0}
   proyectilPrefab: {fileID: 0}
   firePoint: {fileID: 0}
   animaciones: {fileID: 0}
@@ -5173,6 +5175,8 @@ MonoBehaviour:
   frameWidth: 80
   frameHeight: 80
   pixelsPerUnit: 16
+  cuadrosCuadrados: 1
+  filasDeLaHoja: 4
   leerTecladoDirecto: 1
   idleFPS: 5
   walkFPS: 10
@@ -5180,9 +5184,10 @@ MonoBehaviour:
   jumpFPS: 10
   hurtFPS: 10
   deathFPS: 8
-  upRow: 0
-  sideRow: 1
-  downRow: 2
+  filaAbajo: 0
+  filaArriba: 3
+  filaIzquierda: 1
+  filaDerecha: 2
 --- !u!114 &1529418292
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14516,6 +14521,7 @@ MonoBehaviour:
   totalElementosPerdidos: 0
   totalFuegosApagados: 0
   severidadMaximaActual: 0
+  umbralLluviaAutomatica: 0.65
 --- !u!114 &2082775106 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8961434236377608523, guid: 38b8c265eb2a470bca69ceecc2ded282, type: 3}
