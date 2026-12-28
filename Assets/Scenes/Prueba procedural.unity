@@ -714,7 +714,7 @@ MonoBehaviour:
   _speed: 4
   _defense: 0
   _criticalPoint: 0
-  _XP: 0
+  nivel: 1
   _Race: 0
   _status: 0
   weaponInUse: {fileID: 0}
@@ -725,6 +725,7 @@ MonoBehaviour:
   TimeCooldown: 0
   TemporizadorPotencia: 0
   IsPressing: 0
+  XP: 0
   inventarioJugador: {fileID: 0}
   accesoRapido: {fileID: 0}
   proyectilPrefab: {fileID: 0}
@@ -879,6 +880,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1476953012}
   - component: {fileID: 1476953011}
+  - component: {fileID: 1476953013}
   m_Layer: 0
   m_Name: World
   m_TagString: Untagged
@@ -961,6 +963,30 @@ Transform:
   m_Children: []
   m_Father: {fileID: 497040655}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1476953013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1476953010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4bc472f5cf1426849b15c42ec4321c88, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MesetaBuilder
+  esquinaArribaIzq: {fileID: 8188373763539911360, guid: 4d3fc377233ae334faa0d9d77b08cb96, type: 3}
+  esquinaArribaDer: {fileID: 9065723348831456978, guid: d56dcaf9851e03246a97a4e905b41c1d, type: 3}
+  esquinaAbajoIzq: {fileID: 7487545423313222034, guid: 503c6ec21a157744a8db323737e06a72, type: 3}
+  esquinaAbajoDer: {fileID: 306269234051519802, guid: 031ac333abb126b4bbb5499c2840dd61, type: 3}
+  arriba: {fileID: 7586287545962218854, guid: e8ce530d68bca9fe6a09c772a7227d91, type: 3}
+  abajo: {fileID: 0}
+  izquierda: {fileID: 0}
+  derecha: {fileID: 0}
+  variantes: 6
+  maxRepetirAncho: 3
+  maxRepetirAlto: 2
+  orderInLayer: 4
 --- !u!1 &1509124753
 GameObject:
   m_ObjectHideFlags: 0
