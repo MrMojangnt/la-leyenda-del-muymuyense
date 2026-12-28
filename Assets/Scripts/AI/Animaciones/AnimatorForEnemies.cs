@@ -9,6 +9,7 @@ public class AnimatorForEnemies : MonoBehaviour
     public AnimatorForObject[] AnimacionesAtaque;
     public AnimatorForObject[] AnimacionesHurt;
     public AnimatorForObject[] AnimacionesDeath;
+    public AnimatorForObject[] AnimacionesIdle;
 
     private float tiempoAtaqueRestante = 0;
     public float duracionAtaque = 0.4f;
@@ -23,7 +24,10 @@ public class AnimatorForEnemies : MonoBehaviour
     void Start()
     {
         PosicionAnterior = transform.position;
-        Spriter = GetComponent<SpriteRenderer>();
+        if (Spriter == null)
+        {
+            Spriter = GetComponent<SpriteRenderer>();
+        }
     }
 
     // Update is called once per frame
@@ -31,7 +35,7 @@ public class AnimatorForEnemies : MonoBehaviour
     {
         if (isDead == true) return;
 
-        if(tiempoAtaqueRestante > 0f)
+        if (tiempoAtaqueRestante > 0f)
         {
             tiempoAtaqueRestante -= Time.deltaTime;
             PosicionAnterior = transform.position;
@@ -40,7 +44,7 @@ public class AnimatorForEnemies : MonoBehaviour
 
         if (transform.position == PosicionAnterior)
         {
-            Spriter.sprite = Idle;
+            ActivarIdle();
         }
         else
         {
@@ -83,6 +87,25 @@ public class AnimatorForEnemies : MonoBehaviour
 
     }
 
+    private void ActivarIdle()
+    {
+        if (isDead) return;
+        if (AnimacionesIdle == null || AnimacionesIdle.Length == 0)
+        {
+            ApagarTodos();
+            if (Spriter != null && Idle != null)
+            {
+                Spriter.sprite = Idle;
+            }
+            return;
+        }
+
+        if (AnimacionesIdle[ultimaDireccion] != null && AnimacionesIdle[ultimaDireccion].Disparador == true) return;
+
+        ApagarTodos();
+        ActivarArrayAnimado(AnimacionesIdle);
+    }
+
     public void ActivarAtaque()
     {
         if (isDead) return;
@@ -115,12 +138,14 @@ public class AnimatorForEnemies : MonoBehaviour
             animatorArray[ultimaDireccion].Disparador = true;
         }
     }
+
     void ApagarTodos()
     {
         ApagarArreglo(AnimacionesMovimiento);
         ApagarArreglo(AnimacionesAtaque);
         ApagarArreglo(AnimacionesHurt);
         ApagarArreglo(AnimacionesDeath);
+        ApagarArreglo(AnimacionesIdle);
     }
 
     void ApagarArreglo(AnimatorForObject[] arreglo)
