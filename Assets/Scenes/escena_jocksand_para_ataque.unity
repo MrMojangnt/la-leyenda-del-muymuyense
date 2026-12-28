@@ -7453,54 +7453,24 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2061536532526252096, guid: 459698edaef6dcce18d277c178934526, type: 3}
       insertIndex: -1
       addedObject: {fileID: 871994312}
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 590685802559951455, guid: 459698edaef6dcce18d277c178934526, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1632835431}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 459698edaef6dcce18d277c178934526, type: 3}
---- !u!1 &1632835420 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 590685802559951455, guid: 459698edaef6dcce18d277c178934526, type: 3}
-  m_PrefabInstance: {fileID: 1632835419}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &1632835421 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2061536532526252096, guid: 459698edaef6dcce18d277c178934526, type: 3}
   m_PrefabInstance: {fileID: 1632835419}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1632835431
+--- !u!114 &1632835431 stripped
 MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
+  m_CorrespondingSourceObject: {fileID: 7815919751243208588, guid: 459698edaef6dcce18d277c178934526, type: 3}
+  m_PrefabInstance: {fileID: 1632835419}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1632835420}
+  m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 81ff1d50edf18d9b48360cf2c5988d5b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Enemies
-  _currentHP: 0
-  _maxHP: 0
-  _strenght: 0
-  _speed: 0
-  _defense: 0
-  _criticalPoint: 0
-  nivel: 1
-  _Race: 0
-  _status: 0
-  weaponInUse: {fileID: 0}
-  enemieDataInstancia: {fileID: 11400000, guid: 70bfb357b99ca4feabaf888fba7912fd, type: 2}
-  player: {fileID: 0}
-  DistanciaPlayerEnemy: 0
-  rangoDeteccionActual: 0
-  rangoAtaqueActual: 0
-  cooldownAtaqueActual: 0
-  states: 0
-  DistanciaController: {fileID: 0}
-  distanciaLinea: 0
-  moviendoDerecha: 0
-  IsDead: 0
 --- !u!1 &1639374688 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 489897888700457354, guid: 6ffe3a39e6c1a9a879dfc95c206064e5, type: 3}

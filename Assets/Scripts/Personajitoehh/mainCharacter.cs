@@ -128,6 +128,10 @@ public class mainCharacter : Characters
         }
     }
 
+    public void AddXP(int experienciaLaboralXD)
+    {
+        XP += experienciaLaboralXD;
+    }
 
     public Vector2 GetPointerInput()
     {

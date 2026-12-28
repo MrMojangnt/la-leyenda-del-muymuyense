@@ -57,7 +57,7 @@ public class ExperienciaBar : MonoBehaviour
 
         if (XPFill != null && maxXP > 0)
         {
-            XPFill.fillAmount = xpCharacter.XP / maxXP;
+            XPFill.fillAmount = Mathf.Clamp01((float)xpCharacter.XP / maxXP);
         }
     }
 
