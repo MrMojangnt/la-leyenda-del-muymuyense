@@ -18,7 +18,8 @@ public class Characters : MonoBehaviour
 
     //varios
     [Header("Varios")]
-    [SerializeField] protected int _XP;
+    [SerializeField] public int XP;
+    public int nivel = 1;
     [SerializeField] public race _Race;
     [SerializeField] public statusEffect _status; //si está bajo algún efecto
 

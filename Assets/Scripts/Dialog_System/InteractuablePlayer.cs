@@ -1,14 +1,7 @@
 using TMPro;
-using Unity.Hierarchy.Editor;
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.Animations;
 using UnityEngine.UI;
 using System.Collections;
-using System;
-using Unity.Mathematics.Geometry;
-using JetBrains.Annotations;
-using System.Data.Common;
 public class InteractuablePlayer : MonoBehaviour
 {
     //Menu de interaccion
@@ -51,7 +44,7 @@ public class InteractuablePlayer : MonoBehaviour
     [Header("El Cursor")]
     public CursorChangeOnPass Cursorsito;
 
-    
+
 
     //Corutina para escribir de apoco con animacion
     public IEnumerator Escribir(string mensaje)
@@ -70,13 +63,13 @@ public class InteractuablePlayer : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+
     }
-    
+
     // Update is called once per frame
     void OnTriggerEnter2D(Collider2D collision)
     {
-        
+
         //Obtener Si es true o no el dialogo y interactuable
         if (collision.TryGetComponent(out Interactuador interactuador))
         {
@@ -90,14 +83,14 @@ public class InteractuablePlayer : MonoBehaviour
         if (collision.gameObject.CompareTag("Cazado") && collision.TryGetComponent(out Interactuador CazadoScript))
         {
             ObjetoInteractuador = CazadoScript;
-            
+
         }
-        
-        
+
+
     }
     void OnTriggerExit2D(Collider2D collision)
     {
-        
+
         if (collision.TryGetComponent(out Interactuador interactuador))
         {
             ObjetoInteractuador = null;
@@ -111,9 +104,10 @@ public class InteractuablePlayer : MonoBehaviour
     //Boton de dialogo para avanzar void
     public void AumentarIndexDialogo()
     {
-        if (ObjetoInteractuador.AleatoriosDialogos == false){
+        if (ObjetoInteractuador.AleatoriosDialogos == false)
+        {
             indexDialogo++;
-        
+
             if (indexDialogo >= ObjetoInteractuador.Dialogos.Length)
             {
                 StartCoroutine(MovimientoCamara.MoverA(MovimientoCamara.Jugador.position, 0.05f));
@@ -192,7 +186,7 @@ public class InteractuablePlayer : MonoBehaviour
     {
         if (ObjetoInteractuador != null)
         {
-            if (Input.GetMouseButton(0) && ObjetoInteractuador.IsDialog == true && CanInteract == true && ObjetoInteractuador.AleatoriosDialogos == false && Cursorsito.dentro ==true)
+            if (Input.GetMouseButton(0) && ObjetoInteractuador.IsDialog == true && CanInteract == true && ObjetoInteractuador.AleatoriosDialogos == false && Cursorsito.dentro == true)
             {
                 FuncionalidadAplicada();
                 PanelDeDialogo.SetActive(true);
@@ -202,14 +196,14 @@ public class InteractuablePlayer : MonoBehaviour
             }
             if (Input.GetMouseButton(0) && ObjetoInteractuador.IsDialog == true && CanInteract == true && ObjetoInteractuador.AleatoriosDialogos == true && Cursorsito.dentro == true)
             {
-                
+
                 FuncionalidadAplicada();
                 PanelDeDialogo.SetActive(true);
                 StartCoroutine(Escribir(ObjetoInteractuador.Dialogos[RandomizadorNumero(0, ObjetoInteractuador.Dialogos.Length)]));
                 NombreNPCTXT.text = ObjetoInteractuador.NombreDelNpc;
                 ImagenNPC.GetComponent<RawImage>().texture = ObjetoInteractuador.ImagenDelNpc.texture;
             }
-            if (Input.GetMouseButton(1) && ObjetoInteractuador.IsInteractuable == true && ObjetoInteractuador.rol == rol.Vendedor&& CanInteract == true && Cursorsito.dentro == true)
+            if (Input.GetMouseButton(1) && ObjetoInteractuador.IsInteractuable == true && ObjetoInteractuador.rol == rol.Vendedor && CanInteract == true && Cursorsito.dentro == true)
             {
                 FuncionalidadAplicada();
                 PanelDeVentas.SetActive(true);
@@ -225,16 +219,16 @@ public class InteractuablePlayer : MonoBehaviour
             {
                 FuncionalidadAplicada();
                 PanelDeCaza.SetActive(true);
-                for (int i =0; i < ObjetoInteractuador.DatosCazaRecompensas.cazados.Length; i++)
+                for (int i = 0; i < ObjetoInteractuador.DatosCazaRecompensas.cazados.Length; i++)
                 {
                     EscanosDeCriminales[i].SetActive(true);
                     ImagenesCriminales[i].GetComponent<Image>().sprite = ObjetoInteractuador.DatosCazaRecompensas.cazados[i].Imagencita;
                     NombresCriminales[i].text = ObjetoInteractuador.DatosCazaRecompensas.cazados[i].Nombre;
                     DescripcionCriminales[i].text = ObjetoInteractuador.DatosCazaRecompensas.cazados[i].Descripcion;
-                    
+
                 }
             }
-            else if(ObjetoInteractuador.rol == rol.Criminal && CanInteract == true && ObjetoInteractuador.DatosCriminal.visto == false)
+            else if (ObjetoInteractuador.rol == rol.Criminal && CanInteract == true && ObjetoInteractuador.DatosCriminal.visto == false)
             {
                 FuncionalidadAplicada();
                 ObjetoInteractuador.DatosCriminal.visto = true;
@@ -244,10 +238,10 @@ public class InteractuablePlayer : MonoBehaviour
                 RecompensaCriminal.text = ObjetoInteractuador.DatosCriminal.cazado.Recompensa.ToString() + "$";
                 ImagenCriminal.GetComponent<Image>().sprite = ObjetoInteractuador.DatosCriminal.cazado.Imagencita;
             }
-            
+
         }
 
-        
-        
+
+
     }
 }
