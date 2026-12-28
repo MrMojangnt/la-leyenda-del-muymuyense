@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f30b1e0492babbe4f9df4a80f7882a0c, type: 3}
   m_Name: MyWorld
   m_EditorClassIdentifier: Assembly-CSharp::WorldSettings
-  seed: 12345
+  seed: 666
   chunkSize: 32
   loadRadius: 3
   unloadExtra: 1
@@ -22,7 +22,7 @@ MonoBehaviour:
   warpScale: 0.02
   warpStrength: 14
   contrast: 1.7
-  waterLevel: 0.36
+  waterLevel: 0.175
   plateau1: 0.6
   plateau2: 0.74
   temperatureScale: 0.006
@@ -69,7 +69,8 @@ MonoBehaviour:
   plazaRadius: 3
   grassTiles:
   - {fileID: 11400000, guid: 1ac4de4394c000d4b80a9bcf090b7953, type: 2}
-  snowTiles: []
+  snowTiles:
+  - {fileID: 0}
   sandTiles: []
   mountainGroundTiles: []
   forestFloorTiles: []
@@ -140,3 +141,20 @@ MonoBehaviour:
   - {fileID: 7149191693111095102, guid: 53e0f497925b33a419ee824984ddf409, type: 3}
   - {fileID: 7857630141037004968, guid: e57ed26a440446f459f02eb809e0d5d0, type: 3}
   houses: []
+  mesetas:
+  - prefab: {fileID: 7688545496247617467, guid: fa97b65669f6bdd4dbab67e0d3b11c84, type: 3}
+    size: {x: 11, y: 9}
+  - prefab: {fileID: 8334293557009390986, guid: bd2a2c64fd34944459f0761d90893827, type: 3}
+    size: {x: 9, y: 9}
+  - prefab: {fileID: 306269234051519802, guid: 031ac333abb126b4bbb5499c2840dd61, type: 3}
+    size: {x: 9, y: 9}
+  - prefab: {fileID: 9065723348831456978, guid: d56dcaf9851e03246a97a4e905b41c1d, type: 3}
+    size: {x: 9, y: 9}
+  - prefab: {fileID: 7758146093425431459, guid: ea648d5b6f1c6644c8eb2fdfe59da6d0, type: 3}
+    size: {x: 9, y: 9}
+  - prefab: {fileID: 306269234051519802, guid: 031ac333abb126b4bbb5499c2840dd61, type: 3}
+    size: {x: 9, y: 9}
+  mesetaRegion: 24
+  mesetaChance: 1
+  mushroomPrefabs: []
+  mushroomChance: 0.03
