@@ -20,6 +20,7 @@ public class mainCharacter : Characters
                                       //se está pensando en eliminar cooldown ataque para que dependa del arma y no del personaje
 
     public bool IsPressing;
+    public int XP;
 
     private Vector2 pointerPos;
 

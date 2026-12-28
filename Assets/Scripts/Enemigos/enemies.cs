@@ -52,37 +52,8 @@ public class Enemies : Characters
         Vector3 enemyPos = transform.position;
 
         DistanciaPlayerEnemy = Vector3.Distance(playerPos, enemyPos);
-
-        if(DistanciaPlayerEnemy <= rangoDeteccionActual)
-        {
-            Perseguir();
-        }
-        else
-        {
-            Patrullar();
-        }
-        
     }
 
-    void Perseguir()
-    {
-    }
-
-    void Patrullar()
-    {
-        /*
-        RaycastHit2D informacionLineaLeft = Physics2D.Raycast(DistanciaController.position, Vector2.left,  distanciaLinea);
-        RaycastHit2D informacionLineaRight = Physics2D.Raycast(DistanciaController.position, Vector2.right, distanciaLinea);
-
-        rb.linearVelocity = new Vector2(_speed, rb.linearVelocityY);
-
-        if( informacionLineaRight == false)
-        {
-            //metodo girar
-            Girar();
-        }*/
-
-    }
 
     private void SetearAtributos()
     {
@@ -101,14 +72,7 @@ public class Enemies : Characters
 
     }
 
-    private void Girar()
-    {
-        moviendoDerecha = !moviendoDerecha;
-        transform.eulerAngles = new Vector3(0, transform.eulerAngles.y +180,0);
-        _speed *= -1;
-    }
 
-    //temporal mientras sigue pendiente la ia del enemigo
     void Atacar()
     {
         if (weaponInUse == null)
@@ -145,14 +109,7 @@ public class Enemies : Characters
         }
         
     }
-    //para verificar la posicion de la linea
-    /*
-    private void OnDrawGizmos()
-    {
-        Gizmos.color = Color.red;
-        Gizmos.DrawLine(DistanciaController.transform.position, DistanciaController.transform.position 
-        + Vector3.right * distanciaLinea);
-    }*/
+
 
     public override void Morir(Characters victima)
     {
