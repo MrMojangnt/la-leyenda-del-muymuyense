@@ -70,8 +70,9 @@ MonoBehaviour:
   grassTiles:
   - {fileID: 11400000, guid: 1ac4de4394c000d4b80a9bcf090b7953, type: 2}
   snowTiles:
-  - {fileID: 0}
-  sandTiles: []
+  - {fileID: 11400000, guid: 2b006ebc8f8f9dfcaa2b3050bc71caa2, type: 2}
+  sandTiles:
+  - {fileID: 11400000, guid: a31f43fd87b7a881dbe13e2e8adcf0fa, type: 2}
   mountainGroundTiles: []
   forestFloorTiles: []
   dirtTiles: []

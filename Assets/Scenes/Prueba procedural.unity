@@ -1248,6 +1248,62 @@ MonoBehaviour:
   maxRepetirAncho: 3
   maxRepetirAlto: 2
   orderInLayer: 4
+--- !u!1 &1483395167
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1483395169}
+  - component: {fileID: 1483395168}
+  m_Layer: 0
+  m_Name: LightingSystem2D
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1483395168
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1483395167}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9699e7345a3640e458a24770927b44e5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LightingSystem2D
+  nombreJugador: Personaje
+  radioJugador: 4
+  radioInternoRelativo: 0.25
+  suavidadBorde: 0.6
+  intensidadJugador: 1.2
+  colorLuzJugador: {r: 1, g: 0.85, b: 0.58, a: 1}
+  intensidadDuranteDia: 0
+  intensidadDuranteNoche: 1
+  velocidadTransicion: 2
+  buscarJugadorAutomaticamente: 1
+  crearLuzAutomaticamente: 1
+  luzActiva: 1
+--- !u!4 &1483395169
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1483395167}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 14.39051, y: -5.37168, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1509124753
 GameObject:
   m_ObjectHideFlags: 0
@@ -1530,6 +1586,72 @@ Tilemap:
     e31: 0
     e32: 0
     e33: 1
+--- !u!1 &1701707843
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1701707845}
+  - component: {fileID: 1701707844}
+  m_Layer: 0
+  m_Name: Lluvia
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1701707844
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1701707843}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cf3b8e08e10659d4b91338c98cc68046, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LluviaProcedural
+  intensidad: 0
+  suavizado: 2
+  teclaPrueba: 26
+  camara: {fileID: 497040654}
+  colorGota: {r: 0.75, g: 0.85, b: 1, a: 0.7}
+  gotasPorUnidad2: 2.5
+  velocidadCaida: 22
+  tamanoGota: 0.07
+  largoEstela: 0.02
+  vidaGota: 0.55
+  inclinacion: -0.25
+  usarSalpicaduras: 1
+  colorSalpicadura: {r: 0.85, g: 0.92, b: 1, a: 0.6}
+  salpicadurasPorUnidad2: 0.6
+  tamanoSalpicadura: 0.4
+  vidaSalpicadura: 0.3
+  oscurecerCielo: 1
+  colorCielo: {r: 0.1, g: 0.14, b: 0.22, a: 1}
+  oscurecimientoMax: 0.28
+  sonidoLLuvia: {fileID: 0}
+  volumenMax: 0.7
+  ordenDibujo: 40
+--- !u!4 &1701707845
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1701707843}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1704035859
 GameObject:
   m_ObjectHideFlags: 0
@@ -1657,6 +1779,66 @@ Tilemap:
     e31: 0
     e32: 0
     e33: 1
+--- !u!1 &1778677842
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1778677844}
+  - component: {fileID: 1778677843}
+  m_Layer: 0
+  m_Name: SombrasNubes
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1778677843
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1778677842}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be5fb6197959b5042900bf91c5494e5c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SombrasNubes
+  camara: {fileID: 0}
+  luzGlobal: {fileID: 0}
+  colorSombra: {r: 0.04, g: 0.07, b: 0.16, a: 1}
+  intensidad: 0.35
+  cantidadNubes: 0.5
+  suavidadBorde: 0.15
+  nivelesPixel: 3
+  luzDiaReferencia: 1
+  resolucionTextura: 64
+  tamanoMundo: 32
+  escalaRuido: 3
+  semilla: 7
+  areaCubierta: 140
+  velocidad: 0.8
+  direccionGrados: 20
+  ordenDibujo: 50
+--- !u!4 &1778677844
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1778677842}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1823438917
 GameObject:
   m_ObjectHideFlags: 0
@@ -1924,3 +2106,6 @@ SceneRoots:
   - {fileID: 1031285470}
   - {fileID: 1225647274}
   - {fileID: 1216043053}
+  - {fileID: 1701707845}
+  - {fileID: 1483395169}
+  - {fileID: 1778677844}
