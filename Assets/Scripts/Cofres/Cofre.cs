@@ -220,34 +220,12 @@ public class Cofre : MonoBehaviour
         if (inventarioBolsa.slots.Count == 0)
         {
             inventarioBolsa.indiceItemSelected = 0;
+            inventarioBolsa.AnimarCambioSlot(0);
             return true;
         }
-        /*
-        if (itemGuardado == true)
-        {
-            if (inventarioBolsa.slots.Count == 0)
-            {
-                inventarioBolsa.indiceItemSelected = 0;
-            }
-            else
-            {
-                SetearIndiceSelected();
-                inventarioBolsa.IrAItemSiguiente();
-            }
-        }
-        if (itemGuardado == true && inventarioBolsa.slots.Count > 0)
-        {
-            if (indiceBolsa >= inventarioBolsa.slots.Count || inventarioBolsa.slots[indiceBolsa].item == null)
-            {
-                inventarioBolsa.IrAItemSiguiente();
-            }
-        }
-
-        return itemGuardado;*/
 
         SetearIndiceSelected();
-        inventarioBolsa.IrAItemSiguiente();
-        SetearIndiceSelected();
+        inventarioBolsa.AnimarCambioSlot(inventarioBolsa.indiceItemSelected);
         return true;
     }
 
@@ -310,6 +288,10 @@ public class Cofre : MonoBehaviour
         }
 
         SetearSlots();
+        if (inventarioBolsa.InventarioAbierto == true)
+        {
+            inventarioBolsa.SetearInventario();
+        }
         return true;
     }
 
@@ -337,6 +319,10 @@ public class Cofre : MonoBehaviour
         slotsCofre[indice] = inventarioOrigen;
 
         SetearSlots();
+        if (inventarioBolsa.InventarioAbierto == true)
+        {
+            inventarioBolsa.SetearInventario();
+        }
         return true;
     }
 
