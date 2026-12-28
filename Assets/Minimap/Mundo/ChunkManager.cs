@@ -1,6 +1,4 @@
-using System;
 using System.Collections.Generic;
-using System.Data;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -38,6 +36,7 @@ public class ChunkManager : MonoBehaviour
     class Chunk { public readonly List<Spawned> objs = new List<Spawned>(); }
 
     WorldGen gen;
+    readonly Dictionary<Vector2Int, (Meseta m, Vector2Int pos)> mesetas = new Dictionary<Vector2Int, (Meseta, Vector2Int)>();
     readonly Dictionary<Vector2Int, Chunk> loaded = new Dictionary<Vector2Int, Chunk>();
     readonly Dictionary<GameObject, Stack<GameObject>> pool = new Dictionary<GameObject, Stack<GameObject>>();
     readonly Queue<Vector2Int> queue = new Queue<Vector2Int>();
@@ -686,6 +685,32 @@ public class ChunkManager : MonoBehaviour
         map.SetTilesBlock(new BoundsInt(x0, y0, 0, n, n, 1), tiles);
     }
 
+    (Meseta m, Vector2Int pos) GetMeseta(int rx, int ry)
+    {
+        var key = new Vector2Int(rx, ry);
+        if (mesetas.TryGetValue(key, out var found)) return found;
+
+        (Meseta m, Vector2Int pos) result =  (null, default);
+        if (Has(settings.mesetas) && gen.H(rx, ry, 500) < settings.mesetaChance)
+        {
+            int idx = Mathf.Min(settings.mesetas.Length - 1, (int)(gen.H(rx, ry, 501) * settings.mesetas.Length));
+            var m = settings.mesetas[idx];
+            int R = settings.mesetaRegion;
+            int freeX = R - m.size.x - 2, freeY = R - m.size.y - 2;
+
+            if (m.prefab != null && m.size.x > 0 && m.size.y > 0 && freeX >= 0 && freeY >= 0)
+            {
+                var pos = new Vector2Int(
+                    rx * R + 1 + Mathf.Min(freeX, (int)(gen.H(rx, ry, 502) * (freeX + 1))),
+                    ry * R + 1 + Mathf.Min(freeY, (int)(gen.H(rx, ry, 503) * (freeY + 1))));
+                if (MesetaFits(pos, m.size)) result = (m, pos);
+                
+            }
+        }
+        mesetas[key] = result;
+        return result;
+    }
+
     bool MesetaFits(Vector2Int pos, Vector2Int size)
     {
         for (int x = -1; x <= size.x; x++)
@@ -693,9 +718,10 @@ public class ChunkManager : MonoBehaviour
             for (int y = -1; y <= size.y; y++)
             {
                 var c = gen.Sample(pos.x + x, pos.y + y);
-                if (c)
+                if (c.water || c.path || c.inVillage) return false;
             }
         }
+        return true;
     }
 
     bool InMeseta(int x, int y, int margin)
@@ -737,6 +763,7 @@ public class ChunkManager : MonoBehaviour
         foreach (var k in new List<Vector2Int>(loaded.Keys)) Unload(k);
         queue.Clear();
         Init();
+        mesetas.Clear();
         lastChunk = new Vector2Int(int.MinValue, int.MinValue);
     }
 }

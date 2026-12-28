@@ -153,5 +153,19 @@ public class WorldSettings : ScriptableObject
 
     [Header("Prefabs de casas")]
     public GameObject[] houses;
+    
+    [Header("Mesetas (prefabs)")]
+    public Meseta[] mesetas;
+    public int mesetaRegion = 24;
+    [Range(0f, 1f)] public float mesetaChance = 0.5f;
 
+    [Header("Hongos (prefabs)")]
+    public GameObject[] mushroomPrefabs;
+    [Range(0f, 0.2f)] public float mushroomChance = 0.03f;
+}
+[System.Serializable]
+public class Meseta
+{
+    public GameObject prefab;
+    public Vector2Int size;
 }
