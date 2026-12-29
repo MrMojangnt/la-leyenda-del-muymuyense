@@ -73,8 +73,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: -0.0012790561, y: 0.06321466}
-  m_Size: {x: 0.64990604, y: 1.0861804}
+  m_Offset: {x: -0.020072937, y: 0.06321466}
+  m_Size: {x: 0.5719757, y: 1.0861804}
   m_Direction: 0
 --- !u!50 &4981506628344522871
 Rigidbody2D:
@@ -439,16 +439,20 @@ PrefabInstance:
       value: idle
       objectReference: {fileID: 0}
     - target: {fileID: 3626916397498700004, guid: 1180235028259324fa8d6096f3b6e9a7, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 3489108230604514562, guid: 5aa4f68e32845814baf8b67188a25a81, type: 3}
+    - target: {fileID: 3626916397498700004, guid: 1180235028259324fa8d6096f3b6e9a7, type: 3}
       propertyPath: m_SortingOrder
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 7878350319992209165, guid: 1180235028259324fa8d6096f3b6e9a7, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.09
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7878350319992209165, guid: 1180235028259324fa8d6096f3b6e9a7, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.09
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7878350319992209165, guid: 1180235028259324fa8d6096f3b6e9a7, type: 3}
       propertyPath: m_LocalScale.z
@@ -456,11 +460,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7878350319992209165, guid: 1180235028259324fa8d6096f3b6e9a7, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.029999971
+      value: -0.19
       objectReference: {fileID: 0}
     - target: {fileID: 7878350319992209165, guid: 1180235028259324fa8d6096f3b6e9a7, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -3.5300002
+      value: -0.02
       objectReference: {fileID: 0}
     - target: {fileID: 7878350319992209165, guid: 1180235028259324fa8d6096f3b6e9a7, type: 3}
       propertyPath: m_LocalPosition.z
