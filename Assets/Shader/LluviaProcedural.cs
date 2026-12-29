@@ -142,7 +142,7 @@ public class LluviaProcedural : MonoBehaviour
         salpicaduras.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
 
         texSalpicadura = CrearTexturaAnillo(8);
-        matSalp = new Material(Shader.Find("Sprite/Default"));
+        matSalp = new Material(Shader.Find("Sprites/Default"));
         matSalp.mainTexture = texSalpicadura;
         rendSalp = salpicaduras.GetComponent<ParticleSystemRenderer>();
         rendSalp.sharedMaterial = matSalp;

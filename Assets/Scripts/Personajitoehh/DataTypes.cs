@@ -3,6 +3,7 @@
     {
         humano,
         orco,
+        plantaCarnivora,
         elfo,
         hada,
         demonio,

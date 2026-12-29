@@ -10,13 +10,13 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6d2524c787c7412b2a0be7f8ad3fcf88, type: 3}
-  m_Name: Orco_1
+  m_Name: Orco_2
   m_EditorClassIdentifier: Assembly-CSharp::EnemieData
   raza: 1
-  Name: Orquito
-  strenght: 20
+  Name: Orquito 2
+  strenght: 21
   speed: 5
-  defense: 10
-  maxHP: 50
+  defense: 13
+  maxHP: 80
   xp_otorged: 15
-  cooldownAtaque: 3
+  cooldownAtaque: 3.5
