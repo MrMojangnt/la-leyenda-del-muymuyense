@@ -1,3 +1,4 @@
+using UnityEditor.Localization.Plugins.XLIFF.V12;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -20,6 +21,8 @@ public class mainCharacter : Characters
                                       //se está pensando en eliminar cooldown ataque para que dependa del arma y no del personaje
 
     public bool IsPressing;
+
+    public int maxXP;
     public int XP;
 
     private Vector2 pointerPos;
@@ -33,7 +36,9 @@ public class mainCharacter : Characters
 
     void Start()
     {
+        nivel = 1;
         rb = GetComponent<Rigidbody2D>();
+        CalcularMaxXPPorNivel();
         weaponInUse = GetComponentInChildren<WeaponController>();
         tipoAlcance999 = weaponInUse != null ?
         weaponInUse.tipoAlcance : _tipoAlcance.puno;
@@ -128,9 +133,33 @@ public class mainCharacter : Characters
         }
     }
 
+    //metodos de xp
     public void AddXP(int experienciaLaboralXD)
     {
+        if (experienciaLaboralXD == 0) return;
+
         XP += experienciaLaboralXD;
+
+        while(XP >= maxXP)
+        {
+            XP -= maxXP;
+            SubirNivel();
+        }
+    }
+
+    private void SubirNivel()
+    {
+        nivel++;
+        _maxHP += 10;
+        _strenght+= 5;
+        CalcularMaxXPPorNivel();
+    }
+
+    public void CalcularMaxXPPorNivel()
+    {
+        int numBase = 100;
+        int incremento = 150;
+        maxXP = numBase + (nivel -1) * incremento;
     }
 
     public Vector2 GetPointerInput()
