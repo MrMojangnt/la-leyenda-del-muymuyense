@@ -8,6 +8,8 @@ public class Enemies : Characters
     public GameObject player;
     public mainCharacter playerScript;
 
+    private SistemaGeneralDeAtaques sis;
+
     public AnimatorForEnemies animatorController;
 
 
@@ -37,6 +39,8 @@ public class Enemies : Characters
         {
             animatorController = GetComponentInChildren<AnimatorForEnemies>();
         }
+
+        sis = GetComponent<SistemaGeneralDeAtaques>();
     }
 
     private void Update()
@@ -90,12 +94,15 @@ public class Enemies : Characters
         OnEnemyDied?.Invoke(this);
         Destroy(gameObject, 1.5f);
     }
-
-    private void OionEnter2D(Collision2D collision)
+        void OnCollisionEnter2D(Collision2D collision)
     {
-        if (collision.gameObject.CompareTag("Player"))
+        if (collision.gameObject.TryGetComponent(out mainCharacter target))
         {
-            animatorController.ActivarAtaque();
+            if (animatorController != null)
+            {
+                animatorController.ActivarAtaque();
+            }
+
         }
     }
 

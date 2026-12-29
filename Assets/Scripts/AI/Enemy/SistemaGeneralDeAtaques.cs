@@ -29,6 +29,7 @@ public class SistemaGeneralDeAtaques : MonoBehaviour
     [UnitHeaderInspectable("Player")]
     public Movimiento Jugador;
 
+
     //Para el ataque
     public float cooldownAtaque;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -77,10 +78,7 @@ public class SistemaGeneralDeAtaques : MonoBehaviour
                         {
                             AtaqueTotal += mid;
                         }
-                        if (Data.enemigoScript.animatorController != null)
-                        {
-                            Data.enemigoScript.animatorController.ActivarAtaque();
-                        }
+        
                         Jugador._currentHP -= AtaqueTotal;
                         Debug.Log($"El enemigo {gameObject.name} a quitado " + AtaqueTotal + $" de vida a {Jugador}: " + RNDProbabilidades);
                         timering = 0;
@@ -100,11 +98,8 @@ public class SistemaGeneralDeAtaques : MonoBehaviour
                     {
                         AtaqueTotal += mid;
                     }
-                    if (Data.enemigoScript.animatorController != null)
-                    {
-                        Data.enemigoScript.animatorController.ActivarAtaque();
-                    }
-                    Jugador._currentHP -= AtaqueTotal;
+                    
+                    Jugador.RecibirDano(Jugador, damageType.Enemy, AtaqueTotal, Data.enemigoScript);
                     Debug.Log($"El enemigo {gameObject.name} a quitado " + AtaqueTotal + $" de vida a {Jugador}: " + RNDProbabilidades);
                     timering = 0;
                     CouldBe = false;
