@@ -47,7 +47,7 @@ public class MenuPrincipal : MonoBehaviour
     {
         if (Chooser == "Ola")
         {
-            transicion.CargarEscena("");
+            transicion.CargarEscena("Wave");
         }
         if (Chooser == "Procedural")
         {
