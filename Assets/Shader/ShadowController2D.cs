@@ -1,7 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
 using UnityEngine.Rendering.Universal;
-using UnityEditor.Localization.Plugins.XLIFF.V20;
 
 public class ShadowController2D : MonoBehaviour
 {

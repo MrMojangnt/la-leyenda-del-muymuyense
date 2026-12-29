@@ -1,7 +1,4 @@
 using UnityEngine;
-using TMPro;
-using Microsoft.Unity.VisualStudio.Editor;
-using System;
 public enum rol
 {
     Vendedor,

@@ -165,7 +165,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Animaciones
   idle: {fileID: 2800000, guid: 5aa4f68e32845814baf8b67188a25a81, type: 3}
   walk: {fileID: 2800000, guid: 9c0e5ecb5e2f10e498d3a0ee419173bb, type: 3}
-  run: {fileID: 2800000, guid: 7c286870766eb9844ae4e6969beafc94, type: 3}
+  run: {fileID: 2800000, guid: 8f37025e80c326f4a9bf57d5be26677e, type: 3}
   jump: {fileID: 0}
   hurt: {fileID: 2800000, guid: b303a7b60acf33647b408d80cd73c6c0, type: 3}
   death: {fileID: 2800000, guid: a170ffd3efdf1af4dadce009860445b6, type: 3}

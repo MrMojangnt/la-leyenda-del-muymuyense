@@ -8,10 +8,10 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/MenuJuego/Menu.unity
     guid: 4f937c15c5033f954a285535ce4344fc
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/SampleScene.unity
     guid: 8c9cfa26abfee488c85f1582747f6a02
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/para_Testar.unity
     guid: 89da26a86922a67bbbfdc375c3d464ca
   - enabled: 1

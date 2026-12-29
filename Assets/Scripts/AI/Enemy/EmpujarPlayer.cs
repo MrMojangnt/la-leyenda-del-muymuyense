@@ -1,6 +1,4 @@
-using UnityEditor.Callbacks;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 public class EmpujarPlayer : MonoBehaviour
 {
