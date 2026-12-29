@@ -802,15 +802,15 @@ public class SistemaSismos : MonoBehaviour
         if (prefabUsar != null)
         {
             nuevaGrieta.objetoVisual = ObtenerDelPool (poolUsar, prefabUsar, posicion);
-            nuevaGrieta.objetoVisual.transform.localScale = Vector3.one * Mathf.Clamp(radio * 0.6f, 0.5f, 2.5f);
+            nuevaGrieta.objetoVisual.transform.localScale = Vector3.one * Mathf.Clamp(radio * 2f, 2.5f, 9f);
         }
         else
         {
             Color colorGrieta = esInfernal ? new Color(1f, 0.1f, 0.9f, 0.85f) : new Color(1f, 0.45f, 0.05f, 0.85f);
 
             Vector2 tamanoGrieta = new Vector2(
-                Mathf.Clamp(radio * 2.4f, 1.8f, 5.5f), // para el largo de fisura testeo
-                Mathf.Clamp(radio * 0.35f, 0.35f, 0.9f) // para el grosor de la fisura o grieta testeo
+                Mathf.Clamp(radio * 30f, 20f, 50f), // para el largo de fisura testeo
+                Mathf.Clamp(radio * 0.9f, 1.2f, 3.2f) // para el grosor de la fisura o grieta testeo
             );
 
             GameObject marcadorGrieta = MarcadorVisualEntorno.Crear(
