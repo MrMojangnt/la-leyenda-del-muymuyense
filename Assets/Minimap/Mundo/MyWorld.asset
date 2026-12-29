@@ -119,7 +119,8 @@ MonoBehaviour:
   - {fileID: 5452937845397481086, guid: 143c39e0c23a2784589486982c2924c5, type: 3}
   - {fileID: 8030193891966146899, guid: 564ff13bf6081864495e79bd78f4afe1, type: 3}
   - {fileID: 6727811845224607440, guid: 1be46afdc67afd048a16a0da817365cf, type: 3}
-  snowPineTrees: []
+  snowPineTrees:
+  - {fileID: 1922576669156113332, guid: 19965c8f128c3a47a9a003dadaab31f0, type: 3}
   beachTrees: []
   bigRocks:
   - {fileID: 8939798245707999493, guid: ebbb4f01f1371fb42ab8c1f6d9c97d98, type: 3}

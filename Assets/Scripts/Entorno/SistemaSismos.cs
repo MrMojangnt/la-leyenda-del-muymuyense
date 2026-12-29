@@ -2,6 +2,8 @@ using System;
 using UnityEngine;
 using System.Collections.Generic;
 using UnityEditor;
+using UnityEngine.Tilemaps;
+
 
 
 public enum EstadoSismo
@@ -316,6 +318,66 @@ public class SistemaSismos : MonoBehaviour
     protected Queue<GameObject> poolGrietas = new Queue<GameObject>();
     protected Queue<GameObject> poolGrietasinfernales = new Queue<GameObject>();
     protected Queue<GameObject> poolAlertasEscombro = new Queue<GameObject>();
+
+
+    //limites automaticos del mapa
+    public Tilemap tilemapReferenciaMapa;
+    public bool autoCalcularLimitesAlIniciar = true;
+    [Range(0.2f, 1f)] public float margenInteriorMapa = 0.9f;
+
+    private Bounds limitesMundoMapa;
+    private bool tieneLimitesMapa = false;
+
+    public void SincronizarLimitesMapa()
+    {
+        if(tilemapReferenciaMapa == null ) return;
+
+        tilemapReferenciaMapa.CompressBounds();
+        BoundsInt celdas = tilemapReferenciaMapa.cellBounds;
+        Grid grid = tilemapReferenciaMapa.layoutGrid;
+
+        if (grid != null && celdas.size != Vector3Int.zero)
+        {
+            Vector3 minMundo = grid.CellToWorld(celdas.min);
+            Vector3 maxMundo = grid.CellToWorld(celdas.max);
+            Vector3 centro = (minMundo + maxMundo) * 0.5f;
+            Vector3 tamano = new Vector3(
+                Mathf.Abs(maxMundo.x - minMundo.x),
+                Mathf.Abs(maxMundo.y - minMundo.y),
+                1f
+            );
+            limitesMundoMapa = new Bounds(centro, tamano);
+            tieneLimitesMapa = true;
+        }
+
+        else if (tilemapReferenciaMapa.TryGetComponent(out TilemapRenderer renderer))
+        {
+            limitesMundoMapa = renderer.bounds;
+            tieneLimitesMapa = true;
+        }
+
+        if (!tieneLimitesMapa) return;
+
+        centroZonalSismica = new Vector2(limitesMundoMapa.center.x, limitesMundoMapa.center.y);
+        radiozonaSismica = Mathf.Max (limitesMundoMapa.size.x, limitesMundoMapa.size.y) * 0.5f;
+    }
+
+    private Vector2 ObtenerPuntoAleatorioEnMapa(float fallbackRadio)
+    {
+        if (tieneLimitesMapa)
+        {
+            float medioX= limitesMundoMapa.extents.x * margenInteriorMapa;
+            float medioY = limitesMundoMapa.extents.y * margenInteriorMapa;
+            return new Vector2(
+                UnityEngine.Random.Range(limitesMundoMapa.center.x - medioX, limitesMundoMapa.center.x + medioX),
+                UnityEngine.Random.Range(limitesMundoMapa.center.y - medioY, limitesMundoMapa.center.y + medioY)
+            );
+        }
+        return sismoActual.epicentro + (UnityEngine.Random.insideUnitCircle * fallbackRadio);
+    }
+
+
+
     private void Awake()
     {
         if (Instancia != null && Instancia != this)
@@ -328,6 +390,11 @@ public class SistemaSismos : MonoBehaviour
         bufferColisiones = new Collider2D[Mathf.Max(16, tamanoBufferColisiones)];
         filtroColisiones = new ContactFilter2D();
         filtroColisiones.useTriggers = true;
+
+        if (autoCalcularLimitesAlIniciar)
+        {
+            SincronizarLimitesMapa();
+        }
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -655,6 +722,11 @@ public class SistemaSismos : MonoBehaviour
         Vector2 posReferencia = ObtenerPosicionReferenciaCamara();
         float intensidadObjetivo = ObtenerIntensidadEnPosicion(posReferencia);
 
+        if (estadoActual == EstadoSismo.Activo)
+        {
+            intensidadObjetivo = Mathf.Max(intensidadObjetivo, intensidadActualNormalizada * 0.65f);
+        }
+
         intensidadVibracionActual = Mathf.MoveTowards(
             intensidadVibracionActual,
             intensidadObjetivo,
@@ -778,7 +850,7 @@ public class SistemaSismos : MonoBehaviour
         temporizadorGrietas = 0f;
 
         float alcance = sismoActual.radioMaximo * 0.75f;
-        Vector2 posicionCandidata = sismoActual.epicentro + (UnityEngine.Random.insideUnitCircle * alcance);
+        Vector2 posicionCandidata = ObtenerPuntoAleatorioEnMapa(sismoActual.radioMaximo * 0.75f);
 
         if (ExisteGrietaCerca(posicionCandidata)) return;
         
@@ -802,15 +874,15 @@ public class SistemaSismos : MonoBehaviour
         if (prefabUsar != null)
         {
             nuevaGrieta.objetoVisual = ObtenerDelPool (poolUsar, prefabUsar, posicion);
-            nuevaGrieta.objetoVisual.transform.localScale = Vector3.one * Mathf.Clamp(radio * 0.6f, 0.5f, 2.5f);
+            nuevaGrieta.objetoVisual.transform.localScale = Vector3.one * Mathf.Clamp(radio * 2f, 2.5f, 9f);
         }
         else
         {
             Color colorGrieta = esInfernal ? new Color(1f, 0.1f, 0.9f, 0.85f) : new Color(1f, 0.45f, 0.05f, 0.85f);
 
             Vector2 tamanoGrieta = new Vector2(
-                Mathf.Clamp(radio * 2.4f, 1.8f, 5.5f), // para el largo de fisura testeo
-                Mathf.Clamp(radio * 0.35f, 0.35f, 0.9f) // para el grosor de la fisura o grieta testeo
+                Mathf.Clamp(radio * 30f, 20f, 50f), // para el largo de fisura testeo
+                Mathf.Clamp(radio * 0.9f, 1.2f, 3.2f) // para el grosor de la fisura o grieta testeo
             );
 
             GameObject marcadorGrieta = MarcadorVisualEntorno.Crear(
@@ -899,7 +971,7 @@ public class SistemaSismos : MonoBehaviour
         temporizadorEscombros = 0f;
 
         float alcance = sismoActual.radioMaximo * 0.85f;
-        Vector2 puntoImpacto = sismoActual.epicentro + (UnityEngine.Random.insideUnitCircle * alcance);
+        Vector2 puntoImpacto = ObtenerPuntoAleatorioEnMapa(sismoActual.radioMaximo * 0.85f);
 
         float multiTipo = sismoActual.tipoSismo == TipoSismo.Infernal ? multiplicadorDanoInfernal : 1f;
         ProgramarCaidaEscombro(

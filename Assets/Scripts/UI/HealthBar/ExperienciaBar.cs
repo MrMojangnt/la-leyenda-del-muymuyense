@@ -18,6 +18,11 @@ public class ExperienciaBar : MonoBehaviour
             xpCharacter = GetComponentInParent<mainCharacter>();
         }
 
+        if(xpCharacter == null)
+        {
+            xpCharacter = GetComponentInChildren<mainCharacter>();
+        }
+
         if (xpCharacter == null)
         {
             var player = GameObject.FindGameObjectWithTag("Player");
@@ -35,10 +40,13 @@ public class ExperienciaBar : MonoBehaviour
             return;
         }
 
-        XPFill.fillAmount = 0;
         nivelPlayer = xpCharacter.nivel;
+        maxXP = xpCharacter.maxXP;
 
-        maxXP = CalcularMaxXPPorNivel();
+        if (XPFill != null && maxXP > 0)
+        {
+            XPFill.fillAmount = Mathf.Clamp01((float)xpCharacter.XP / maxXP);
+        }
     }
 
     void Update()
@@ -47,7 +55,11 @@ public class ExperienciaBar : MonoBehaviour
 
         if (xpCharacter.nivel != nivelPlayer)
         {
-            ActualizarNivelMaximo(true);
+            ActualizarNivelMaximo();
+        }
+        else if (xpCharacter.maxXP > 0)
+        {
+            maxXP = xpCharacter.maxXP;
         }
 
         if (nivelTexto != null)
@@ -61,25 +73,9 @@ public class ExperienciaBar : MonoBehaviour
         }
     }
 
-    private void ActualizarNivelMaximo(bool si)
+    private void ActualizarNivelMaximo()
     {
         nivelPlayer = xpCharacter.nivel;
-        maxXP = CalcularMaxXPPorNivel();
-
-        if (si && XPFill != null)
-        {
-            XPFill.fillAmount = 0f;
-        }
-    }
-    
-
-    private int CalcularMaxXPPorNivel()
-    {
-        int num;
-        int numBase = 100;
-        int incremento = 150;
-        num = numBase + (nivelPlayer - 1) * incremento;
-
-        return num;
+        maxXP = xpCharacter.maxXP;
     }
 }
