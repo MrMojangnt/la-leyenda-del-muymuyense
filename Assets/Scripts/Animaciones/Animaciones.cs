@@ -39,7 +39,7 @@ public class Animaciones : MonoBehaviour
     [SerializeField] private int filaDerecha = 2;
 
 
-    private Sprite[][] idleFrames,walkFrames, runFrames, jumpFrames, hurtFrames, deathFrames;
+    private Sprite[][] idleFrames, walkFrames, runFrames, jumpFrames, hurtFrames, deathFrames;
 
     private Vector2 moveInput;
     private bool running;
@@ -61,10 +61,10 @@ public class Animaciones : MonoBehaviour
         filaIzquierda = 1;
         filaDerecha = 2;
         filaArriba = 3;
-        
-        if(spriteRenderer == null)
-           spriteRenderer = GetComponentInChildren<SpriteRenderer>();
-        
+
+        if (spriteRenderer == null)
+            spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+
         if (spriteRenderer == null)
         {
             Debug.LogError("Animaciones: no hay SpriteRenderer en " + name + "ni en sus hijos.", this);
@@ -73,7 +73,7 @@ public class Animaciones : MonoBehaviour
 
         Animator anim = GetComponentInChildren<Animator>();
         if (anim != null) anim.enabled = false;
-        
+
         idleFrames = LoadFrames(idle);
         walkFrames = LoadFrames(walk);
         runFrames = LoadFrames(run);
@@ -89,7 +89,7 @@ public class Animaciones : MonoBehaviour
     }
     private void Update()
     {
-       if (spriteRenderer == null) return;
+        if (spriteRenderer == null) return;
 
         if (leerTecladoDirecto && !isDead)
         {
@@ -115,12 +115,12 @@ public class Animaciones : MonoBehaviour
 
     private void UpdateDirection()
     {
-        if(Mathf.Abs(moveInput.x) > Mathf.Abs(moveInput.y))
-           currentRow = moveInput.x < 0f ? filaIzquierda : filaDerecha;
+        if (Mathf.Abs(moveInput.x) > Mathf.Abs(moveInput.y))
+            currentRow = moveInput.x < 0f ? filaIzquierda : filaDerecha;
         else if (moveInput.y > 0.01f)
-             currentRow = filaArriba;
+            currentRow = filaArriba;
         else if (moveInput.y < -0.01f)
-             currentRow = filaAbajo;
+            currentRow = filaAbajo;
 
         spriteRenderer.flipX = false;
     }
@@ -133,9 +133,9 @@ public class Animaciones : MonoBehaviour
             PlayAnimation("run");
         else
             PlayAnimation("walk");
-        
+
     }
-    private Sprite [][] LoadFrames(Texture2D texture)
+    private Sprite[][] LoadFrames(Texture2D texture)
     {
         if (texture == null) return null;
 
@@ -189,13 +189,13 @@ public class Animaciones : MonoBehaviour
             default: return null;
         }
     }
-    
+
     private Sprite[] GetCurrentFrames()
     {
         Sprite[][] animation = GetFramesForAnimation(currentAnimation);
 
         if (animation == null || animation.Length == 0)
-        return null;
+            return null;
 
         int row = Mathf.Clamp(currentRow, 0, animation.Length - 1);
         return animation[row];
@@ -216,25 +216,31 @@ public class Animaciones : MonoBehaviour
     private void PlayAnimation(string animation)
     {
         if (currentAnimation == animation)
-        return;
+            return;
 
         currentAnimation = animation;
         currentFrame = 0;
         timer = 0f;
 
         Sprite[] frames = GetCurrentFrames();
-
-        if(frames != null && frames.Length > 0)
-        spriteRenderer.sprite = frames[0];
+        if (frames != null && frames.Length > 0)
+        {
+            int maxFrames = GetFrameCount(frames);
+            if (currentFrame >= maxFrames) currentFrame = 0;
+            spriteRenderer.sprite = frames[currentFrame];
+        }
     }
+
     private void UpdateAnimation()
     {
         Sprite[] frames = GetCurrentFrames();
-
         if (frames == null || frames.Length == 0) return;
 
-        timer += Time.deltaTime * velocidadAnim;
+        int maxFrames = GetFrameCount(frames);
+        if (currentFrame >= maxFrames) currentFrame = 0;
+        spriteRenderer.sprite = frames[currentFrame];
 
+        timer += Time.deltaTime * velocidadAnim;
         float frameDuration = 1f / Mathf.Max(GetFPS(), 0.01f);
 
         while (timer >= frameDuration)
@@ -242,11 +248,11 @@ public class Animaciones : MonoBehaviour
             timer -= frameDuration;
             currentFrame++;
 
-            if (currentFrame >= frames.Length)
+            if (currentFrame >= maxFrames)
             {
                 if (playingAction)
                 {
-                    currentFrame = frames.Length - 1;
+                    currentFrame = maxFrames - 1;
                     playingAction = false;
                     spriteRenderer.sprite = frames[currentFrame];
                     return;
@@ -256,8 +262,8 @@ public class Animaciones : MonoBehaviour
             spriteRenderer.sprite = frames[currentFrame];
         }
     }
-    public void PlayJump() {if (!isDead) PlayAction("jump"); }
-    public void PlayHurt() {if (!isDead) PlayAction("hurt"); }
+    public void PlayJump() { if (!isDead) PlayAction("jump"); }
+    public void PlayHurt() { if (!isDead) PlayAction("hurt"); }
     public void PlayDeath() { if (isDead) return; isDead = true; PlayAction("death"); }
 
     private void PlayAction(string animation)
@@ -266,6 +272,13 @@ public class Animaciones : MonoBehaviour
         playingAction = true;
         currentAnimation = "";
         PlayAnimation(animation);
+    }
+    private int GetFrameCount(Sprite[] frames)
+    {
+        int total = frames.Length;
+        if (currentAnimation == "idle" && currentRow == filaArriba)
+            total = Mathf.Max(1, total - 8);
+        return total;
     }
 }
 
