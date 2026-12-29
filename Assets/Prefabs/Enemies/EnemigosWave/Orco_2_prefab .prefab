@@ -909,7 +909,7 @@ MonoBehaviour:
   Atacando: 0
   CouldBe: 0
   timering: 0
-  TieneAtaqueEspecial: 1
+  TieneAtaqueEspecial: 0
   ActivarAtaqueSpecial: 0
   TextoDano: {fileID: 0}
   Jugador: {fileID: 0}

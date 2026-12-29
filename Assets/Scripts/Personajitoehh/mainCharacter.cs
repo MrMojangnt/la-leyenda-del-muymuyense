@@ -50,6 +50,9 @@ public class mainCharacter : Characters
         {
             Morir(this);
         }
+
+        ActualizarArma();
+        
         pointerPos = GetPointerInput();
         if (weaponInUse != null)
         { weaponInUse.pointerPosition = pointerPos; }
@@ -144,7 +147,7 @@ public class mainCharacter : Characters
 
         XP += experienciaLaboralXD;
 
-        while(XP >= maxXP)
+        while (XP >= maxXP)
         {
             XP -= maxXP;
             SubirNivel();
@@ -155,7 +158,7 @@ public class mainCharacter : Characters
     {
         nivel++;
         _maxHP += 10;
-        _strenght+= 5;
+        _strenght += 5;
         CalcularMaxXPPorNivel();
     }
 
@@ -163,7 +166,7 @@ public class mainCharacter : Characters
     {
         int numBase = 100;
         int incremento = 150;
-        maxXP = numBase + (nivel -1) * incremento;
+        maxXP = numBase + (nivel - 1) * incremento;
     }
 
     public Vector2 GetPointerInput()
@@ -173,6 +176,13 @@ public class mainCharacter : Characters
         mousePos.z = Camera.main.nearClipPlane;
 
         return Camera.main.ScreenToWorldPoint(mousePos);
+    }
+
+    private void ActualizarArma()
+    {
+        if (weaponInUse == null) return;
+
+        tipoAlcance999 = weaponInUse.tipoAlcance;
     }
 
     public void VerificarArma()

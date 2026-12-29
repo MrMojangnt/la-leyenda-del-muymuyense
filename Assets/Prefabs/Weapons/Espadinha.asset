@@ -16,7 +16,7 @@ MonoBehaviour:
   nombre: Espadinha
   damage: 25
   potencia: 0
-  durabilidad: 180
+  durabilidad: 1000
   alcance: 2
   cooldownAtaque: 1.2
   tipoAlcance: 1

@@ -16,7 +16,7 @@ MonoBehaviour:
   nombre: sword
   damage: 20
   potencia: 0
-  durabilidad: 180
+  durabilidad: 2000
   alcance: 5
   cooldownAtaque: 1.5
   tipoAlcance: 1

@@ -16,7 +16,7 @@ MonoBehaviour:
   nombre: Hacha Doble Hoja
   damage: 30
   potencia: 0
-  durabilidad: 180
+  durabilidad: 1000
   alcance: 3.2
   cooldownAtaque: 2
   tipoAlcance: 1

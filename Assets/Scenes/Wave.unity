@@ -1893,6 +1893,10 @@ PrefabInstance:
       propertyPath: m_RenderMode
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 8008901583303675511, guid: a27b411963d0153968b098b08958ad21, type: 3}
+      propertyPath: m_SortingOrder
+      value: 20
+      objectReference: {fileID: 0}
     - target: {fileID: 8665872200229200876, guid: a27b411963d0153968b098b08958ad21, type: 3}
       propertyPath: m_AnchoredPosition.x
       value: -309.37033
@@ -41218,7 +41222,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 27.8
+  m_fontSize: 27.85
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -81611,6 +81615,10 @@ PrefabInstance:
     - target: {fileID: 5718302303942176370, guid: b7ecb1116d375c2c89f05b362f442788, type: 3}
       propertyPath: m_RenderMode
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5718302303942176370, guid: b7ecb1116d375c2c89f05b362f442788, type: 3}
+      propertyPath: m_SortingOrder
+      value: 20
       objectReference: {fileID: 0}
     - target: {fileID: 7387620669129106428, guid: b7ecb1116d375c2c89f05b362f442788, type: 3}
       propertyPath: m_Name

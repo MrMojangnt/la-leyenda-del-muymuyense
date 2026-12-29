@@ -16,7 +16,7 @@ MonoBehaviour:
   nombre: Arco
   damage: 20
   potencia: 0
-  durabilidad: 50
+  durabilidad: 1000
   alcance: 25
   cooldownAtaque: 0.5
   tipoAlcance: 2

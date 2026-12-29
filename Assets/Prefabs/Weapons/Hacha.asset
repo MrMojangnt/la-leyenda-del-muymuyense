@@ -16,7 +16,7 @@ MonoBehaviour:
   nombre: 'Hacha '
   damage: 19
   potencia: 0
-  durabilidad: 180
+  durabilidad: 1000
   alcance: 2.2
   cooldownAtaque: 1.5
   tipoAlcance: 1
