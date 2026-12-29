@@ -9,7 +9,8 @@ Raúl Castillo (AboutSquid)
 Mauricio Lacayo (MovingMouse09)
 William Hawkins (hawkins.william145)
 Jocksand Valladares (jocksand)
-Controles
+
+## Controles
 **Movimiento:** `WASD` o flechas direccionales 
 * **Correr** Shift
 * **Agacharse** C
@@ -111,5 +112,6 @@ ZonaAltura, ZonaRefugio y SuperficieTerreno: Estos son modificadores del espacio
 MarcadorVisualEntorno: Util y necesario para mostrar los visuales temporales de los otros eventos.
 
 
-
+## Uso de IA
+* **Jocksand:** Usé ia para poder entender como hacer bien el inventario. También mi script de proyectil recibí bastante asistencia de ia porque no sabia como aplicarle su caída y eso
 
