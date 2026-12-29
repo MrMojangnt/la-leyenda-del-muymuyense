@@ -24,7 +24,7 @@ public class SolNoche : MonoBehaviour
         }
         float t = Mathf.InverseLerp(globalNoche, globalDia, luzGlobal.intensity);
         sol.intensity = intensidadSolDia * t;
-        Debug.Log("SolNoche t=" + t + "  sol ahora=" + sol.intensity, this);
+        //Debug.Log("SolNoche t=" + t + "  sol ahora=" + sol.intensity, this);
     }
 }
 
