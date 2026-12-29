@@ -1014,6 +1014,7 @@ GameObject:
   - component: {fileID: 1476953012}
   - component: {fileID: 1476953011}
   - component: {fileID: 1476953013}
+  - component: {fileID: 1476953014}
   m_Layer: 0
   m_Name: World
   m_TagString: Untagged
@@ -1136,6 +1137,19 @@ MonoBehaviour:
   maxRepetirAncho: 3
   maxRepetirAlto: 2
   orderInLayer: 4
+--- !u!114 &1476953014
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1476953010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7ec3e97611cf31445a1e3d96464d736e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BordesAutomaticos
+  radio: 30
 --- !u!1 &1483395167
 GameObject:
   m_ObjectHideFlags: 0

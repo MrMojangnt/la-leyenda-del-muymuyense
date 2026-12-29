@@ -1,157 +1,280 @@
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class Oleadas : MonoBehaviour
 {
-    [SerializeField] protected bool HayBoss;
-    private bool OleadaEnCurso;
-    private bool OleadaFinalizada;
-    public int cantidadEnemies; //cuantos enemigos habrán en la primera fase
-    public int cantidadEnemiesActual;
-    private int cantidadEnemiesPorInstanciar;
-
-
-    [Range(1,5)]
-    public int cantidadFases; 
-    public int faseActual;
-    public GameObject[] enemigoPrefab;
-    private GameObject jugador;
-
-    //para verificar los tiempos
-    private float temporizador;
-    private float intervalo = 3f;
-    private bool spawneando = false;
-
-    private int enemigosVivos;
-    
-
-    void OnTriggerEnter2D(Collider2D other)
+    [System.Serializable]
+    public class TipoEnemigo
     {
-        if(OleadaFinalizada == true) return;
+        public GameObject prefab;
 
-        if(OleadaEnCurso == true) return;
-
-
-
-        if (other.CompareTag("Player"))
-        {
-            jugador = other.gameObject;
-            cantidadEnemiesPorInstanciar = cantidadEnemies;
-            spawneando = true;
-            OleadaEnCurso = true;
-            faseActual = 1;
-            Debug.Log("Caíste en una trampa");
-            IniciarFase();
-
-        } 
+        [Tooltip("Qué tan probable es que salga. Uno con peso 2 sale el doble que uno con peso 1.")]
+        [Min(0f)] public float peso = 1f;
     }
-     
 
-    void Update()
+    [Header("Enemigos")]
+    [SerializeField] private TipoEnemigo[] tiposDeEnemigo;
+
+    [Header("Cantidad por oleada")]
+    [SerializeField, Min(1)] private int enemigosPrimeraOleada = 6;
+    [Tooltip("Mínimo de enemigos que se suman en cada oleada nueva.")]
+    [SerializeField, Min(1)] private int aumentoMinimo = 1;
+    [Tooltip("Máximo de enemigos que se suman en cada oleada nueva.")]
+    [SerializeField, Min(1)] private int aumentoMaximo = 4;
+    [Tooltip("Enemigos vivos a la vez. 0 = sin límite. No reduce el total de la oleada.")]
+    [SerializeField, Min(0)] private int maximoVivosALaVez = 0;
+
+    [Header("Duración")]
+    [SerializeField] private bool oleadasInfinitas = false;
+    [Tooltip("Se ignora si las oleadas son infinitas.")]
+    [SerializeField, Min(1)] private int cantidadOleadas = 5;
+
+    [Header("Tiempos (segundos)")]
+    [SerializeField, Min(0f)] private float tiempoEntreEnemigos = 1f;
+    [SerializeField, Min(0f)] private float tiempoEntreOleadas = 3f;
+    [Tooltip("Pausa entre anunciar la oleada y que salga el primer enemigo.")]
+    [SerializeField, Min(0f)] private float tiempoDeAviso = 1.5f;
+
+    [Header("Posición de aparición")]
+    [SerializeField, Min(0f)] private float distanciaMinima = 3f;
+    [SerializeField, Min(0f)] private float distanciaMaxima = 6f;
+    [Tooltip("Opcional. Los enemigos solo aparecerán dentro de este collider.")]
+    [SerializeField] private Collider2D zonaPermitida;
+    [Tooltip("Opcional. Capas donde no pueden aparecer (árboles, rocas...).")]
+    [SerializeField] private LayerMask capasObstaculos;
+    [SerializeField, Min(0.01f)] private float radioLibre = 0.4f;
+
+    [Header("Estado (solo para mirar)")]
+    [SerializeField] private int oleadaActual;
+    [SerializeField] private int enemigosDeEstaOleada;
+    [SerializeField] private int enemigosVivos;
+    [SerializeField] private int enemigosFaltantes;
+
+    // Avisos para la interfaz u otros scripts.
+    public event System.Action<int, int> OnOleadaIniciada;  // número de oleada, cantidad de enemigos
+    public event System.Action<int> OnFaltantesCambiaron;   // enemigos que faltan por eliminar
+    public event System.Action<int> OnOleadaCompletada;     // número de oleada
+    public event System.Action OnOleadasTerminadas;
+    public event System.Action OnOleadasCanceladas;         // el jugador fue destruido
+
+    private const int IntentosDePosicion = 30;
+
+    private readonly HashSet<Enemies> vivos = new HashSet<Enemies>();
+    private GameObject jugador;
+    private bool enCurso;
+    private bool finalizada;
+    private int porInstanciar;
+
+    private void OnValidate()
     {
-        if(OleadaEnCurso == false) return;
-        else
-        {            
+        aumentoMaximo = Mathf.Max(aumentoMinimo, aumentoMaximo);
+        distanciaMaxima = Mathf.Max(distanciaMinima, distanciaMaxima);
+    }
 
-            if(cantidadEnemies <= 0) return;
-            if(spawneando == true)
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        if (enCurso || finalizada) return;
+        if (!other.CompareTag("Player")) return;
+
+        if (!ConfiguracionValida()) return;
+
+        jugador = other.gameObject;
+        Debug.Log("Caíste en una trampa");
+        StartCoroutine(EjecutarOleadas());
+    }
+
+    private IEnumerator EjecutarOleadas()
+    {
+        enCurso = true;
+        oleadaActual = 0;
+        enemigosFaltantes = 0;
+        enemigosDeEstaOleada = enemigosPrimeraOleada;
+
+        while (jugador != null && (oleadasInfinitas || oleadaActual < cantidadOleadas))
+        {
+            oleadaActual++;
+
+            if (oleadaActual > 1)
             {
-                InstanciarEnemigos();
-                return;
+                yield return new WaitForSeconds(tiempoEntreOleadas);
+                // El +1 es porque Random.Range con enteros excluye el máximo.
+                enemigosDeEstaOleada += Random.Range(aumentoMinimo, aumentoMaximo + 1);
             }
 
-            temporizador = temporizador + Time.deltaTime;
-            if(temporizador < intervalo) return;
+            Debug.Log($"Oleada {oleadaActual}: {enemigosDeEstaOleada} enemigos");
 
-            temporizador = 0f;
+            porInstanciar = enemigosDeEstaOleada;
+            OnOleadaIniciada?.Invoke(oleadaActual, enemigosDeEstaOleada);
+            ActualizarFaltantes();
+            yield return new WaitForSeconds(tiempoDeAviso);
 
-            if(cantidadEnemiesActual > 0) return;
+            yield return SpawnearOleada();
+            yield return new WaitUntil(() => ContarVivos() == 0 || jugador == null);
 
-            if(faseActual >= 1 
-            && cantidadEnemiesActual == 0
-            && faseActual < (cantidadFases + 1))
+            if (jugador != null) OnOleadaCompletada?.Invoke(oleadaActual);
+        }
+
+        // El jugador fue destruido: la trampa queda lista para usarse otra vez.
+        if (jugador == null)
+        {
+            enCurso = false;
+            OnOleadasCanceladas?.Invoke();
+            yield break;
+        }
+
+        TerminarOleadas();
+    }
+
+    private IEnumerator SpawnearOleada()
+    {
+        float[] pesos = SortearPesos();
+
+        while (porInstanciar > 0)
+        {
+            // Si se llegó al límite de vivos, espera a que muera alguno.
+            while (jugador != null && maximoVivosALaVez > 0 && ContarVivos() >= maximoVivosALaVez)
+                yield return null;
+
+            if (jugador == null) yield break;
+
+            if (BuscarPosicion(out Vector3 posicion))
             {
-                ActualizarFase();
-            } 
-
-            
+                porInstanciar--;
+                InstanciarEnemigo(ElegirPrefab(pesos), posicion);
+                yield return new WaitForSeconds(tiempoEntreEnemigos);
+            }
+            else
+            {
+                Debug.LogWarning("Oleadas: no hay espacio libre cerca del jugador, reintentando.", this);
+                yield return new WaitForSeconds(0.5f);
+            }
         }
-        
     }
 
-    private void IniciarFase()
+    // Cada oleada altera los pesos al azar, así una puede salir
+    // cargada de arqueros y la siguiente cargada de soldados.
+    private float[] SortearPesos()
     {
-        cantidadEnemiesPorInstanciar = cantidadEnemies;
-        temporizador = intervalo;
-        spawneando = true;
-    }
+        float[] pesos = new float[tiposDeEnemigo.Length];
 
-    private void ActualizarFase()
-    {
-        
-        if(cantidadEnemies == 0) return;
-        faseActual += 1;
-
-        if(faseActual <= cantidadFases)
+        for (int i = 0; i < pesos.Length; i++)
         {
-            cantidadEnemies += 2;
-            IniciarFase();
+            TipoEnemigo tipo = tiposDeEnemigo[i];
+            pesos[i] = tipo.prefab == null ? 0f : tipo.peso * Random.Range(0.2f, 1f);
         }
-        else if (faseActual > cantidadFases && HayBoss)
-        {
-            faseActual = 0;
-            ActivarBoss();
-        }
-        else    
-        {
-            faseActual = 0;
-            TerminarOleada();
-        }
-        
+
+        return pesos;
     }
 
-    private void InstanciarEnemigos()
+    private GameObject ElegirPrefab(float[] pesos)
     {
-        temporizador = temporizador + Time.deltaTime;
-        if (temporizador < intervalo) return;
+        float total = 0f;
+        foreach (float peso in pesos) total += peso;
 
-        temporizador = 0f;
-        Vector3 posJugador = jugador.transform.position;
-        Vector3 posEnemy = MyUtilities.RandomRangeInCircle2D(posJugador, 3f, 6f);
+        float sorteo = Random.Range(0f, total);
+        GameObject elegido = null;
 
-        GameObject instancia = Instantiate(enemigoPrefab[0], posEnemy, Quaternion.identity);
-        cantidadEnemiesPorInstanciar = cantidadEnemiesPorInstanciar - 1;
-
-        if(instancia.TryGetComponent<Enemies>(out Enemies enemigo))
+        for (int i = 0; i < pesos.Length; i++)
         {
-            enemigosVivos++;
-            enemigo.OnEnemyDied += ActualizarCantidadEnemigos;
+            if (pesos[i] <= 0f) continue;
+
+            elegido = tiposDeEnemigo[i].prefab;
+            sorteo -= pesos[i];
+            if (sorteo <= 0f) break;
         }
 
-        if(cantidadEnemiesPorInstanciar <= 0)
+        return elegido;
+    }
+
+    private bool BuscarPosicion(out Vector3 posicion)
+    {
+        for (int i = 0; i < IntentosDePosicion; i++)
         {
-            spawneando = false;
-            cantidadEnemiesActual = enemigosVivos;
+            posicion = MyUtilities.RandomRangeInCircle2D(
+                jugador.transform.position, distanciaMinima, distanciaMaxima);
+
+            bool dentro = zonaPermitida == null || zonaPermitida.OverlapPoint(posicion);
+            bool libre = Physics2D.OverlapCircle(posicion, radioLibre, capasObstaculos) == null;
+
+            if (dentro && libre) return true;
         }
 
+        posicion = Vector3.zero;
+        return false;
     }
 
-
-    private void TerminarOleada()
+    private void InstanciarEnemigo(GameObject prefab, Vector3 posicion)
     {
-        OleadaEnCurso = false;
-        OleadaFinalizada= true;
+        GameObject instancia = Instantiate(prefab, posicion, Quaternion.identity);
+
+        if (instancia.TryGetComponent(out Enemies enemigo))
+        {
+            vivos.Add(enemigo);
+            enemigo.OnEnemyDied += QuitarEnemigo;
+            enemigosVivos = vivos.Count;
+        }
+        else
+        {
+            Debug.LogWarning($"Oleadas: '{prefab.name}' no tiene el componente Enemies y no se contará.", this);
+        }
+
+        ActualizarFaltantes();
     }
 
-    private void ActivarBoss()
+    private void QuitarEnemigo(Enemies enemigo)
     {
-        
+        enemigo.OnEnemyDied -= QuitarEnemigo;
+        vivos.Remove(enemigo);
+        enemigosVivos = vivos.Count;
+        ActualizarFaltantes();
     }
 
-    private void ActualizarCantidadEnemigos(Enemies enemigo)
+    // También descarta enemigos destruidos sin avisar con OnEnemyDied,
+    // para que la oleada no se quede trabada.
+    private int ContarVivos()
     {
-        enemigo.OnEnemyDied -= ActualizarCantidadEnemigos;
-        enemigosVivos = Mathf.Max(0, enemigosVivos-1);
-        cantidadEnemiesActual = enemigosVivos;
+        vivos.RemoveWhere(enemigo => enemigo == null);
+        enemigosVivos = vivos.Count;
+        ActualizarFaltantes();
+        return enemigosVivos;
     }
-    
+
+    // Faltantes = los que siguen vivos + los que aún no han salido.
+    private void ActualizarFaltantes()
+    {
+        if (!enCurso) return;
+
+        int faltantes = vivos.Count + porInstanciar;
+        if (faltantes == enemigosFaltantes) return;
+
+        enemigosFaltantes = faltantes;
+        OnFaltantesCambiaron?.Invoke(faltantes);
+    }
+
+    private void TerminarOleadas()
+    {
+        enCurso = false;
+        finalizada = true;
+        Debug.Log("Oleadas terminadas");
+        OnOleadasTerminadas?.Invoke();
+    }
+
+    private bool ConfiguracionValida()
+    {
+        if (tiposDeEnemigo != null)
+        {
+            foreach (TipoEnemigo tipo in tiposDeEnemigo)
+                if (tipo.prefab != null && tipo.peso > 0f) return true;
+        }
+
+        Debug.LogError("Oleadas: agrega al menos un enemigo con prefab y peso mayor que 0.", this);
+        return false;
+    }
+
+    private void OnDestroy()
+    {
+        foreach (Enemies enemigo in vivos)
+            if (enemigo != null) enemigo.OnEnemyDied -= QuitarEnemigo;
+    }
 }

@@ -30,6 +30,11 @@ public class HealthBar : MonoBehaviour
             }
         }
 
+        if (HealthCharacter == null)
+        {
+            HealthCharacter = GetComponentInChildren<mainCharacter>();
+        }
+
         vidaMaxima = HealthCharacter.MaxHP;
     }
 
