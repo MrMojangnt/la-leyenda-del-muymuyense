@@ -46,6 +46,10 @@ public class mainCharacter : Characters
 
     void Update()
     {
+        if (_currentHP <= 0)
+        {
+            Morir(this);
+        }
         pointerPos = GetPointerInput();
         if (weaponInUse != null)
         { weaponInUse.pointerPosition = pointerPos; }
@@ -60,6 +64,7 @@ public class mainCharacter : Characters
         if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame == true)
         {
             InvocarAtaquesCuerpoACuerpo();
+            return;
         }
 
         if (Mouse.current != null && Mouse.current.leftButton.isPressed == true)

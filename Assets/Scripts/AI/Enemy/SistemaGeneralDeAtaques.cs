@@ -53,16 +53,44 @@ public class SistemaGeneralDeAtaques : MonoBehaviour
                 TocadoParaAtacar = false;
             }
         }
-        if (Atacando){
+
+        if (Atacando)
+        {
             timering += Time.deltaTime;
             CouldBe = true;
-            if (timering >= cooldownAtaque && TieneAtaqueEspecial == true){
-                RNDProbabilidades = Random.Range(0,40);
-                ActivarAtaqueSpecial = RNDProbabilidades > 40/1.3f;
-                if (ActivarAtaqueSpecial == false)
+            if (timering >= cooldownAtaque)
+            {
+                if (TieneAtaqueEspecial == true)
                 {
-                    
-                    RNDProbabilidades = Random.Range(0,MaxProbabilidadesCR);
+                    RNDProbabilidades = Random.Range(0, 40);
+                    ActivarAtaqueSpecial = RNDProbabilidades > 40 / 1.3f;
+                    Debug.Log(ActivarAtaqueSpecial.ToString());
+                    if (ActivarAtaqueSpecial == false)
+                    {
+                        RNDProbabilidades = Random.Range(0, MaxProbabilidadesCR);
+                        if (RNDProbabilidades >= MaxProbabilidadesCR / 1.2)
+                        {
+                            AtaqueTotal += critico;
+                        }
+                        RNDProbabilidades = Random.Range(0, MaxProbabilidadesMID);
+                        if (RNDProbabilidades >= MaxProbabilidadesMID / 1.7)
+                        {
+                            AtaqueTotal += mid;
+                        }
+                        if (Data.enemigoScript.animatorController != null)
+                        {
+                            Data.enemigoScript.animatorController.ActivarAtaque();
+                        }
+                        Jugador._currentHP -= AtaqueTotal;
+                        Debug.Log($"El enemigo {gameObject.name} a quitado " + AtaqueTotal + $" de vida a {Jugador}: " + RNDProbabilidades);
+                        timering = 0;
+                        CouldBe = false;
+                        AtaqueTotal = ataqueInicial;
+                    }
+                }
+                else
+                {
+                    RNDProbabilidades = Random.Range(0, MaxProbabilidadesCR);
                     if (RNDProbabilidades >= MaxProbabilidadesCR / 1.2)
                     {
                         AtaqueTotal += critico;
@@ -72,39 +100,44 @@ public class SistemaGeneralDeAtaques : MonoBehaviour
                     {
                         AtaqueTotal += mid;
                     }
+                    if (Data.enemigoScript.animatorController != null)
+                    {
+                        Data.enemigoScript.animatorController.ActivarAtaque();
+                    }
                     Jugador._currentHP -= AtaqueTotal;
-                    Debug.Log("El enemigo a quitado " + AtaqueTotal + " de vida {}: " + RNDProbabilidades);
+                    Debug.Log($"El enemigo {gameObject.name} a quitado " + AtaqueTotal + $" de vida a {Jugador}: " + RNDProbabilidades);
                     timering = 0;
                     CouldBe = false;
                     AtaqueTotal = ataqueInicial;
                 }
             }
-        } else if (Atacando == false && TocadoParaAtacar == false)
+        }
+        else if (Atacando == false && TocadoParaAtacar == false)
         {
             AtaqueTotal = ataqueInicial;
             CouldBe = false;
-            timering =0;
+            timering = 0;
         }
     }
 
     void OnCollisionEnter2D(Collision2D collision)
     {
-        
+
         if (collision.gameObject.TryGetComponent(out Movimiento pj))
         {
-            Jugador= pj;
-            TocadoParaAtacar=true;
+            Jugador = pj;
+            TocadoParaAtacar = true;
         }
-        
+
     }
     void OnCollisionExit2D(Collision2D collision)
     {
         if (collision.gameObject.TryGetComponent(out Movimiento pj))
         {
-            Jugador= null;
+            Jugador = null;
             Atacando = false;
             TocadoParaAtacar = false;
         }
-        
+
     }
 }

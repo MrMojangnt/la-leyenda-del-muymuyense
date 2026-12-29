@@ -10,7 +10,7 @@ public class DatosGeneralesEnemigos : MonoBehaviour
     public int defense;
     public float speed;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    void Awake()
     {
         enemigoScript = GetComponent<Enemies>();
         vida = Enemigos.maxHP;
