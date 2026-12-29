@@ -2,6 +2,7 @@ using UnityEngine;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using UnityEngine.Tilemaps;
 
 
 
@@ -41,7 +42,7 @@ public class SistemaTormentaElectrica : MonoBehaviour
 
     //arcos electricos (cat3 o mas) y trueno
     [Min(1f)] public float radioSaltoArco = 4.5f;
-    [Range(1f, 0.9f)] public float multiplicadorDanoArco = 0.5f;
+    [Range(0.1f, 1f)] public float multiplicadorDanoArco = 0.5f;
     public float retardoTruenoMin = 0.2f;
     public float retardoTruenoMax = 1.6f;
 
@@ -68,8 +69,142 @@ public class SistemaTormentaElectrica : MonoBehaviour
     protected List<Vector2> historialImpactos = new List<Vector2>();
     protected const int MAX_HISTORIAL_IMPACTOS = 10;
 
+
+    // sincronizacion con director clima
+    public bool sincronizarClimaCadaFrame = true;
+    public bool forzarActivarEnTormentaPorNombre = true;
+
+    // limites del mapa
+
+    public Tilemap tilemapLimitesMapa;
+    [Range(0.2f, 1f)] public float margenInteriorMapa = 0.9f;
+    public bool clampearPuntoFinalMapa= true;
+
+    public bool rayosEnTodoElMapa = true;
+
+
+    private Bounds limitesMundoMapa;
+    private bool tieneLimitesMapa = false;
+
+
+    private bool PerfilPermiteRayos(PerfilClima perfil)
+    {
+        if (perfil == null) return false;
+        if (perfil.puedegenerarRayos) return true;
+
+        if (forzarActivarEnTormentaPorNombre)
+        {
+            string nombre = perfil.name.ToLowerInvariant();
+            if ( nombre.Contains("tormenta") || nombre.Contains("electric" )  || nombre.Contains("huracan"))
+                return true;
+        }
+        return false;
+    }
+
+    public void SincronizarLimitesMapa()
+{
+    if (tilemapLimitesMapa == null) return;
+
+    tilemapLimitesMapa.CompressBounds();
+
+    if (tilemapLimitesMapa.TryGetComponent(out TilemapRenderer renderer) && renderer.bounds.size.sqrMagnitude > 0.01f)
+    {
+        limitesMundoMapa = renderer.bounds;
+        tieneLimitesMapa = true;
+        return;
+    }
+
+    BoundsInt celdas = tilemapLimitesMapa.cellBounds;
+    Grid grid = tilemapLimitesMapa.layoutGrid;
+    if (grid != null && celdas.size != Vector3Int.zero)
+    {
+        Vector3 minMundo = tilemapLimitesMapa.CellToWorld(celdas.min);
+        Vector3 maxMundo = tilemapLimitesMapa.CellToWorld(celdas.max + Vector3Int.one);
+        Vector3 centro = (minMundo + maxMundo) * 0.5f;
+        Vector3 tamano = new Vector3(
+            Mathf.Abs(maxMundo.x - minMundo.x),
+            Mathf.Abs(maxMundo.y - minMundo.y),
+            1f
+        );
+        limitesMundoMapa = new Bounds(centro, tamano);
+        tieneLimitesMapa = true;
+    }
+}
+
+private Vector2 ClampearDentroDelMapa(Vector2 punto)
+{
+    if (!tieneLimitesMapa) return punto;
+
+    float medioX = limitesMundoMapa.extents.x * margenInteriorMapa;
+    float medioY = limitesMundoMapa.extents.y * margenInteriorMapa;
+
+    return new Vector2(
+        Mathf.Clamp(punto.x, limitesMundoMapa.center.x - medioX, limitesMundoMapa.center.x + medioX),
+        Mathf.Clamp(punto.y, limitesMundoMapa.center.y - medioY, limitesMundoMapa.center.y + medioY)
+    );
+}
+
+protected bool IntentarCalcularPuntoDeImpacto(out Vector2 puntoElegido)
+{
+    Vector2 centro = objectivoCentral != null ? (Vector2)objectivoCentral.position : Vector2.zero;
+    puntoElegido = centro;
+
+    float medioX = tieneLimitesMapa ? limitesMundoMapa.extents.x * margenInteriorMapa : radioAparicion;
+    float medioY = tieneLimitesMapa ? limitesMundoMapa.extents.y * margenInteriorMapa : radioAparicion;
+    Vector2 centroMapa = tieneLimitesMapa ? (Vector2)limitesMundoMapa.center : centro;
+
+    for (int intento = 0; intento < 20; intento++)
+    {
+        Vector2 candidato = (rayosEnTodoElMapa && tieneLimitesMapa)
+            ? new Vector2(
+                UnityEngine.Random.Range(centroMapa.x - medioX, centroMapa.x + medioX),
+                UnityEngine.Random.Range(centroMapa.y - medioY, centroMapa.y + medioY)
+            )
+            : centro + (UnityEngine.Random.insideUnitCircle * radioAparicion);
+
+        if (!rayosEnTodoElMapa && Vector2.Distance(candidato, centro) < distanciaMinimaAlJugador)
+            continue;
+
+        if (clampearPuntoFinalMapa)
+            candidato = ClampearDentroDelMapa(candidato);
+
+        if (capaTechosRefugio.value != 0 && Physics2D.OverlapPoint(candidato, capaTechosRefugio) != null)
+            continue;
+
+        if (EstaMuyCercaDeImpactoReciente(candidato))
+            continue;
+
+        if (capaAtractoresRayos.value != 0 && UnityEngine.Random.value <= probabilidadAtraccion)
+        {
+            Collider2D atractor = Physics2D.OverlapCircle(candidato, radioBusquedaAtractores, capaAtractoresRayos);
+            if (atractor != null)
+                candidato = clampearPuntoFinalMapa ? ClampearDentroDelMapa(atractor.transform.position) : (Vector2)atractor.transform.position;
+        }
+
+        puntoElegido = candidato;
+        return true;
+    }
+
+    if (tieneLimitesMapa)
+    {
+        puntoElegido = new Vector2(
+            UnityEngine.Random.Range(centroMapa.x - medioX * 0.7f, centroMapa.x + medioX * 0.7f),
+            UnityEngine.Random.Range(centroMapa.y - medioY * 0.7f, centroMapa.y + medioY * 0.7f)
+        );
+        return true;
+    }
+
+    return false;
+}
+
+
+
+
     private void Start()
     {
+
+        SincronizarLimitesMapa();
+
         if (DirectorClima.Instancia != null)
         {
             DirectorClima.Instancia.OnCambioClima += EvaluarClima;
@@ -91,6 +226,14 @@ public class SistemaTormentaElectrica : MonoBehaviour
 
     private void Update()
     {
+        if (DirectorClima.Instancia != null && DirectorClima.Instancia.climaPausado) return;
+
+        if (sincronizarClimaCadaFrame && DirectorClima.Instancia != null)
+        {
+            EvaluarClima(DirectorClima.Instancia.climaActual);
+        }
+
+
         if (!tormentaActiva || objectivoCentral == null) return;
         if (DirectorClima.Instancia != null && DirectorClima.Instancia.climaPausado) return;
 
@@ -108,13 +251,8 @@ public class SistemaTormentaElectrica : MonoBehaviour
 
     private void EvaluarClima(PerfilClima perfil)
     {
-        if (perfil == null)
-        {
-            tormentaActiva = false;
-            return;
-        }
 
-        bool debeActivarse = perfil.puedegenerarRayos;
+        bool debeActivarse = PerfilPermiteRayos(perfil);
 
         if (debeActivarse && !tormentaActiva)
         {
@@ -143,47 +281,11 @@ public class SistemaTormentaElectrica : MonoBehaviour
     protected void ProgramarSiguienteRayo()
     {
         float mult = ObtenerMultiplicadorCategoria();
-        float min = Mathf.Max(0.6f, intervaloMinBase / mult);
-        float max = Math.Max(min + 0.5f, intervaloMaxBase / mult);
+        float min = Mathf.Max(0.25f, (intervaloMinBase * 0.5f) / mult);
+        float max = Math.Max(min + 0.35f, (intervaloMaxBase * 0.5f)/ mult);
         tiempoParaSiguienteRayo = UnityEngine.Random.Range(min, max);
     }
 
-    protected bool IntentarCalcularPuntoDeImpacto(out Vector2 puntoElegido)
-    {
-        Vector2 centro = objectivoCentral.position;
-        puntoElegido = centro;
-
-        for (int intento = 0; intento < 15; intento++)
-        {
-            Vector2 Offset = UnityEngine.Random.insideUnitCircle * radioAparicion;
-            if (Offset.magnitude < distanciaMinimaAlJugador) continue;
-
-            Vector2 candidato = centro + Offset;
-
-            // evta caer en zonas con techo o refugio
-            if (capaTechosRefugio.value != 0 &&  Physics2D.OverlapPoint(candidato, capaTechosRefugio) != null)
-                continue;
-            
-            //evitar repetir impacto muy cerca de uno reciente
-            if (EstaMuyCercaDeImpactoReciente(candidato))
-                continue;
-
-            // ev. si un elemento q atrae rayos cercano desvia el rayo
-            if (capaAtractoresRayos.value != 0 && UnityEngine.Random.value <= probabilidadAtraccion)
-            {
-                Collider2D atractor = Physics2D.OverlapCircle(candidato, radioBusquedaAtractores, capaAtractoresRayos);
-                if (atractor != null)
-                {
-                    candidato = atractor.transform.position;
-                }
-            }
-
-            puntoElegido = candidato;
-            return true;
-
-        }
-        return false;
-    }
     private bool EstaMuyCercaDeImpactoReciente(Vector2 candidato)
     {
         foreach (Vector2 pos in historialImpactos)
@@ -280,9 +382,9 @@ public class SistemaTormentaElectrica : MonoBehaviour
 
         MarcadorVisualEntorno.Crear(
             posicion,
-            new Vector2(1.2f, 1.2f),
+            new Vector2(radio * 1.1f, radio * 1.1f),
             new Color(0.12f, 0.12f, 0.16f, 0.7f),
-            duracion: 5f,
+            duracion: 10f,
             sortingOrder: 1,
             desvanecer: true
         );
@@ -292,9 +394,23 @@ public class SistemaTormentaElectrica : MonoBehaviour
         float probFuegoFinal = Mathf.Clamp01(probabilidadFuegoBase - (lluviaActual * reduccionFuegoPorLluvia));
         bool generoFuego = UnityEngine.Random.value <= probFuegoFinal;
 
-        if (generoFuego && prefabFuego != null)
+        if (generoFuego)
         {
-            Instantiate(prefabFuego, posicion, Quaternion.identity);
+            if (prefabFuego != null)
+            {
+                Instantiate(prefabFuego, posicion, Quaternion.identity);
+            }
+            else
+            {
+                MarcadorVisualEntorno.Crear(
+                    posicion,
+                    new Vector2(radio * 0.85f, radio * 0.85f),
+                    new Color(1f, 0.32f, 0.05f, 0.75f),
+                    duracion: 6f,
+                    sortingOrder: 4,
+                    desvanecer: true
+                );
+            }
         }
 
         // danio con caida por distancia y empuje fisico

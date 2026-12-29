@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Tilemaps;
+
 
 public enum EstadoFuego
 {
@@ -239,6 +241,54 @@ public class SistemaFuego : MonoBehaviour
     protected HashSet<Vector2Int> celdasOcupadas = new HashSet<Vector2Int>();
     protected int siguienteIdNodo = 1;
 
+
+    //Limites del mapa
+    public Tilemap tilemapLimitesMapa;
+    [Range(0.2f, 1f)] public float margenInteriorMapa = 0.85f;
+    public bool clampearFuegosAlMapa = true;
+
+
+    private Bounds limitesMundoMapa;
+    private bool tieneLimitesMapa = false;
+
+    public void SincronizarLimitesMapa()
+        {
+        if (tilemapLimitesMapa == null) return;
+        tilemapLimitesMapa.CompressBounds();
+
+        if (tilemapLimitesMapa.TryGetComponent(out TilemapRenderer renderer) && renderer.bounds.size.sqrMagnitude > 0.01f)
+        {
+            limitesMundoMapa = renderer.bounds;
+            tieneLimitesMapa = true;
+            return;
+        }
+
+        BoundsInt celdas = tilemapLimitesMapa.cellBounds;
+        Grid grid = tilemapLimitesMapa.layoutGrid;
+        if (grid != null && celdas.size != Vector3Int.zero)
+        {
+            Vector3 minMundo = tilemapLimitesMapa.CellToWorld(celdas.min);
+            Vector3 maxMundo = tilemapLimitesMapa.CellToWorld(celdas.max + Vector3Int.one);
+            limitesMundoMapa = new Bounds((minMundo + maxMundo) * 0.5f, new Vector3(
+                Mathf.Abs(maxMundo.x - minMundo.x),
+                Mathf.Abs(maxMundo.y - minMundo.y),
+                1f
+            ));
+            tieneLimitesMapa = true;
+        }
+        }
+
+    private bool EstaDentroDelMapa(Vector2 pos)
+    {
+        if (!clampearFuegosAlMapa || !tieneLimitesMapa) return true;
+        float mx = limitesMundoMapa.extents.x * margenInteriorMapa;
+        float my = limitesMundoMapa.extents.y * margenInteriorMapa;
+        return pos.x >= limitesMundoMapa.center.x - mx && pos.x <= limitesMundoMapa.center.x + mx &&
+           pos.y >= limitesMundoMapa.center.y - my && pos.y <= limitesMundoMapa.center.y + my;
+    }
+
+
+
     private void Awake()
     {
         if (Instancia != null && Instancia != this)
@@ -252,6 +302,9 @@ public class SistemaFuego : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     private void Start()
     {
+
+        SincronizarLimitesMapa();
+
         if (sistemaTormenta != null)
         {
             sistemaTormenta.OnImpactoRayo += ManejarImpactoRayo;
@@ -309,6 +362,8 @@ public class SistemaFuego : MonoBehaviour
         if (celdasOcupadas.Contains(celda)) return false;
 
         if (ExisteFuegoMuyCerca(posicion)) return false;
+
+        if (!EstaDentroDelMapa(posicion)) return false;
 
         //El fuego infernal ignoral lluvia y humedad del terreno
         if (tipoFuego == TipoFuego.Normal)
@@ -565,6 +620,9 @@ public class SistemaFuego : MonoBehaviour
 
     protected bool EsPosicionValidaParaPropagacion(Vector2 posicion)
     {
+        if (!EstaDentroDelMapa(posicion)) return false;
+
+
         if (capaCortafuegos.value != 0 && Physics2D.OverlapPoint(posicion, capaCortafuegos) != null)
             return false;
 
