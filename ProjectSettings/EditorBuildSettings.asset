@@ -14,6 +14,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/para_Testar.unity
     guid: 89da26a86922a67bbbfdc375c3d464ca
+  - enabled: 1
+    path: Assets/Scenes/Prueba procedural.unity
+    guid: ef8a684724ab62d4894d6281afebe7ac
+  - enabled: 1
+    path: Assets/Scenes/escena mauricio.unity
+    guid: fb10fb5021a0ff84b9d04c3bfb8d2a36
   m_configObjects:
     com.unity.addressableassets: {fileID: 11400000, guid: 2a37376886157ce5e9e75317025b93ea, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
