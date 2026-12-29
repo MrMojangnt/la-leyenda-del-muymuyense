@@ -754,7 +754,7 @@ Rigidbody2D:
   m_Interpolate: 0
   m_SleepingMode: 1
   m_CollisionDetection: 0
-  m_Constraints: 0
+  m_Constraints: 4
 --- !u!1 &1216043051
 GameObject:
   m_ObjectHideFlags: 0
@@ -2215,6 +2215,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 184677460716962086, guid: 510f625012cc4d041a5c6d1eeb910458, type: 3}
+      propertyPath: _currentHP
+      value: 100
+      objectReference: {fileID: 0}
     - target: {fileID: 5171038831808406674, guid: 510f625012cc4d041a5c6d1eeb910458, type: 3}
       propertyPath: m_LocalPosition.x
       value: 1.18
@@ -2256,6 +2260,14 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5507489090354735658, guid: 510f625012cc4d041a5c6d1eeb910458, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5507489090354735658, guid: 510f625012cc4d041a5c6d1eeb910458, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5507489090354735658, guid: 510f625012cc4d041a5c6d1eeb910458, type: 3}
       propertyPath: m_LocalPosition.x
       value: 5.5
       objectReference: {fileID: 0}
@@ -2275,7 +2287,8 @@ PrefabInstance:
       propertyPath: m_Name
       value: Personaje
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 6558939158341417953, guid: 510f625012cc4d041a5c6d1eeb910458, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:

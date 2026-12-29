@@ -91,4 +91,12 @@ public class Enemies : Characters
         Destroy(gameObject, 1.5f);
     }
 
+    private void OionEnter2D(Collision2D collision)
+    {
+        if (collision.gameObject.CompareTag("Player"))
+        {
+            animatorController.ActivarAtaque();
+        }
+    }
+
 }

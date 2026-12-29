@@ -122,7 +122,16 @@ public class SistemaGeneralDeAtaques : MonoBehaviour
 
     void OnCollisionEnter2D(Collision2D collision)
     {
-
+        /*ContactPoint2D[] colisiones = collision.contacts;
+        
+        foreach (ContactPoint2D i in colisiones)
+        {
+            if (i.collider.gameObject.CompareTag("Player"))
+            {
+                Jugador = i.collider.gameObject.GetComponent<Movimiento>();
+                TocadoParaAtacar = true;
+            }
+        }*/
         if (collision.gameObject.TryGetComponent(out Movimiento pj))
         {
             Jugador = pj;
