@@ -258,7 +258,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 309073374}
+  m_Sprite: {fileID: 566151138}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -407,7 +407,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 77631384}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3db94c8b5b51a6b479753b11253a6470, type: 3}
   m_Name: 
@@ -504,6 +504,9 @@ MonoBehaviour:
   volumenActualNormal: 0
   volumenActualInfernal: 0
   distanciaFuegoMasCercano: 3.4028235e+38
+  tilemapLimitesMapa: {fileID: 1447967706}
+  margenInteriorMapa: 0.85
+  clampearFuegosAlMapa: 1
 --- !u!114 &77631387
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -553,6 +556,12 @@ MonoBehaviour:
   tormentaActiva: 0
   tiempoParaSiguienteRayo: 0
   rayosCaidosEnEstaTormenta: 0
+  sincronizarClimaCadaFrame: 1
+  forzarActivarEnTormentaPorNombre: 1
+  tilemapLimitesMapa: {fileID: 1447967706}
+  margenInteriorMapa: 0.9
+  clampearPuntoFinalMapa: 1
+  rayosEnTodoElMapa: 1
 --- !u!114 &77631388
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -560,7 +569,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 77631384}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a7237922b1fdb584db75d4d3534916af, type: 3}
   m_Name: 
@@ -725,6 +734,9 @@ MonoBehaviour:
   directorClimaRef: {fileID: 0}
   intervaloResincronizacion: 0.25
   radioMaximoDesplazamiento: 75
+  tilemapLimitesMapa: {fileID: 1447967706}
+  margenInteriorMapa: 0.85
+  clampearAlMapa: 1
 --- !u!114 &77631390
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -808,7 +820,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 154b96c24dd090949b5a2bc1d4f2493d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Medioambiente
-  jugadorRb: {fileID: 0}
+  jugadorRb: {fileID: 849073906}
   juegoPausado: 0
   NivelActual: 0
   direccionViento: {x: -1, y: 0}
@@ -827,9 +839,10 @@ MonoBehaviour:
   tiempoMaxEspera: 6
   duracionMinRafaga: 2
   duracionMaxRafaga: 4.5
-  camaraTransform: {fileID: 0}
+  camaraTransform: {fileID: 2129838736}
   umbralVibracion: 90
   intensidadVibracion: 0.04
+  controlarPorDirectorClima: 1
 --- !u!114 &77631392
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -928,7 +941,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!213 &309073374
+--- !u!213 &566151138
 Sprite:
   serializedVersion: 2
   m_ObjectHideFlags: 0
@@ -1030,7 +1043,7 @@ Sprite:
         format: 0
         dimension: 0
       m_DataSize: 80
-      _typelessdata: 000000c00000a04000000000000000400000a04000000000000000c00000000000000000000000400000000000000000000000000000803f398ee33d0000803f00000000c54e6c3f398ee33dc54e6c3f
+      _typelessdata: 000000c00000a04000000000000000400000a04000000000000000c000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000
     m_Bindpose: []
     m_BlendShapes:
       vertices: []
@@ -1045,7 +1058,7 @@ Sprite:
       height: 80
     textureRectOffset: {x: 0, y: 0}
     atlasRectOffset: {x: -1, y: -1}
-    settingsRaw: 0
+    settingsRaw: 3072
     uvTransform: {x: 16, y: 32, z: 16, w: 960}
     downscaleMultiplier: 1
   m_AtlasRD:

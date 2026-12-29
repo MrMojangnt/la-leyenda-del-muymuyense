@@ -1,5 +1,7 @@
 using System;
 using UnityEngine; 
+using UnityEngine.Tilemaps;
+
 
 public enum FaseHuracan
 {
@@ -109,6 +111,54 @@ public class SistemaHuracan : MonoBehaviour
     private Vector2 centroInicialHuracan;
     private float temporizadorResincronizacion = 0f;
 
+    //Limites del mapa
+    public Tilemap tilemapLimitesMapa;
+    [Range(0.2f, 1f) ] public float margenInteriorMapa= 0.85f;
+    public bool clampearAlMapa =true;
+
+    private Bounds limitesMundoMapa;
+    private bool tieneLimitesMapa = false;
+
+    public void SincronizarLimitesMapa()
+    {
+        if (tilemapLimitesMapa == null) return;
+        tilemapLimitesMapa.CompressBounds();
+
+        if (tilemapLimitesMapa.TryGetComponent(out TilemapRenderer renderer) && renderer.bounds.size.sqrMagnitude > 0.01f)
+        {
+            limitesMundoMapa = renderer.bounds;
+            tieneLimitesMapa = true;
+            return;
+        }
+
+        BoundsInt celdas = tilemapLimitesMapa.cellBounds;
+        Grid grid = tilemapLimitesMapa.layoutGrid;
+        if (grid != null && celdas.size != Vector3Int.zero)
+        {
+            Vector3 minMundo = tilemapLimitesMapa.CellToWorld(celdas.min);
+            Vector3 maxMundo = tilemapLimitesMapa.CellToWorld(celdas.max + Vector3Int.one);
+            limitesMundoMapa = new Bounds((minMundo + maxMundo) * 0.5f, new Vector3(
+                Mathf.Abs(maxMundo.x - minMundo.x),
+                Mathf.Abs(maxMundo.y - minMundo.y),
+                1f
+            ));
+            tieneLimitesMapa = true;
+        }
+    }
+
+    private Vector2 ClampearPosicionAlMapa(Vector2 pos)
+    {
+        if (!clampearAlMapa || !tieneLimitesMapa) return pos;
+        float mx = limitesMundoMapa.extents.x * margenInteriorMapa;
+        float my = limitesMundoMapa.extents.y * margenInteriorMapa;
+        return new Vector2(
+            Mathf.Clamp(pos.x, limitesMundoMapa.center.x - mx, limitesMundoMapa.center.x + mx),
+            Mathf.Clamp(pos.y, limitesMundoMapa.center.y - my, limitesMundoMapa.center.y + my)
+        );
+    }
+
+
+
     private DirectorClima ResolverDirectorclima()
     {
         return directorClimaRef != null ? directorClimaRef : DirectorClima.Instancia;
@@ -146,6 +196,7 @@ public class SistemaHuracan : MonoBehaviour
     {
         ultimoPerfilEvaluado = null;
         temporizadorResincronizacion = 0f;
+        SincronizarLimitesMapa();
         SuscribirDirectorSiDisponible(forzarEvaluacion: true);
 
     }
@@ -175,7 +226,9 @@ public class SistemaHuracan : MonoBehaviour
         }
 
         if (!huracanActivo) return;
-        if (DirectorClima.Instancia != null && DirectorClima.Instancia.climaPausado) return;
+
+        DirectorClima directorActivo = ResolverDirectorclima();
+        if (directorActivo != null && directorActivo.climaPausado) return;
 
         ActualizarProgresoYFase();
         ActualizarDireccionViento();
@@ -364,17 +417,18 @@ public class SistemaHuracan : MonoBehaviour
             anguloBaseViento = Mathf.Repeat(anguloBaseViento + 180f, 360f);
         }
 
-        centroHuracanActual = candidato;
+        centroHuracanActual = ClampearPosicionAlMapa(candidato);
     }
 
     public float ObtenerFuerzaVientoEfectiva()
     {
-        if (!huracanActivo || DirectorClima.Instancia == null) return 0f;
+        DirectorClima directorActivo = ResolverDirectorclima();
+        if (!huracanActivo || directorActivo == null) return 0f;
 
-        float vientobase = DirectorClima.Instancia.fuerzaVientoactual;
-        int categoria = DirectorClima.Instancia.climaActual != null ? (int) DirectorClima.Instancia.climaActual.categoria : 1;
+        float vientobase = directorActivo.fuerzaVientoactual;
+        int categoria = directorActivo.climaActual != null ? (int)directorActivo.climaActual.categoria : 1;
 
-        float multiCat = 1f + Mathf.Max(0, categoria -1) * 0.25f;
+        float multiCat = 1f + Mathf.Max(0, categoria - 1) * 0.25f;
         return vientobase * multiplicadorIntensidadFase * multiCat;
 
 
@@ -398,7 +452,9 @@ public class SistemaHuracan : MonoBehaviour
     private void FixedUpdate()
     {
         if (!huracanActivo || objetivoCentral == null) return;
-        if (DirectorClima.Instancia != null && DirectorClima.Instancia.climaPausado) return;
+
+        DirectorClima directorActivo = ResolverDirectorclima();
+        if (directorActivo != null && directorActivo.climaPausado) return;
 
         AplicarVientoAEntidades();
     } 
@@ -563,6 +619,9 @@ public class SistemaHuracan : MonoBehaviour
         Vector2 perpendicular = new Vector2(-direccionVientoActual.y, direccionVientoActual.x);
         float desplazamientoLateral = UnityEngine.Random.Range(-radioEfectivo * 0.7f, radioEfectivo * 0.7f);
         Vector2 posicionspawn = centroHuracanActual - (direccionVientoActual * radioEfectivo * 0.9f) + (perpendicular * desplazamientoLateral);
+
+        posicionspawn = ClampearPosicionAlMapa(posicionspawn);
+
 
 
         GameObject escombro = null;

@@ -70,6 +70,35 @@ public class Medioambiente : MonoBehaviour
     public float FuerzaConAltura => fuerzaActual * (1f + Mathf.Max(0f, nivelAltura) * multiplicadorPorAltura) * factorRefugio;
     //---------------
 
+    //Sincronizacion con DirectorClima
+    public bool controlarPorDirectorClima = true;
+
+    private void EvaluarClima(PerfilClima perfil)
+    {
+        if (!controlarPorDirectorClima) return;
+        if (perfil == null)
+        {
+            NivelActual = NivelViento.Calma;
+            fuerzaObjetivo = 0f;
+            return;
+        }
+
+        string nombre = perfil.name.ToLowerInvariant();
+        bool esViento = nombre.Contains("viento") || nombre.Contains("ventoso") || nombre.Contains("huracan") || nombre.Contains("tormenta");
+
+        if (esViento)
+        {
+            if (NivelActual == NivelViento.Calma)
+                ElegirNuevoNiveldeViento();
+        }
+        else
+        {
+            NivelActual = NivelViento.Calma;
+            fuerzaObjetivo = 0f;
+        }
+}
+
+
 
     void Start()
     {
@@ -77,11 +106,28 @@ public class Medioambiente : MonoBehaviour
         fuerzaActual = 0f;
         fuerzaObjetivo = 0f;
         temporizador = Random.Range(tiempoMinespera, tiempoMaxEspera);
+
+        if (DirectorClima.Instancia != null)
+        {
+            DirectorClima.Instancia.OnCambioClima += EvaluarClima;
+            EvaluarClima(DirectorClima.Instancia.climaActual);
+        }
+
     }
 
     // Update is called once per frame
     void Update()
     {
+
+        bool pausado = juegoPausado || (DirectorClima.Instancia != null && DirectorClima.Instancia.climaPausado);
+        if (pausado) return;
+        if (DirectorClima.Instancia != null && DirectorClima.Instancia.fuerzaVientoactual > 0.1f)
+        {
+            if (DirectorClima.Instancia.direccionViento.sqrMagnitude > 0.001f)
+            direccionViento = DirectorClima.Instancia.direccionViento.normalized;
+        }
+
+
         //si el juego esta pausado no avanzamos los temporizadores del viento
         if (juegoPausado) return;
 
@@ -107,6 +153,13 @@ public class Medioambiente : MonoBehaviour
         fuerzaActual = Mathf.Lerp(fuerzaActual, fuerzaObjetivo, Time.deltaTime * suavizado);
 
     }
+
+    private void OnDestroy()
+    {
+        if (DirectorClima.Instancia != null)
+            DirectorClima.Instancia.OnCambioClima -= EvaluarClima;
+    }
+
 
     void FixedUpdate()
     {
