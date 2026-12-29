@@ -473,6 +473,8 @@ public class MinimapSystem : SaveableBehaviour
             return Color32.Lerp(waterShallow, waterDeep, depth);
         }
         if (c.path) return c.inVillage ? villageColor : pathColor;
+        if (c.biome == Bioma.Nieve) return new Color32(222, 235, 244, 255);
+        if (c.biome == Bioma.Playa) return new Color32(218, 191, 136, 255);
         if (c.level >= 2) return rockHigh;
         if (c.level == 1) return rock;
         if (c.forestDensity > 0.55f)return forest;
