@@ -1,10 +1,9 @@
 using System.Collections;
-using UnityEditor.UI;
 using UnityEngine;
 
 public class MovimientoCamaraCD : MonoBehaviour
 {
-    public InteractuablePlayer interactuablePlayer;
+    public DialogWave interactuablePlayer;
     public Transform Jugador;
     public Camera CamaraPrincipal;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
