@@ -30,14 +30,6 @@ Download the appropriate build for your operating system and extract its content
 3. Locate the `Apple.app` application.
 4. Double-click the application to launch the game.
 
-
-
-
-
-
-
-
-
 ### Linux
 
 1. Download the Linux build.
@@ -67,6 +59,9 @@ chmod +x menu.x86_64
 * **Open Quick Access:** Tab
 
 ## Mauricio (MovingMouse09)
+
+I worked mainly on procedural world generation, exploration, atmospheric effects and character movement.
+
 ### Features
 * Infinite world divided into chunks that load and unload based on the player's position to prevent low FPS.
 
