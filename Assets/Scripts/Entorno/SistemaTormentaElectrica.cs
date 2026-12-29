@@ -2,6 +2,7 @@ using UnityEngine;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using UnityEngine.Tilemaps;
 
 
 
@@ -41,7 +42,7 @@ public class SistemaTormentaElectrica : MonoBehaviour
 
     //arcos electricos (cat3 o mas) y trueno
     [Min(1f)] public float radioSaltoArco = 4.5f;
-    [Range(1f, 0.9f)] public float multiplicadorDanoArco = 0.5f;
+    [Range(0.1f, 1f)] public float multiplicadorDanoArco = 0.5f;
     public float retardoTruenoMin = 0.2f;
     public float retardoTruenoMax = 1.6f;
 
@@ -68,6 +69,34 @@ public class SistemaTormentaElectrica : MonoBehaviour
     protected List<Vector2> historialImpactos = new List<Vector2>();
     protected const int MAX_HISTORIAL_IMPACTOS = 10;
 
+
+    // sincronizacion con director clima
+    public bool sincronizarClimaCadaFrame = true;
+    public bool forzarActivarEnTormentaPorNombre = true;
+
+    // limites del mapa
+
+    public Tilemap tilemapLimitesMapa;
+    [Range(0.2f, 1f)] public float margenInteriorMapa = 0.9f;
+    public bool clampearPuntoFinalMapa= true;
+    private Bounds limitesMundoMapa;
+    private bool tieneLimitesMapa = false;
+
+
+    private bool PerfilPermiteRayos(PerfilClima perfil)
+    {
+        if (perfil == null) return false;
+        if (perfil.puedegenerarRayos) return true;
+
+        if (forzarActivarEnTormentaPorNombre)
+        {
+            string nombre = perfil.name.ToLowerInvariant();
+            if ( nombre.Contains("tormenta") || nombre.Contains("electric" )  || nombre.Contains("huracan"))
+                return true;
+        }
+        return false;
+    }
+
     private void Start()
     {
         if (DirectorClima.Instancia != null)
@@ -91,6 +120,14 @@ public class SistemaTormentaElectrica : MonoBehaviour
 
     private void Update()
     {
+        if (DirectorClima.Instancia != null && DirectorClima.Instancia.climaPausado) return;
+
+        if (sincronizarClimaCadaFrame && DirectorClima.Instancia != null)
+        {
+            EvaluarClima(DirectorClima.Instancia.climaActual);
+        }
+
+
         if (!tormentaActiva || objectivoCentral == null) return;
         if (DirectorClima.Instancia != null && DirectorClima.Instancia.climaPausado) return;
 
@@ -108,13 +145,8 @@ public class SistemaTormentaElectrica : MonoBehaviour
 
     private void EvaluarClima(PerfilClima perfil)
     {
-        if (perfil == null)
-        {
-            tormentaActiva = false;
-            return;
-        }
 
-        bool debeActivarse = perfil.puedegenerarRayos;
+        bool debeActivarse = PerfilPermiteRayos(perfil);
 
         if (debeActivarse && !tormentaActiva)
         {
@@ -143,8 +175,8 @@ public class SistemaTormentaElectrica : MonoBehaviour
     protected void ProgramarSiguienteRayo()
     {
         float mult = ObtenerMultiplicadorCategoria();
-        float min = Mathf.Max(0.6f, intervaloMinBase / mult);
-        float max = Math.Max(min + 0.5f, intervaloMaxBase / mult);
+        float min = Mathf.Max(0.25f, (intervaloMinBase * 0.5f) / mult);
+        float max = Math.Max(min + 0.35f, (intervaloMaxBase * 0.5f)/ mult);
         tiempoParaSiguienteRayo = UnityEngine.Random.Range(min, max);
     }
 
@@ -280,9 +312,9 @@ public class SistemaTormentaElectrica : MonoBehaviour
 
         MarcadorVisualEntorno.Crear(
             posicion,
-            new Vector2(1.2f, 1.2f),
+            new Vector2(radio * 1.1f, radio * 1.1f),
             new Color(0.12f, 0.12f, 0.16f, 0.7f),
-            duracion: 5f,
+            duracion: 10f,
             sortingOrder: 1,
             desvanecer: true
         );
@@ -292,9 +324,23 @@ public class SistemaTormentaElectrica : MonoBehaviour
         float probFuegoFinal = Mathf.Clamp01(probabilidadFuegoBase - (lluviaActual * reduccionFuegoPorLluvia));
         bool generoFuego = UnityEngine.Random.value <= probFuegoFinal;
 
-        if (generoFuego && prefabFuego != null)
+        if (generoFuego)
         {
-            Instantiate(prefabFuego, posicion, Quaternion.identity);
+            if (prefabFuego != null)
+            {
+                Instantiate(prefabFuego, posicion, Quaternion.identity);
+            }
+            else
+            {
+                MarcadorVisualEntorno.Crear(
+                    posicion,
+                    new Vector2(radio * 0.85f, radio * 0.85f),
+                    new Color(1f, 0.32f, 0.05f, 0.75f),
+                    duracion: 6f,
+                    sortingOrder: 4,
+                    desvanecer: true
+                );
+            }
         }
 
         // danio con caida por distancia y empuje fisico
