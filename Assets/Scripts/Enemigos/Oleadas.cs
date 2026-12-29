@@ -13,6 +13,10 @@ public class Oleadas : MonoBehaviour
         [Min(0f)] public float peso = 1f;
     }
 
+    [Header("Jugador")]
+    [Tooltip("Opcional. Si se deja vacío, se busca el objeto con el tag Player.")]
+    [SerializeField] private GameObject jugador;
+
     [Header("Enemigos")]
     [SerializeField] private TipoEnemigo[] tiposDeEnemigo;
 
@@ -31,19 +35,23 @@ public class Oleadas : MonoBehaviour
     [SerializeField, Min(1)] private int cantidadOleadas = 5;
 
     [Header("Tiempos (segundos)")]
+    [Tooltip("Espera al cargar la escena, antes de anunciar la primera oleada.")]
+    [SerializeField, Min(0f)] private float tiempoAntesDeEmpezar = 2f;
     [SerializeField, Min(0f)] private float tiempoEntreEnemigos = 1f;
     [SerializeField, Min(0f)] private float tiempoEntreOleadas = 3f;
     [Tooltip("Pausa entre anunciar la oleada y que salga el primer enemigo.")]
     [SerializeField, Min(0f)] private float tiempoDeAviso = 1.5f;
 
     [Header("Posición de aparición")]
-    [SerializeField, Min(0f)] private float distanciaMinima = 3f;
-    [SerializeField, Min(0f)] private float distanciaMaxima = 6f;
+    [SerializeField, Min(0f)] private float distanciaMinima = 10f;
+    [SerializeField, Min(0f)] private float distanciaMaxima = 15f;
     [Tooltip("Opcional. Los enemigos solo aparecerán dentro de este collider.")]
     [SerializeField] private Collider2D zonaPermitida;
     [Tooltip("Opcional. Capas donde no pueden aparecer (árboles, rocas...).")]
     [SerializeField] private LayerMask capasObstaculos;
     [SerializeField, Min(0.01f)] private float radioLibre = 0.4f;
+    [Tooltip("Dibuja en el editor los círculos entre los que aparecen los enemigos.")]
+    [SerializeField] private bool mostrarRadio = true;
 
     [Header("Estado (solo para mirar)")]
     [SerializeField] private int oleadaActual;
@@ -61,9 +69,7 @@ public class Oleadas : MonoBehaviour
     private const int IntentosDePosicion = 30;
 
     private readonly HashSet<Enemies> vivos = new HashSet<Enemies>();
-    private GameObject jugador;
     private bool enCurso;
-    private bool finalizada;
     private int porInstanciar;
 
     private void OnValidate()
@@ -72,15 +78,18 @@ public class Oleadas : MonoBehaviour
         distanciaMaxima = Mathf.Max(distanciaMinima, distanciaMaxima);
     }
 
-    private void OnTriggerEnter2D(Collider2D other)
+    private void Start()
     {
-        if (enCurso || finalizada) return;
-        if (!other.CompareTag("Player")) return;
+        if (jugador == null) jugador = GameObject.FindGameObjectWithTag("Player");
+
+        if (jugador == null)
+        {
+            Debug.LogError("Oleadas: no se encontró al jugador. Asígnalo o ponle el tag Player.", this);
+            return;
+        }
 
         if (!ConfiguracionValida()) return;
 
-        jugador = other.gameObject;
-        Debug.Log("Caíste en una trampa");
         StartCoroutine(EjecutarOleadas());
     }
 
@@ -90,6 +99,8 @@ public class Oleadas : MonoBehaviour
         oleadaActual = 0;
         enemigosFaltantes = 0;
         enemigosDeEstaOleada = enemigosPrimeraOleada;
+
+        yield return new WaitForSeconds(tiempoAntesDeEmpezar);
 
         while (jugador != null && (oleadasInfinitas || oleadaActual < cantidadOleadas))
         {
@@ -115,7 +126,7 @@ public class Oleadas : MonoBehaviour
             if (jugador != null) OnOleadaCompletada?.Invoke(oleadaActual);
         }
 
-        // El jugador fue destruido: la trampa queda lista para usarse otra vez.
+        // El jugador fue destruido: se detienen las oleadas.
         if (jugador == null)
         {
             enCurso = false;
@@ -255,7 +266,6 @@ public class Oleadas : MonoBehaviour
     private void TerminarOleadas()
     {
         enCurso = false;
-        finalizada = true;
         Debug.Log("Oleadas terminadas");
         OnOleadasTerminadas?.Invoke();
     }
@@ -270,6 +280,34 @@ public class Oleadas : MonoBehaviour
 
         Debug.LogError("Oleadas: agrega al menos un enemigo con prefab y peso mayor que 0.", this);
         return false;
+    }
+
+    // Solo se ve en el editor, nunca en el juego final.
+    // Rojo: más cerca que esto no aparecen. Verde: más lejos que esto tampoco.
+    private void OnDrawGizmos()
+    {
+        if (!mostrarRadio) return;
+
+        GameObject centro = jugador != null ? jugador : GameObject.FindGameObjectWithTag("Player");
+        if (centro == null) return;
+
+        DibujarCirculo(centro.transform.position, distanciaMinima, Color.red);
+        DibujarCirculo(centro.transform.position, distanciaMaxima, Color.green);
+    }
+
+    private static void DibujarCirculo(Vector3 centro, float radio, Color color)
+    {
+        const int lados = 64;
+        Gizmos.color = color;
+        Vector3 anterior = centro + Vector3.right * radio;
+
+        for (int i = 1; i <= lados; i++)
+        {
+            float angulo = i * Mathf.PI * 2f / lados;
+            Vector3 siguiente = centro + new Vector3(Mathf.Cos(angulo), Mathf.Sin(angulo)) * radio;
+            Gizmos.DrawLine(anterior, siguiente);
+            anterior = siguiente;
+        }
     }
 
     private void OnDestroy()
