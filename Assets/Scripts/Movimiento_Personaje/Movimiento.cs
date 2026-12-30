@@ -5,7 +5,6 @@ using UnityEngine.InputSystem;
 public class Movimiento : mainCharacter
 {
     [Header("Referencias")]
-    [SerializeField] private Animaciones animaciones;
     [SerializeField] private Resistencia resistencia;
     [SerializeField] private Transform visual;
 

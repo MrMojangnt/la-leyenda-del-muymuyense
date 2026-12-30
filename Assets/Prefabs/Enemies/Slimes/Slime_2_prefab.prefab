@@ -11,7 +11,6 @@ GameObject:
   - component: {fileID: 5596348734422470097}
   - component: {fileID: 1106196062018840602}
   - component: {fileID: 4353814931672928773}
-  - component: {fileID: 7738252648087766171}
   - component: {fileID: 4519266243698987569}
   - component: {fileID: 1816150633516563817}
   - component: {fileID: 179284692319451839}
@@ -109,41 +108,6 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 1
   m_Constraints: 4
---- !u!114 &7738252648087766171
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1440524709756016949}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f620a61ac44d79f4ebe94c955e83f902, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Animaciones
-  idle: {fileID: 2800000, guid: 6eaf962d26f31d752ad945fd0fb445db, type: 3}
-  walk: {fileID: 2800000, guid: d796cf306b221d4e0bf1b0946dfe8fd5, type: 3}
-  run: {fileID: 2800000, guid: 67827702539238efa86054589d6d15a9, type: 3}
-  jump: {fileID: 0}
-  hurt: {fileID: 2800000, guid: 2281630fb2abce0ef9d55e2a7971ed29, type: 3}
-  death: {fileID: 2800000, guid: 09fe755497eb93dd9987f89318d57ea0, type: 3}
-  spriteRenderer: {fileID: 6713913615928656189}
-  frameWidth: 64
-  frameHeight: 64
-  pixelsPerUnit: 16
-  cuadrosCuadrados: 1
-  filasDeLaHoja: 4
-  leerTecladoDirecto: 0
-  idleFPS: 5
-  walkFPS: 10
-  runFPS: 14
-  jumpFPS: 10
-  hurtFPS: 10
-  deathFPS: 8
-  filaAbajo: 0
-  filaArriba: 3
-  filaIzquierda: 1
-  filaDerecha: 2
 --- !u!114 &4519266243698987569
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -157,6 +121,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ReproducirseAlMorir
   Data: {fileID: 1816150633516563817}
+  enemigoScript: {fileID: 0}
   PrefabDelSlime: {fileID: 1440524709756016949}
   CantidadDeSlimesPorEtapa: 
   Etapa: 0
@@ -174,10 +139,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DatosGeneralesEnemigos
   Enemigos: {fileID: 11400000, guid: 4825eedc613891ce888fee28d650b6ca, type: 2}
+  enemigoScript: {fileID: 0}
   PuedePatrullar: 1
   vida: 0
   strenght: 0
   defense: 0
+  speed: 0
 --- !u!114 &179284692319451839
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -284,6 +251,7 @@ MonoBehaviour:
   enemieDataInstancia: {fileID: 11400000, guid: 4825eedc613891ce888fee28d650b6ca, type: 2}
   player: {fileID: 0}
   playerScript: {fileID: 0}
+  animatorController: {fileID: 0}
   cooldownAtaqueActual: 0
   IsDead: 0
 --- !u!1 &3499757969656832880
@@ -431,6 +399,7 @@ MonoBehaviour:
   velocidad: 0
   PlayerSeen: 0
   HaveEverSeen: 0
+  Jugador: {fileID: 0}
   PosicionIniciale: {x: 0, y: 0}
 --- !u!1 &4907785844391013143
 GameObject:

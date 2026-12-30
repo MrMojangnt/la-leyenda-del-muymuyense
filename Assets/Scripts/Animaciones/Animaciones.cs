@@ -10,6 +10,7 @@ public class Animaciones : MonoBehaviour
     [SerializeField] private Texture2D jump;
     [SerializeField] private Texture2D hurt;
     [SerializeField] private Texture2D death;
+    [SerializeField] private Texture2D attack;
 
     [Header("Configuracion")]
     [SerializeField] private SpriteRenderer spriteRenderer;
@@ -31,6 +32,7 @@ public class Animaciones : MonoBehaviour
     [SerializeField] private float jumpFPS = 10f;
     [SerializeField] private float hurtFPS = 10f;
     [SerializeField] private float deathFPS = 8f;
+    [SerializeField] private float attackFPS = 10f;
 
     [Header("Filas de direccion (desde arriba, empienza en 0)")]
     [SerializeField] private int filaAbajo = 0;
@@ -39,7 +41,7 @@ public class Animaciones : MonoBehaviour
     [SerializeField] private int filaDerecha = 2;
 
 
-    private Sprite[][] idleFrames, walkFrames, runFrames, jumpFrames, hurtFrames, deathFrames;
+    private Sprite[][] idleFrames, walkFrames, runFrames, jumpFrames, hurtFrames, deathFrames, attackFrames;
 
     private Vector2 moveInput;
     private bool running;
@@ -80,6 +82,7 @@ public class Animaciones : MonoBehaviour
         jumpFrames = LoadFrames(jump);
         hurtFrames = LoadFrames(hurt);
         deathFrames = LoadFrames(death);
+        attackFrames = LoadFrames(attack);
 
         Resumen(idle, "idle");
         Resumen(walk, "walk");
@@ -186,6 +189,7 @@ public class Animaciones : MonoBehaviour
             case "jump": return jumpFrames;
             case "hurt": return hurtFrames;
             case "death": return deathFrames;
+            case "attack": return attackFrames;
             default: return null;
         }
     }
@@ -210,6 +214,7 @@ public class Animaciones : MonoBehaviour
             case "jump": return jumpFPS;
             case "hurt": return hurtFPS;
             case "death": return deathFPS;
+            case "attack": return attackFPS;
             default: return 10f;
         }
     }
@@ -265,6 +270,7 @@ public class Animaciones : MonoBehaviour
     public void PlayJump() { if (!isDead) PlayAction("jump"); }
     public void PlayHurt() { if (!isDead) PlayAction("hurt"); }
     public void PlayDeath() { if (isDead) return; isDead = true; PlayAction("death"); }
+    public void PlayAttack() {if (!isDead) PlayAction("attack");}
 
     private void PlayAction(string animation)
     {

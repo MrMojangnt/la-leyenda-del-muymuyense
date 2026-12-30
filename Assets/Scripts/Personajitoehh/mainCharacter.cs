@@ -33,6 +33,9 @@ public class mainCharacter : Characters
     [SerializeField] private GameObject proyectilPrefab;
     [SerializeField] private Transform firePoint;
 
+
+    [SerializeField] protected Animaciones animaciones;
+
     void Start()
     {
         nivel = 1;
@@ -52,7 +55,7 @@ public class mainCharacter : Characters
         }
 
         ActualizarArma();
-        
+
         pointerPos = GetPointerInput();
         if (weaponInUse != null)
         { weaponInUse.pointerPosition = pointerPos; }
@@ -99,6 +102,7 @@ public class mainCharacter : Characters
                 break;
             case _tipoAlcance.CuerpoACuerpo:
                 weaponInUse.AtacarCuerpoACuerpo();
+                animaciones.PlayAttack();
                 break;
             case _tipoAlcance.ADistancia:
                 IsPressing = true;
@@ -242,6 +246,7 @@ public class mainCharacter : Characters
 
         if (CanAttack(targetCollider) && ConsultarCooldown())
         {
+            animaciones.PlayAttack();
             target.RecibirDano(this, damageType.PlayertoEnemy, enemigo: target);
         }
     }
