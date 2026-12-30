@@ -1,5 +1,315 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &381030280596435999
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8137841704311321294}
+  - component: {fileID: 4565722756798763408}
+  - component: {fileID: 4527178550725841521}
+  - component: {fileID: 4353577814704300344}
+  - component: {fileID: 7758770099813706962}
+  m_Layer: 0
+  m_Name: Animaciones Idle
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8137841704311321294
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 381030280596435999}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 3.8899994, y: -13.790001, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3133034370367609054}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4565722756798763408
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 381030280596435999}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73479dbf117b6492da42a128c1929648, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatorForObject
+  Utilidad: Idle Derecha
+  frames:
+  - {fileID: 961869509308997491, guid: 84efa2ef0e1a88856a61e9d57cf487f3, type: 3}
+  - {fileID: -656749130300708889, guid: 84efa2ef0e1a88856a61e9d57cf487f3, type: 3}
+  - {fileID: -5589488233708939743, guid: 84efa2ef0e1a88856a61e9d57cf487f3, type: 3}
+  - {fileID: -6136823866055229553, guid: 84efa2ef0e1a88856a61e9d57cf487f3, type: 3}
+  - {fileID: 3346891176053099201, guid: 84efa2ef0e1a88856a61e9d57cf487f3, type: 3}
+  - {fileID: 3004670334911902084, guid: 84efa2ef0e1a88856a61e9d57cf487f3, type: 3}
+  TiempoPorsegundo: 3
+  SeRepite: 1
+  TiempoEnELQueTerminaraTimerSR: 0
+  TieneDisparador: 1
+  Disparador: 0
+  spriteRenderer: {fileID: 0}
+  conclusion: 0
+  PosicionDelSprite: 0
+--- !u!114 &4527178550725841521
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 381030280596435999}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73479dbf117b6492da42a128c1929648, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatorForObject
+  Utilidad: Idle izquierda
+  frames:
+  - {fileID: 2755956339028672616, guid: 84efa2ef0e1a88856a61e9d57cf487f3, type: 3}
+  - {fileID: -1184198063161244763, guid: 84efa2ef0e1a88856a61e9d57cf487f3, type: 3}
+  - {fileID: -3103469821516250243, guid: 84efa2ef0e1a88856a61e9d57cf487f3, type: 3}
+  - {fileID: 4621470334353659061, guid: 84efa2ef0e1a88856a61e9d57cf487f3, type: 3}
+  - {fileID: 2941447388901470197, guid: 84efa2ef0e1a88856a61e9d57cf487f3, type: 3}
+  - {fileID: -9022416435987277157, guid: 84efa2ef0e1a88856a61e9d57cf487f3, type: 3}
+  TiempoPorsegundo: 3
+  SeRepite: 1
+  TiempoEnELQueTerminaraTimerSR: 0
+  TieneDisparador: 1
+  Disparador: 0
+  spriteRenderer: {fileID: 0}
+  conclusion: 0
+  PosicionDelSprite: 0
+--- !u!114 &4353577814704300344
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 381030280596435999}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73479dbf117b6492da42a128c1929648, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatorForObject
+  Utilidad: Idle Arriba
+  frames:
+  - {fileID: 1914837431936452683, guid: 84efa2ef0e1a88856a61e9d57cf487f3, type: 3}
+  - {fileID: 1782370967201917683, guid: 84efa2ef0e1a88856a61e9d57cf487f3, type: 3}
+  - {fileID: -4920316141913269230, guid: 84efa2ef0e1a88856a61e9d57cf487f3, type: 3}
+  - {fileID: -7282428516391905850, guid: 84efa2ef0e1a88856a61e9d57cf487f3, type: 3}
+  - {fileID: -4358884768741386266, guid: 84efa2ef0e1a88856a61e9d57cf487f3, type: 3}
+  - {fileID: -8388168685924819015, guid: 84efa2ef0e1a88856a61e9d57cf487f3, type: 3}
+  TiempoPorsegundo: 3
+  SeRepite: 1
+  TiempoEnELQueTerminaraTimerSR: 3
+  TieneDisparador: 1
+  Disparador: 0
+  spriteRenderer: {fileID: 0}
+  conclusion: 0
+  PosicionDelSprite: 0
+--- !u!114 &7758770099813706962
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 381030280596435999}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73479dbf117b6492da42a128c1929648, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatorForObject
+  Utilidad: Idle Abajo
+  frames:
+  - {fileID: -8966511406411900365, guid: 84efa2ef0e1a88856a61e9d57cf487f3, type: 3}
+  - {fileID: -8653136283241543949, guid: 84efa2ef0e1a88856a61e9d57cf487f3, type: 3}
+  - {fileID: -3446109927295247135, guid: 84efa2ef0e1a88856a61e9d57cf487f3, type: 3}
+  - {fileID: 4981457925135626478, guid: 84efa2ef0e1a88856a61e9d57cf487f3, type: 3}
+  - {fileID: -6203954808710008418, guid: 84efa2ef0e1a88856a61e9d57cf487f3, type: 3}
+  - {fileID: -6387117419424796987, guid: 84efa2ef0e1a88856a61e9d57cf487f3, type: 3}
+  TiempoPorsegundo: 3
+  SeRepite: 1
+  TiempoEnELQueTerminaraTimerSR: 3
+  TieneDisparador: 1
+  Disparador: 0
+  spriteRenderer: {fileID: 0}
+  conclusion: 0
+  PosicionDelSprite: 0
+--- !u!1 &1905198852481261090
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7181963843733629194}
+  - component: {fileID: 8114622449432473504}
+  - component: {fileID: 5798067159580644641}
+  - component: {fileID: 2401115682645994072}
+  - component: {fileID: 491249893871704138}
+  m_Layer: 0
+  m_Name: Animacion Death
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7181963843733629194
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1905198852481261090}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 3.8899994, y: -13.790001, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3133034370367609054}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8114622449432473504
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1905198852481261090}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73479dbf117b6492da42a128c1929648, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatorForObject
+  Utilidad: Death Derecha
+  frames:
+  - {fileID: -1978959718866562536, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
+  - {fileID: -3056746423650562790, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
+  - {fileID: -4846435270690810427, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
+  - {fileID: -2763454031999275896, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
+  - {fileID: 8353062421655649689, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
+  - {fileID: 160882949064862250, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
+  - {fileID: -4187366807106874737, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
+  - {fileID: 676528338829446832, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
+  - {fileID: 1446251133287036152, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
+  - {fileID: 2239815086279124792, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
+  TiempoPorsegundo: 10
+  SeRepite: 0
+  TiempoEnELQueTerminaraTimerSR: 0.1
+  TieneDisparador: 1
+  Disparador: 0
+  spriteRenderer: {fileID: 0}
+  conclusion: 0
+  PosicionDelSprite: 0
+--- !u!114 &5798067159580644641
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1905198852481261090}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73479dbf117b6492da42a128c1929648, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatorForObject
+  Utilidad: Death izquierda
+  frames:
+  - {fileID: -3290387801467428677, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
+  - {fileID: 4506492451946812814, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
+  - {fileID: 8140978343670712974, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
+  - {fileID: -4203238099433182293, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
+  - {fileID: 5401178820515739317, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
+  - {fileID: -8048742926336334075, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
+  - {fileID: -902220386376612531, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
+  - {fileID: -3109130406370561685, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
+  - {fileID: 2158538891833903319, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
+  - {fileID: -1382539157132148353, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
+  TiempoPorsegundo: 10
+  SeRepite: 0
+  TiempoEnELQueTerminaraTimerSR: 0.1
+  TieneDisparador: 1
+  Disparador: 0
+  spriteRenderer: {fileID: 0}
+  conclusion: 0
+  PosicionDelSprite: 0
+--- !u!114 &2401115682645994072
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1905198852481261090}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73479dbf117b6492da42a128c1929648, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatorForObject
+  Utilidad: Death Arriba
+  frames:
+  - {fileID: -3282293184531847908, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
+  - {fileID: -6879372060290287158, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
+  - {fileID: 7109716954349320592, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
+  - {fileID: -6271525698956214681, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
+  - {fileID: 2163804845724358798, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
+  - {fileID: 156153108275119412, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
+  - {fileID: 1721162660958604181, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
+  - {fileID: -5964955433819452449, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
+  - {fileID: 3433747670986877179, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
+  - {fileID: 7344092354267495695, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
+  TiempoPorsegundo: 10
+  SeRepite: 0
+  TiempoEnELQueTerminaraTimerSR: 0.1
+  TieneDisparador: 1
+  Disparador: 0
+  spriteRenderer: {fileID: 0}
+  conclusion: 0
+  PosicionDelSprite: 0
+--- !u!114 &491249893871704138
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1905198852481261090}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73479dbf117b6492da42a128c1929648, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatorForObject
+  Utilidad: Death Abajo
+  frames:
+  - {fileID: -1627204850282748972, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
+  - {fileID: -3557599915086829678, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
+  - {fileID: 520275993970215396, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
+  - {fileID: -6801361435594931634, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
+  - {fileID: 3641638574905651922, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
+  - {fileID: 3990204544804329736, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
+  - {fileID: -9201169974312989395, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
+  - {fileID: 7439842403705382133, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
+  - {fileID: -1905836700130545160, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
+  - {fileID: -2761364056656177890, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
+  TiempoPorsegundo: 10
+  SeRepite: 0
+  TiempoEnELQueTerminaraTimerSR: 0.1
+  TieneDisparador: 1
+  Disparador: 0
+  spriteRenderer: {fileID: 0}
+  conclusion: 0
+  PosicionDelSprite: 0
 --- !u!1 &2458321080006042505
 GameObject:
   m_ObjectHideFlags: 0
@@ -10,6 +320,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3133034370367609054}
   - component: {fileID: 4982149109521810481}
+  - component: {fileID: 3008881943807702862}
   m_Layer: 0
   m_Name: Slime_SpriteRenderer
   m_TagString: Untagged
@@ -29,7 +340,12 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 2854585028045538536}
+  - {fileID: 6106942799665441313}
+  - {fileID: 7181963843733629194}
+  - {fileID: 9018126351075228740}
+  - {fileID: 8137841704311321294}
   m_Father: {fileID: 5320121035818708102}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &4982149109521810481
@@ -92,6 +408,45 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &3008881943807702862
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2458321080006042505}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2586510a51207440aa0ea98c87647ba5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatorForEnemies
+  AnimacionesMovimiento:
+  - {fileID: 3551606972379678074}
+  - {fileID: 5338538427527252932}
+  - {fileID: 7066821026482465545}
+  - {fileID: 5761642259221559910}
+  AnimacionesAtaque:
+  - {fileID: 1952194404297920187}
+  - {fileID: 8923679760503039520}
+  - {fileID: 4729871138299979044}
+  - {fileID: 5085459334555980230}
+  AnimacionesHurt:
+  - {fileID: 3989254518920931370}
+  - {fileID: 2097295437666322285}
+  - {fileID: 9063007394334626975}
+  - {fileID: 6155244416294042240}
+  AnimacionesDeath:
+  - {fileID: 8114622449432473504}
+  - {fileID: 5798067159580644641}
+  - {fileID: 2401115682645994072}
+  - {fileID: 491249893871704138}
+  AnimacionesIdle:
+  - {fileID: 4565722756798763408}
+  - {fileID: 4527178550725841521}
+  - {fileID: 4353577814704300344}
+  - {fileID: 7758770099813706962}
+  duracionAtaque: 0.4
+  Idle: {fileID: -8966511406411900365, guid: 84efa2ef0e1a88856a61e9d57cf487f3, type: 3}
 --- !u!1 &3148373653856710285
 GameObject:
   m_ObjectHideFlags: 0
@@ -237,7 +592,310 @@ MonoBehaviour:
   velocidad: 0
   PlayerSeen: 0
   HaveEverSeen: 0
+  Jugador: {fileID: 0}
   PosicionIniciale: {x: 0, y: 0}
+--- !u!1 &5320013995746877815
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2854585028045538536}
+  - component: {fileID: 1952194404297920187}
+  - component: {fileID: 8923679760503039520}
+  - component: {fileID: 4729871138299979044}
+  - component: {fileID: 5085459334555980230}
+  m_Layer: 0
+  m_Name: Animacion Ataque
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2854585028045538536
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5320013995746877815}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 3.8899994, y: -13.790001, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3133034370367609054}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1952194404297920187
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5320013995746877815}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73479dbf117b6492da42a128c1929648, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatorForObject
+  Utilidad: Ataque derecha
+  frames:
+  - {fileID: -4213073927269956515, guid: 2fa368d3a8f78a8d68e569c7cc2f6c26, type: 3}
+  - {fileID: -1560656042278090518, guid: 2fa368d3a8f78a8d68e569c7cc2f6c26, type: 3}
+  - {fileID: -417668906308913083, guid: 2fa368d3a8f78a8d68e569c7cc2f6c26, type: 3}
+  - {fileID: 3356541755431210439, guid: 2fa368d3a8f78a8d68e569c7cc2f6c26, type: 3}
+  - {fileID: -7043276584520283478, guid: 2fa368d3a8f78a8d68e569c7cc2f6c26, type: 3}
+  - {fileID: 3200098025115248262, guid: 2fa368d3a8f78a8d68e569c7cc2f6c26, type: 3}
+  - {fileID: 6161064401107818860, guid: 2fa368d3a8f78a8d68e569c7cc2f6c26, type: 3}
+  - {fileID: -3037861638334416660, guid: 2fa368d3a8f78a8d68e569c7cc2f6c26, type: 3}
+  - {fileID: -8953592055359429480, guid: 2fa368d3a8f78a8d68e569c7cc2f6c26, type: 3}
+  TiempoPorsegundo: 10
+  SeRepite: 0
+  TiempoEnELQueTerminaraTimerSR: 0.1
+  TieneDisparador: 1
+  Disparador: 0
+  spriteRenderer: {fileID: 0}
+  conclusion: 0
+  PosicionDelSprite: 0
+--- !u!114 &8923679760503039520
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5320013995746877815}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73479dbf117b6492da42a128c1929648, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatorForObject
+  Utilidad: ataque izquierda
+  frames:
+  - {fileID: -7090940681663590492, guid: 2fa368d3a8f78a8d68e569c7cc2f6c26, type: 3}
+  - {fileID: 1836700524250787181, guid: 2fa368d3a8f78a8d68e569c7cc2f6c26, type: 3}
+  - {fileID: -1678228439543358734, guid: 2fa368d3a8f78a8d68e569c7cc2f6c26, type: 3}
+  - {fileID: 2762512019687077597, guid: 2fa368d3a8f78a8d68e569c7cc2f6c26, type: 3}
+  - {fileID: 6437990003499168073, guid: 2fa368d3a8f78a8d68e569c7cc2f6c26, type: 3}
+  - {fileID: 186628196757817540, guid: 2fa368d3a8f78a8d68e569c7cc2f6c26, type: 3}
+  - {fileID: -7611615443725124590, guid: 2fa368d3a8f78a8d68e569c7cc2f6c26, type: 3}
+  - {fileID: 4261585700921715795, guid: 2fa368d3a8f78a8d68e569c7cc2f6c26, type: 3}
+  - {fileID: -2928003949127672212, guid: 2fa368d3a8f78a8d68e569c7cc2f6c26, type: 3}
+  TiempoPorsegundo: 10
+  SeRepite: 0
+  TiempoEnELQueTerminaraTimerSR: 0.1
+  TieneDisparador: 1
+  Disparador: 0
+  spriteRenderer: {fileID: 0}
+  conclusion: 0
+  PosicionDelSprite: 0
+--- !u!114 &4729871138299979044
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5320013995746877815}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73479dbf117b6492da42a128c1929648, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatorForObject
+  Utilidad: ataque arriba
+  frames:
+  - {fileID: -63420275002221782, guid: 2fa368d3a8f78a8d68e569c7cc2f6c26, type: 3}
+  - {fileID: 281609035107870705, guid: 2fa368d3a8f78a8d68e569c7cc2f6c26, type: 3}
+  - {fileID: -8904794880825642200, guid: 2fa368d3a8f78a8d68e569c7cc2f6c26, type: 3}
+  - {fileID: -3078920894746369489, guid: 2fa368d3a8f78a8d68e569c7cc2f6c26, type: 3}
+  - {fileID: 3825851274817129907, guid: 2fa368d3a8f78a8d68e569c7cc2f6c26, type: 3}
+  - {fileID: 6612501289347508758, guid: 2fa368d3a8f78a8d68e569c7cc2f6c26, type: 3}
+  - {fileID: -8365427423170090630, guid: 2fa368d3a8f78a8d68e569c7cc2f6c26, type: 3}
+  - {fileID: 8342314657949015560, guid: 2fa368d3a8f78a8d68e569c7cc2f6c26, type: 3}
+  - {fileID: -2993592620531091559, guid: 2fa368d3a8f78a8d68e569c7cc2f6c26, type: 3}
+  TiempoPorsegundo: 10
+  SeRepite: 0
+  TiempoEnELQueTerminaraTimerSR: 0.1
+  TieneDisparador: 1
+  Disparador: 0
+  spriteRenderer: {fileID: 0}
+  conclusion: 0
+  PosicionDelSprite: 0
+--- !u!114 &5085459334555980230
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5320013995746877815}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73479dbf117b6492da42a128c1929648, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatorForObject
+  Utilidad: ataque abajo
+  frames:
+  - {fileID: 8182589794273889448, guid: 2fa368d3a8f78a8d68e569c7cc2f6c26, type: 3}
+  - {fileID: -4639978841549427421, guid: 2fa368d3a8f78a8d68e569c7cc2f6c26, type: 3}
+  - {fileID: 2568675655165671429, guid: 2fa368d3a8f78a8d68e569c7cc2f6c26, type: 3}
+  - {fileID: 4786963920641410811, guid: 2fa368d3a8f78a8d68e569c7cc2f6c26, type: 3}
+  - {fileID: 5293628401439843015, guid: 2fa368d3a8f78a8d68e569c7cc2f6c26, type: 3}
+  - {fileID: 7621107234933524380, guid: 2fa368d3a8f78a8d68e569c7cc2f6c26, type: 3}
+  - {fileID: 8055902200485677872, guid: 2fa368d3a8f78a8d68e569c7cc2f6c26, type: 3}
+  - {fileID: 2321651614587643032, guid: 2fa368d3a8f78a8d68e569c7cc2f6c26, type: 3}
+  - {fileID: 3348888889136309237, guid: 2fa368d3a8f78a8d68e569c7cc2f6c26, type: 3}
+  TiempoPorsegundo: 10
+  SeRepite: 0
+  TiempoEnELQueTerminaraTimerSR: 0.1
+  TieneDisparador: 1
+  Disparador: 0
+  spriteRenderer: {fileID: 0}
+  conclusion: 0
+  PosicionDelSprite: 0
+--- !u!1 &5657870936872980737
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 9018126351075228740}
+  - component: {fileID: 3989254518920931370}
+  - component: {fileID: 2097295437666322285}
+  - component: {fileID: 9063007394334626975}
+  - component: {fileID: 6155244416294042240}
+  m_Layer: 0
+  m_Name: Animacion Hurt
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &9018126351075228740
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5657870936872980737}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 3.8899994, y: -13.790001, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3133034370367609054}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3989254518920931370
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5657870936872980737}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73479dbf117b6492da42a128c1929648, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatorForObject
+  Utilidad: Hurt Derecha
+  frames:
+  - {fileID: -1735182937967553005, guid: f2d7af8d92c056e88bf6a6654c6f235f, type: 3}
+  - {fileID: 541817827067384566, guid: f2d7af8d92c056e88bf6a6654c6f235f, type: 3}
+  - {fileID: -4161808206530691930, guid: f2d7af8d92c056e88bf6a6654c6f235f, type: 3}
+  - {fileID: 2636601484013375379, guid: f2d7af8d92c056e88bf6a6654c6f235f, type: 3}
+  - {fileID: -5329123816528901940, guid: f2d7af8d92c056e88bf6a6654c6f235f, type: 3}
+  TiempoPorsegundo: 8
+  SeRepite: 1
+  TiempoEnELQueTerminaraTimerSR: 0
+  TieneDisparador: 1
+  Disparador: 0
+  spriteRenderer: {fileID: 0}
+  conclusion: 0
+  PosicionDelSprite: 0
+--- !u!114 &2097295437666322285
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5657870936872980737}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73479dbf117b6492da42a128c1929648, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatorForObject
+  Utilidad: Hurt izquierda
+  frames:
+  - {fileID: -1374669418345232218, guid: f2d7af8d92c056e88bf6a6654c6f235f, type: 3}
+  - {fileID: 4086306304813737772, guid: f2d7af8d92c056e88bf6a6654c6f235f, type: 3}
+  - {fileID: -4665503713460747705, guid: f2d7af8d92c056e88bf6a6654c6f235f, type: 3}
+  - {fileID: -4349673217912939732, guid: f2d7af8d92c056e88bf6a6654c6f235f, type: 3}
+  - {fileID: -5988227375055372457, guid: f2d7af8d92c056e88bf6a6654c6f235f, type: 3}
+  TiempoPorsegundo: 8
+  SeRepite: 1
+  TiempoEnELQueTerminaraTimerSR: 3
+  TieneDisparador: 1
+  Disparador: 0
+  spriteRenderer: {fileID: 0}
+  conclusion: 0
+  PosicionDelSprite: 0
+--- !u!114 &9063007394334626975
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5657870936872980737}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73479dbf117b6492da42a128c1929648, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatorForObject
+  Utilidad: Hurt Arriba
+  frames:
+  - {fileID: -808057898856366215, guid: f2d7af8d92c056e88bf6a6654c6f235f, type: 3}
+  - {fileID: 5458750978069340225, guid: f2d7af8d92c056e88bf6a6654c6f235f, type: 3}
+  - {fileID: -134798883843739912, guid: f2d7af8d92c056e88bf6a6654c6f235f, type: 3}
+  - {fileID: 8565455377096175539, guid: f2d7af8d92c056e88bf6a6654c6f235f, type: 3}
+  - {fileID: -6175066695587818177, guid: f2d7af8d92c056e88bf6a6654c6f235f, type: 3}
+  TiempoPorsegundo: 8
+  SeRepite: 1
+  TiempoEnELQueTerminaraTimerSR: 3
+  TieneDisparador: 1
+  Disparador: 0
+  spriteRenderer: {fileID: 0}
+  conclusion: 0
+  PosicionDelSprite: 0
+--- !u!114 &6155244416294042240
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5657870936872980737}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73479dbf117b6492da42a128c1929648, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatorForObject
+  Utilidad: Hurt Abajo
+  frames:
+  - {fileID: 4150131102387930873, guid: f2d7af8d92c056e88bf6a6654c6f235f, type: 3}
+  - {fileID: -6032177522645644260, guid: f2d7af8d92c056e88bf6a6654c6f235f, type: 3}
+  - {fileID: 7557639331216906227, guid: f2d7af8d92c056e88bf6a6654c6f235f, type: 3}
+  - {fileID: 2809742364367671764, guid: f2d7af8d92c056e88bf6a6654c6f235f, type: 3}
+  - {fileID: -4843411487291580986, guid: f2d7af8d92c056e88bf6a6654c6f235f, type: 3}
+  TiempoPorsegundo: 8
+  SeRepite: 1
+  TiempoEnELQueTerminaraTimerSR: 3
+  TieneDisparador: 1
+  Disparador: 0
+  spriteRenderer: {fileID: 0}
+  conclusion: 0
+  PosicionDelSprite: 0
 --- !u!1 &7855572903625174859
 GameObject:
   m_ObjectHideFlags: 0
@@ -249,7 +907,6 @@ GameObject:
   - component: {fileID: 5320121035818708102}
   - component: {fileID: 6848994585306681748}
   - component: {fileID: 4761301221918798948}
-  - component: {fileID: 6039065460048454979}
   - component: {fileID: 4571676404967656604}
   - component: {fileID: 4721420545664542963}
   - component: {fileID: 3032529371830526245}
@@ -347,41 +1004,6 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 1
   m_Constraints: 4
---- !u!114 &6039065460048454979
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7855572903625174859}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f620a61ac44d79f4ebe94c955e83f902, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Animaciones
-  idle: {fileID: 2800000, guid: 84efa2ef0e1a88856a61e9d57cf487f3, type: 3}
-  walk: {fileID: 2800000, guid: 36fc8440e546a1711b614b9ac16cc613, type: 3}
-  run: {fileID: 2800000, guid: ede29069e5a139b8ca003162e1578ebd, type: 3}
-  jump: {fileID: 0}
-  hurt: {fileID: 2800000, guid: f2d7af8d92c056e88bf6a6654c6f235f, type: 3}
-  death: {fileID: 2800000, guid: cc50b9e6ab37455f8b56cfb3950a9fe6, type: 3}
-  spriteRenderer: {fileID: 4982149109521810481}
-  frameWidth: 64
-  frameHeight: 64
-  pixelsPerUnit: 16
-  cuadrosCuadrados: 1
-  filasDeLaHoja: 4
-  leerTecladoDirecto: 0
-  idleFPS: 5
-  walkFPS: 10
-  runFPS: 14
-  jumpFPS: 10
-  hurtFPS: 10
-  deathFPS: 8
-  filaAbajo: 0
-  filaArriba: 3
-  filaIzquierda: 1
-  filaDerecha: 2
 --- !u!114 &4571676404967656604
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -395,8 +1017,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ReproducirseAlMorir
   Data: {fileID: 0}
-  PrefabDelSlime: {fileID: 7855572903625174859}
   enemigoScript: {fileID: 0}
+  PrefabDelSlime: {fileID: 7855572903625174859}
   CantidadDeSlimesPorEtapa: 
   Etapa: 0
   Dispersion: 0.5
@@ -418,6 +1040,7 @@ MonoBehaviour:
   vida: 0
   strenght: 0
   defense: 0
+  speed: 0
 --- !u!114 &3032529371830526245
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -524,6 +1147,7 @@ MonoBehaviour:
   enemieDataInstancia: {fileID: 11400000, guid: e6e276a5ad2be789aabd28bc11cb8065, type: 2}
   player: {fileID: 0}
   playerScript: {fileID: 0}
+  animatorController: {fileID: 0}
   cooldownAtaqueActual: 0
   IsDead: 0
 --- !u!1 &8188926173629406322
@@ -668,6 +1292,161 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 729cdaa7baefc4907aec2f2dcf13be1e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DejarAljugador
+--- !u!1 &9016201021063325325
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6106942799665441313}
+  - component: {fileID: 5761642259221559910}
+  - component: {fileID: 7066821026482465545}
+  - component: {fileID: 5338538427527252932}
+  - component: {fileID: 3551606972379678074}
+  m_Layer: 0
+  m_Name: 'Animacion Movimiento '
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6106942799665441313
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9016201021063325325}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 3.8899994, y: -13.790001, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3133034370367609054}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5761642259221559910
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9016201021063325325}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73479dbf117b6492da42a128c1929648, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatorForObject
+  Utilidad: Abajo
+  frames:
+  - {fileID: 2051390839979909607, guid: 36fc8440e546a1711b614b9ac16cc613, type: 3}
+  - {fileID: 1456732717432348426, guid: 36fc8440e546a1711b614b9ac16cc613, type: 3}
+  - {fileID: -1368337682737433766, guid: 36fc8440e546a1711b614b9ac16cc613, type: 3}
+  - {fileID: -3941563130397511619, guid: 36fc8440e546a1711b614b9ac16cc613, type: 3}
+  - {fileID: -2785942695855110068, guid: 36fc8440e546a1711b614b9ac16cc613, type: 3}
+  - {fileID: 8393860703312897000, guid: 36fc8440e546a1711b614b9ac16cc613, type: 3}
+  - {fileID: 8400782237867465121, guid: 36fc8440e546a1711b614b9ac16cc613, type: 3}
+  - {fileID: 5383203736120165232, guid: 36fc8440e546a1711b614b9ac16cc613, type: 3}
+  TiempoPorsegundo: 3
+  SeRepite: 1
+  TiempoEnELQueTerminaraTimerSR: 3
+  TieneDisparador: 1
+  Disparador: 0
+  spriteRenderer: {fileID: 0}
+  conclusion: 0
+  PosicionDelSprite: 0
+--- !u!114 &7066821026482465545
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9016201021063325325}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73479dbf117b6492da42a128c1929648, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatorForObject
+  Utilidad: Arriba
+  frames:
+  - {fileID: 1259992097025691779, guid: 36fc8440e546a1711b614b9ac16cc613, type: 3}
+  - {fileID: -6307134850798749720, guid: 36fc8440e546a1711b614b9ac16cc613, type: 3}
+  - {fileID: -3904819533013203884, guid: 36fc8440e546a1711b614b9ac16cc613, type: 3}
+  - {fileID: 4415797267642914707, guid: 36fc8440e546a1711b614b9ac16cc613, type: 3}
+  - {fileID: -975139363741669604, guid: 36fc8440e546a1711b614b9ac16cc613, type: 3}
+  - {fileID: 5801844060154622081, guid: 36fc8440e546a1711b614b9ac16cc613, type: 3}
+  - {fileID: -3130349998241562096, guid: 36fc8440e546a1711b614b9ac16cc613, type: 3}
+  - {fileID: 3685217602800625034, guid: 36fc8440e546a1711b614b9ac16cc613, type: 3}
+  TiempoPorsegundo: 3
+  SeRepite: 1
+  TiempoEnELQueTerminaraTimerSR: 3
+  TieneDisparador: 1
+  Disparador: 0
+  spriteRenderer: {fileID: 0}
+  conclusion: 0
+  PosicionDelSprite: 0
+--- !u!114 &5338538427527252932
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9016201021063325325}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73479dbf117b6492da42a128c1929648, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatorForObject
+  Utilidad: Izquierda
+  frames:
+  - {fileID: 53381439761263491, guid: 36fc8440e546a1711b614b9ac16cc613, type: 3}
+  - {fileID: -3048031158269970241, guid: 36fc8440e546a1711b614b9ac16cc613, type: 3}
+  - {fileID: 3735883065590068423, guid: 36fc8440e546a1711b614b9ac16cc613, type: 3}
+  - {fileID: 8709448510547161009, guid: 36fc8440e546a1711b614b9ac16cc613, type: 3}
+  - {fileID: -7574812076774798203, guid: 36fc8440e546a1711b614b9ac16cc613, type: 3}
+  - {fileID: 1119490523275083047, guid: 36fc8440e546a1711b614b9ac16cc613, type: 3}
+  - {fileID: 7984063116290948186, guid: 36fc8440e546a1711b614b9ac16cc613, type: 3}
+  - {fileID: -8744871182795621088, guid: 36fc8440e546a1711b614b9ac16cc613, type: 3}
+  TiempoPorsegundo: 3
+  SeRepite: 1
+  TiempoEnELQueTerminaraTimerSR: 3
+  TieneDisparador: 1
+  Disparador: 0
+  spriteRenderer: {fileID: 0}
+  conclusion: 0
+  PosicionDelSprite: 0
+--- !u!114 &3551606972379678074
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9016201021063325325}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73479dbf117b6492da42a128c1929648, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatorForObject
+  Utilidad: Derecha
+  frames:
+  - {fileID: -6025992906910566677, guid: 36fc8440e546a1711b614b9ac16cc613, type: 3}
+  - {fileID: 4457194052284763315, guid: 36fc8440e546a1711b614b9ac16cc613, type: 3}
+  - {fileID: -886665788352567412, guid: 36fc8440e546a1711b614b9ac16cc613, type: 3}
+  - {fileID: -2174168564782830028, guid: 36fc8440e546a1711b614b9ac16cc613, type: 3}
+  - {fileID: 7091643950661604959, guid: 36fc8440e546a1711b614b9ac16cc613, type: 3}
+  - {fileID: -7538368042524047462, guid: 36fc8440e546a1711b614b9ac16cc613, type: 3}
+  - {fileID: -1438329392875396204, guid: 36fc8440e546a1711b614b9ac16cc613, type: 3}
+  - {fileID: -4889129699545667788, guid: 36fc8440e546a1711b614b9ac16cc613, type: 3}
+  TiempoPorsegundo: 3
+  SeRepite: 1
+  TiempoEnELQueTerminaraTimerSR: 3
+  TieneDisparador: 1
+  Disparador: 0
+  spriteRenderer: {fileID: 0}
+  conclusion: 0
+  PosicionDelSprite: 0
 --- !u!1001 &1019326393504135622
 PrefabInstance:
   m_ObjectHideFlags: 0

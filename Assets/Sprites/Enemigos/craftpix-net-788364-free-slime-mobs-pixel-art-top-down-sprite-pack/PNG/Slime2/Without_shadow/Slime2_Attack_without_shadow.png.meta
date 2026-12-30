@@ -413,11 +413,24 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_0
+      name: Slime2_Attack_without_shadow_6
       rect:
         serializedVersion: 2
         x: 401
@@ -425,7 +438,7 @@ TextureImporter:
         width: 31
         height: 32
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -439,15 +452,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_1
+      name: Slime2_Attack_without_shadow_7
       rect:
         serializedVersion: 2
-        x: 468
-        y: 208
-        width: 30
-        height: 32
+        x: 462
+        y: 206
+        width: 36
+        height: 34
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -461,95 +474,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_2
-      rect:
-        serializedVersion: 2
-        x: 531
-        y: 231
-        width: 7
-        height: 8
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 8a2cf59564aeb8f20800000000000000
-      internalID: 3426089529413452456
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_3
-      rect:
-        serializedVersion: 2
-        x: 541
-        y: 236
-        width: 11
-        height: 8
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: b1252b17d91ad80a0800000000000000
-      internalID: -6877663358335430117
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_4
-      rect:
-        serializedVersion: 2
-        x: 595
-        y: 234
-        width: 6
-        height: 6
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 43c43778f2b621370800000000000000
-      internalID: 8291807715822619700
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_5
-      rect:
-        serializedVersion: 2
-        x: 607
-        y: 239
-        width: 8
-        height: 6
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: c9ec850ebc54520f0800000000000000
-      internalID: -1142430188523958628
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_6
+      name: Slime2_Attack_without_shadow_10
       rect:
         serializedVersion: 2
         x: 651
@@ -557,7 +482,7 @@ TextureImporter:
         width: 43
         height: 37
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -571,7 +496,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_7
+      name: Slime2_Attack_without_shadow_0
       rect:
         serializedVersion: 2
         x: 21
@@ -579,7 +504,7 @@ TextureImporter:
         width: 25
         height: 18
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -593,7 +518,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_8
+      name: Slime2_Attack_without_shadow_3
       rect:
         serializedVersion: 2
         x: 214
@@ -601,7 +526,7 @@ TextureImporter:
         width: 20
         height: 19
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -615,7 +540,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_9
+      name: Slime2_Attack_without_shadow_4
       rect:
         serializedVersion: 2
         x: 276
@@ -623,7 +548,7 @@ TextureImporter:
         width: 25
         height: 23
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -637,7 +562,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_10
+      name: Slime2_Attack_without_shadow_5
       rect:
         serializedVersion: 2
         x: 338
@@ -645,7 +570,7 @@ TextureImporter:
         width: 29
         height: 25
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -659,37 +584,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_11
+      name: Slime2_Attack_without_shadow_8
       rect:
         serializedVersion: 2
         x: 525
-        y: 225
-        width: 6
-        height: 8
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: e309c60948a442f90800000000000000
-      internalID: -6979371589298253762
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_12
-      rect:
-        serializedVersion: 2
-        x: 527
         y: 205
-        width: 35
-        height: 29
+        width: 39
+        height: 39
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -703,81 +606,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_13
-      rect:
-        serializedVersion: 2
-        x: 536
-        y: 229
-        width: 9
-        height: 8
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 0634756df12583d90800000000000000
-      internalID: -7117848914365562016
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_14
-      rect:
-        serializedVersion: 2
-        x: 557
-        y: 227
-        width: 7
-        height: 9
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 9006a445d02e58670800000000000000
-      internalID: 8540480815254626313
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_15
+      name: Slime2_Attack_without_shadow_9
       rect:
         serializedVersion: 2
         x: 588
-        y: 229
-        width: 7
-        height: 6
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 3e459ae56ecb4ff20800000000000000
-      internalID: 3455594511716668643
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_16
-      rect:
-        serializedVersion: 2
-        x: 596
         y: 213
-        width: 30
-        height: 22
+        width: 41
+        height: 32
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -791,73 +628,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_17
-      rect:
-        serializedVersion: 2
-        x: 601
-        y: 232
-        width: 6
-        height: 6
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 6eea2380268acb1d0800000000000000
-      internalID: -3333604485163208986
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_18
-      rect:
-        serializedVersion: 2
-        x: 609
-        y: 227
-        width: 7
-        height: 8
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: e4d8cea01fa6d8690800000000000000
-      internalID: -7598299412801221298
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_19
-      rect:
-        serializedVersion: 2
-        x: 623
-        y: 231
-        width: 6
-        height: 6
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 6eee1117ee6a97e90800000000000000
-      internalID: -7027402200505520410
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_20
+      name: Slime2_Attack_without_shadow_1
       rect:
         serializedVersion: 2
         x: 86
@@ -865,7 +636,7 @@ TextureImporter:
         width: 23
         height: 14
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -879,7 +650,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_21
+      name: Slime2_Attack_without_shadow_2
       rect:
         serializedVersion: 2
         x: 151
@@ -887,7 +658,7 @@ TextureImporter:
         width: 20
         height: 11
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -901,117 +672,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_22
-      rect:
-        serializedVersion: 2
-        x: 462
-        y: 221
-        width: 8
-        height: 10
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 7d201d6e3c7290490800000000000000
-      internalID: -7779643158961257769
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_23
-      rect:
-        serializedVersion: 2
-        x: 464
-        y: 211
-        width: 8
-        height: 8
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: cc737ef4f9d657e60800000000000000
-      internalID: 7959388447455000524
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_24
-      rect:
-        serializedVersion: 2
-        x: 468
-        y: 206
-        width: 7
-        height: 6
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 1bf41ae2342536020800000000000000
-      internalID: 2333799480406658993
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_25
-      rect:
-        serializedVersion: 2
-        x: 474
-        y: 206
-        width: 9
-        height: 6
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 9ad5ee536d342b270800000000000000
-      internalID: 8264742853485157801
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_26
-      rect:
-        serializedVersion: 2
-        x: 594
-        y: 212
-        width: 9
-        height: 8
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 5648adf8159164530800000000000000
-      internalID: 3838783570476434533
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_27
+      name: Slime2_Attack_without_shadow_17
       rect:
         serializedVersion: 2
         x: 397
@@ -1019,7 +680,7 @@ TextureImporter:
         width: 35
         height: 29
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1033,15 +694,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_28
+      name: Slime2_Attack_without_shadow_18
       rect:
         serializedVersion: 2
         x: 463
         y: 145
-        width: 35
+        width: 36
         height: 31
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1055,95 +716,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_29
-      rect:
-        serializedVersion: 2
-        x: 537
-        y: 172
-        width: 11
-        height: 8
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 6073681cacac0b1d0800000000000000
-      internalID: -3336944351702534394
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_30
-      rect:
-        serializedVersion: 2
-        x: 551
-        y: 167
-        width: 7
-        height: 8
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: b05b08fe4046d2570800000000000000
-      internalID: 8443514848750384395
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_31
-      rect:
-        serializedVersion: 2
-        x: 602
-        y: 175
-        width: 8
-        height: 6
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 6d1b602878ff1cda0800000000000000
-      internalID: -5926174677175717418
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_32
-      rect:
-        serializedVersion: 2
-        x: 616
-        y: 170
-        width: 6
-        height: 6
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 998600090f0c963b0800000000000000
-      internalID: -5518667728925202279
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_33
+      name: Slime2_Attack_without_shadow_21
       rect:
         serializedVersion: 2
         x: 651
@@ -1151,7 +724,7 @@ TextureImporter:
         width: 43
         height: 37
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1165,7 +738,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_34
+      name: Slime2_Attack_without_shadow_11
       rect:
         serializedVersion: 2
         x: 19
@@ -1173,7 +746,7 @@ TextureImporter:
         width: 25
         height: 18
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1187,7 +760,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_35
+      name: Slime2_Attack_without_shadow_14
       rect:
         serializedVersion: 2
         x: 215
@@ -1195,7 +768,7 @@ TextureImporter:
         width: 20
         height: 19
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1209,7 +782,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_36
+      name: Slime2_Attack_without_shadow_15
       rect:
         serializedVersion: 2
         x: 276
@@ -1217,7 +790,7 @@ TextureImporter:
         width: 25
         height: 23
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1231,7 +804,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_37
+      name: Slime2_Attack_without_shadow_16
       rect:
         serializedVersion: 2
         x: 338
@@ -1239,7 +812,7 @@ TextureImporter:
         width: 29
         height: 25
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1253,37 +826,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_38
-      rect:
-        serializedVersion: 2
-        x: 525
-        y: 163
-        width: 7
-        height: 9
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 4a1f3038e976fe120800000000000000
-      internalID: 2445287053186036132
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_39
+      name: Slime2_Attack_without_shadow_19
       rect:
         serializedVersion: 2
         x: 525
         y: 143
         width: 38
-        height: 27
+        height: 37
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1297,81 +848,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_40
-      rect:
-        serializedVersion: 2
-        x: 544
-        y: 165
-        width: 9
-        height: 8
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 9afd5121785490f80800000000000000
-      internalID: -8139898405069135959
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_41
-      rect:
-        serializedVersion: 2
-        x: 558
-        y: 161
-        width: 6
-        height: 8
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 1a2e92ce5677b5610800000000000000
-      internalID: 1611012571352654497
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_42
+      name: Slime2_Attack_without_shadow_20
       rect:
         serializedVersion: 2
         x: 588
-        y: 167
-        width: 6
-        height: 6
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 1751f7de130904bc0800000000000000
-      internalID: -3800879541388372623
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_43
-      rect:
-        serializedVersion: 2
-        x: 591
         y: 149
-        width: 30
-        height: 22
+        width: 40
+        height: 32
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1385,73 +870,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_44
-      rect:
-        serializedVersion: 2
-        x: 601
-        y: 163
-        width: 7
-        height: 8
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 68eca64a598e5a6f0800000000000000
-      internalID: -673876839815786874
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_45
-      rect:
-        serializedVersion: 2
-        x: 610
-        y: 168
-        width: 6
-        height: 6
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: ca2a336f122584c40800000000000000
-      internalID: 5496733651023667884
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_46
-      rect:
-        serializedVersion: 2
-        x: 622
-        y: 165
-        width: 7
-        height: 6
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 331d90893b3f3ee90800000000000000
-      internalID: -6997481443328143053
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_47
+      name: Slime2_Attack_without_shadow_12
       rect:
         serializedVersion: 2
         x: 84
@@ -1459,7 +878,7 @@ TextureImporter:
         width: 23
         height: 14
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1473,7 +892,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_48
+      name: Slime2_Attack_without_shadow_13
       rect:
         serializedVersion: 2
         x: 150
@@ -1481,7 +900,7 @@ TextureImporter:
         width: 20
         height: 11
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1495,81 +914,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_49
+      name: Slime2_Attack_without_shadow_29
       rect:
         serializedVersion: 2
-        x: 491
-        y: 157
-        width: 8
-        height: 10
+        x: 452
+        y: 78
+        width: 41
+        height: 34
       alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 4d27cf95a929a2aa0800000000000000
-      internalID: -6184969946607619372
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_50
-      rect:
-        serializedVersion: 2
-        x: 471
-        y: 145
-        width: 7
-        height: 6
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 640bece85ea397790800000000000000
-      internalID: -7531924144182611898
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_51
-      rect:
-        serializedVersion: 2
-        x: 614
-        y: 148
-        width: 9
-        height: 8
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 911170b757b744510800000000000000
-      internalID: 1532485517718262041
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_52
-      rect:
-        serializedVersion: 2
-        x: 460
-        y: 84
-        width: 33
-        height: 25
-      alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1583,161 +936,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_53
-      rect:
-        serializedVersion: 2
-        x: 471
-        y: 104
-        width: 10
-        height: 8
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: dd525e3b8988755f0800000000000000
-      internalID: -767995022008834595
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_54
-      rect:
-        serializedVersion: 2
-        x: 534
-        y: 107
-        width: 9
-        height: 7
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: c8df1d5d96c3121d0800000000000000
-      internalID: -3377351820294619764
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_55
-      rect:
-        serializedVersion: 2
-        x: 539
-        y: 101
-        width: 8
-        height: 8
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 202a866d6993ce3c0800000000000000
-      internalID: -4329021821804830206
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_56
-      rect:
-        serializedVersion: 2
-        x: 545
-        y: 101
-        width: 8
-        height: 11
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: ef7b94cbacec61460800000000000000
-      internalID: 7212179223418091518
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_57
-      rect:
-        serializedVersion: 2
-        x: 599
-        y: 109
-        width: 7
-        height: 6
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: a6e07434957254240800000000000000
-      internalID: 4775266244230581866
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_58
-      rect:
-        serializedVersion: 2
-        x: 603
-        y: 103
-        width: 7
-        height: 7
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 38fded680a1c20430800000000000000
-      internalID: 3747770735127355267
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_59
-      rect:
-        serializedVersion: 2
-        x: 611
-        y: 105
-        width: 7
-        height: 8
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 31a34b6aa1ee6a6b0800000000000000
-      internalID: -5285275314439308781
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_60
+      name: Slime2_Attack_without_shadow_32
       rect:
         serializedVersion: 2
         x: 648
@@ -1745,7 +944,7 @@ TextureImporter:
         width: 36
         height: 34
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1759,7 +958,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_61
+      name: Slime2_Attack_without_shadow_22
       rect:
         serializedVersion: 2
         x: 23
@@ -1767,7 +966,7 @@ TextureImporter:
         width: 19
         height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1781,7 +980,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_62
+      name: Slime2_Attack_without_shadow_25
       rect:
         serializedVersion: 2
         x: 214
@@ -1789,7 +988,7 @@ TextureImporter:
         width: 20
         height: 19
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1803,7 +1002,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_63
+      name: Slime2_Attack_without_shadow_26
       rect:
         serializedVersion: 2
         x: 275
@@ -1811,7 +1010,7 @@ TextureImporter:
         width: 25
         height: 23
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1825,7 +1024,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_64
+      name: Slime2_Attack_without_shadow_27
       rect:
         serializedVersion: 2
         x: 335
@@ -1833,7 +1032,7 @@ TextureImporter:
         width: 29
         height: 24
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1847,7 +1046,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_65
+      name: Slime2_Attack_without_shadow_28
       rect:
         serializedVersion: 2
         x: 389
@@ -1855,7 +1054,7 @@ TextureImporter:
         width: 39
         height: 30
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1869,37 +1068,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_66
+      name: Slime2_Attack_without_shadow_30
       rect:
         serializedVersion: 2
-        x: 527
-        y: 98
-        width: 13
-        height: 9
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: ed3dd35dc68541730800000000000000
-      internalID: 3968894396077560798
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_67
-      rect:
-        serializedVersion: 2
-        x: 529
+        x: 515
         y: 76
-        width: 30
-        height: 26
+        width: 44
+        height: 38
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1913,59 +1090,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_68
+      name: Slime2_Attack_without_shadow_31
       rect:
         serializedVersion: 2
-        x: 587
-        y: 94
-        width: 6
-        height: 7
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 06a55d2a5a5002120800000000000000
-      internalID: 2386914011465996896
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_69
-      rect:
-        serializedVersion: 2
-        x: 591
-        y: 101
-        width: 10
-        height: 7
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 23d6e9e57ea7f5f40800000000000000
-      internalID: 5719425185927294258
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_70
-      rect:
-        serializedVersion: 2
-        x: 592
+        x: 585
         y: 83
-        width: 27
-        height: 20
+        width: 34
+        height: 32
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1979,7 +1112,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_71
+      name: Slime2_Attack_without_shadow_23
       rect:
         serializedVersion: 2
         x: 87
@@ -1987,7 +1120,7 @@ TextureImporter:
         width: 19
         height: 13
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2001,7 +1134,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_72
+      name: Slime2_Attack_without_shadow_24
       rect:
         serializedVersion: 2
         x: 151
@@ -2009,7 +1142,7 @@ TextureImporter:
         width: 19
         height: 10
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2023,147 +1156,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_73
-      rect:
-        serializedVersion: 2
-        x: 452
-        y: 83
-        width: 10
-        height: 6
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 49470441903f59760800000000000000
-      internalID: 7464139177756488852
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_74
-      rect:
-        serializedVersion: 2
-        x: 515
-        y: 77
-        width: 16
-        height: 22
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 35075fd3dcf488bc0800000000000000
-      internalID: -3780684144251146157
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_75
-      rect:
-        serializedVersion: 2
-        x: 585
-        y: 84
-        width: 8
-        height: 10
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: f91e379ca9fcb2080800000000000000
-      internalID: -9211040349144489569
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_76
-      rect:
-        serializedVersion: 2
-        x: 456
-        y: 78
-        width: 6
-        height: 6
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 2dad956c156b4af10800000000000000
-      internalID: 2280147773692697298
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_77
-      rect:
-        serializedVersion: 2
-        x: 463
-        y: 77
-        width: 8
-        height: 7
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: b54679cb3a8ab1e10800000000000000
-      internalID: 2169513066706199643
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_78
-      rect:
-        serializedVersion: 2
-        x: 470
-        y: 78
-        width: 11
-        height: 7
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: f2d3bff3cee699120800000000000000
-      internalID: 2421088235653119279
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_79
+      name: Slime2_Attack_without_shadow_40
       rect:
         serializedVersion: 2
         x: 468
-        y: 20
-        width: 33
-        height: 25
+        y: 13
+        width: 41
+        height: 35
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2177,161 +1178,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_80
-      rect:
-        serializedVersion: 2
-        x: 480
-        y: 40
-        width: 10
-        height: 8
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: af64c4eb77da67df0800000000000000
-      internalID: -182768005056542982
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_81
-      rect:
-        serializedVersion: 2
-        x: 536
-        y: 37
-        width: 8
-        height: 11
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 8d40185187e928a20800000000000000
-      internalID: 3063184935159399640
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_82
-      rect:
-        serializedVersion: 2
-        x: 542
-        y: 37
-        width: 8
-        height: 8
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 2da00d6aefe59ed60800000000000000
-      internalID: 7919965867521084114
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_83
-      rect:
-        serializedVersion: 2
-        x: 546
-        y: 43
-        width: 9
-        height: 7
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: a6a1f3387b52f4fc0800000000000000
-      internalID: -3508544114587133334
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_84
-      rect:
-        serializedVersion: 2
-        x: 599
-        y: 41
-        width: 7
-        height: 8
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: c567648551ba47980800000000000000
-      internalID: -8542014485051312548
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_85
-      rect:
-        serializedVersion: 2
-        x: 607
-        y: 39
-        width: 7
-        height: 7
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: dd142a6bfe9b340b0800000000000000
-      internalID: -5745544260382211619
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_86
-      rect:
-        serializedVersion: 2
-        x: 611
-        y: 45
-        width: 7
-        height: 6
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 0e4713425d3809a00800000000000000
-      internalID: 761253288484107488
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_87
+      name: Slime2_Attack_without_shadow_43
       rect:
         serializedVersion: 2
         x: 661
@@ -2339,7 +1186,7 @@ TextureImporter:
         width: 36
         height: 34
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2353,7 +1200,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_88
+      name: Slime2_Attack_without_shadow_33
       rect:
         serializedVersion: 2
         x: 23
@@ -2361,7 +1208,7 @@ TextureImporter:
         width: 19
         height: 17
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2375,7 +1222,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_89
+      name: Slime2_Attack_without_shadow_36
       rect:
         serializedVersion: 2
         x: 215
@@ -2383,7 +1230,7 @@ TextureImporter:
         width: 20
         height: 19
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2397,7 +1244,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_90
+      name: Slime2_Attack_without_shadow_37
       rect:
         serializedVersion: 2
         x: 277
@@ -2405,7 +1252,7 @@ TextureImporter:
         width: 25
         height: 23
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2419,7 +1266,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_91
+      name: Slime2_Attack_without_shadow_38
       rect:
         serializedVersion: 2
         x: 341
@@ -2427,7 +1274,7 @@ TextureImporter:
         width: 29
         height: 24
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2441,7 +1288,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_92
+      name: Slime2_Attack_without_shadow_39
       rect:
         serializedVersion: 2
         x: 405
@@ -2449,7 +1296,7 @@ TextureImporter:
         width: 39
         height: 30
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2463,15 +1310,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_93
+      name: Slime2_Attack_without_shadow_41
       rect:
         serializedVersion: 2
         x: 530
         y: 12
-        width: 30
-        height: 26
+        width: 44
+        height: 38
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2485,37 +1332,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_94
-      rect:
-        serializedVersion: 2
-        x: 549
-        y: 34
-        width: 13
-        height: 9
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: c4526761a85b46960800000000000000
-      internalID: 7594394476340454732
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_95
+      name: Slime2_Attack_without_shadow_42
       rect:
         serializedVersion: 2
         x: 598
         y: 19
-        width: 27
-        height: 20
+        width: 34
+        height: 32
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2529,51 +1354,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_96
-      rect:
-        serializedVersion: 2
-        x: 616
-        y: 37
-        width: 10
-        height: 7
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 6c5eea5de379840d0800000000000000
-      internalID: -3438332019368598074
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_97
-      rect:
-        serializedVersion: 2
-        x: 624
-        y: 30
-        width: 6
-        height: 7
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 6e3c9eed8252725d0800000000000000
-      internalID: -3087458162070404122
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_98
+      name: Slime2_Attack_without_shadow_34
       rect:
         serializedVersion: 2
         x: 87
@@ -2581,7 +1362,7 @@ TextureImporter:
         width: 19
         height: 13
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2595,7 +1376,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_99
+      name: Slime2_Attack_without_shadow_35
       rect:
         serializedVersion: 2
         x: 151
@@ -2603,7 +1384,7 @@ TextureImporter:
         width: 19
         height: 10
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2616,143 +1397,11 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_100
-      rect:
-        serializedVersion: 2
-        x: 499
-        y: 19
-        width: 10
-        height: 6
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 564b53ffc885176a0800000000000000
-      internalID: -6453279428444834715
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_101
-      rect:
-        serializedVersion: 2
-        x: 558
-        y: 13
-        width: 16
-        height: 22
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 6ef45203d811f70e0800000000000000
-      internalID: -2270076389075628058
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_102
-      rect:
-        serializedVersion: 2
-        x: 624
-        y: 20
-        width: 8
-        height: 10
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 24c2c42f00e162d70800000000000000
-      internalID: 9017928293269908546
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_103
-      rect:
-        serializedVersion: 2
-        x: 480
-        y: 14
-        width: 11
-        height: 7
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: ea7e824270afff3b0800000000000000
-      internalID: -5476383713280858194
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_104
-      rect:
-        serializedVersion: 2
-        x: 490
-        y: 13
-        width: 8
-        height: 7
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 9dc98f7a91b32d0c0800000000000000
-      internalID: -4552511291939840807
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Slime2_Attack_without_shadow_105
-      rect:
-        serializedVersion: 2
-        x: 499
-        y: 14
-        width: 6
-        height: 6
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 5c8354eed55d41240800000000000000
-      internalID: 4761665305443645637
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
     outline: []
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 27174647d8e536cebb761ddffe3eb5fa
     internalID: 0
     vertices: []
     indices: 
@@ -2762,61 +1411,58 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Slime2_Attack_without_shadow_0: -8577285628273231932
-      Slime2_Attack_without_shadow_1: -7655068122445564318
-      Slime2_Attack_without_shadow_10: 1743089491660820997
+      Slime2_Attack_without_shadow_0: -4388826163477882752
+      Slime2_Attack_without_shadow_1: -3990562038019573670
+      Slime2_Attack_without_shadow_10: 7709279549302026722
       Slime2_Attack_without_shadow_100: -6453279428444834715
       Slime2_Attack_without_shadow_101: -2270076389075628058
       Slime2_Attack_without_shadow_102: 9017928293269908546
       Slime2_Attack_without_shadow_103: -5476383713280858194
       Slime2_Attack_without_shadow_104: -4552511291939840807
       Slime2_Attack_without_shadow_105: 4761665305443645637
-      Slime2_Attack_without_shadow_11: -6979371589298253762
-      Slime2_Attack_without_shadow_12: 872363820362108011
-      Slime2_Attack_without_shadow_13: -7117848914365562016
-      Slime2_Attack_without_shadow_14: 8540480815254626313
-      Slime2_Attack_without_shadow_15: 3455594511716668643
-      Slime2_Attack_without_shadow_16: -2393915162364559413
-      Slime2_Attack_without_shadow_17: -3333604485163208986
-      Slime2_Attack_without_shadow_18: -7598299412801221298
-      Slime2_Attack_without_shadow_19: -7027402200505520410
-      Slime2_Attack_without_shadow_2: 3426089529413452456
-      Slime2_Attack_without_shadow_20: -3990562038019573670
-      Slime2_Attack_without_shadow_21: 9155110848434423196
-      Slime2_Attack_without_shadow_22: -7779643158961257769
-      Slime2_Attack_without_shadow_23: 7959388447455000524
-      Slime2_Attack_without_shadow_24: 2333799480406658993
-      Slime2_Attack_without_shadow_25: 8264742853485157801
-      Slime2_Attack_without_shadow_26: 3838783570476434533
-      Slime2_Attack_without_shadow_27: 5556707338666837504
-      Slime2_Attack_without_shadow_28: 9088108135323790887
-      Slime2_Attack_without_shadow_29: -3336944351702534394
-      Slime2_Attack_without_shadow_3: -6877663358335430117
-      Slime2_Attack_without_shadow_30: 8443514848750384395
-      Slime2_Attack_without_shadow_31: -5926174677175717418
-      Slime2_Attack_without_shadow_32: -5518667728925202279
-      Slime2_Attack_without_shadow_33: -11187717461677763
-      Slime2_Attack_without_shadow_34: -3396680086363086957
-      Slime2_Attack_without_shadow_35: -3841594478951902381
-      Slime2_Attack_without_shadow_36: 8668577000354140165
-      Slime2_Attack_without_shadow_37: 4403739773435187661
-      Slime2_Attack_without_shadow_38: 2445287053186036132
-      Slime2_Attack_without_shadow_39: 3870226848016502643
-      Slime2_Attack_without_shadow_4: 8291807715822619700
-      Slime2_Attack_without_shadow_40: -8139898405069135959
-      Slime2_Attack_without_shadow_41: 1611012571352654497
-      Slime2_Attack_without_shadow_42: -3800879541388372623
-      Slime2_Attack_without_shadow_43: 4946198926708572348
+      Slime2_Attack_without_shadow_11: -3396680086363086957
+      Slime2_Attack_without_shadow_12: -7276825228426877964
+      Slime2_Attack_without_shadow_13: -7225077988063868712
+      Slime2_Attack_without_shadow_14: -3841594478951902381
+      Slime2_Attack_without_shadow_15: 8668577000354140165
+      Slime2_Attack_without_shadow_16: 4403739773435187661
+      Slime2_Attack_without_shadow_17: 5556707338666837504
+      Slime2_Attack_without_shadow_18: 9088108135323790887
+      Slime2_Attack_without_shadow_19: 3870226848016502643
+      Slime2_Attack_without_shadow_2: 9155110848434423196
+      Slime2_Attack_without_shadow_20: 4946198926708572348
+      Slime2_Attack_without_shadow_21: -11187717461677763
+      Slime2_Attack_without_shadow_22: -1106125587861765920
+      Slime2_Attack_without_shadow_23: -2359001507470089062
+      Slime2_Attack_without_shadow_24: 3868548120541543685
+      Slime2_Attack_without_shadow_25: -882004628543599549
+      Slime2_Attack_without_shadow_26: -929257266658358511
+      Slime2_Attack_without_shadow_27: -1865134232885269087
+      Slime2_Attack_without_shadow_28: -5645317762793451829
+      Slime2_Attack_without_shadow_29: -7347363242338060950
+      Slime2_Attack_without_shadow_3: -7401493870022589568
+      Slime2_Attack_without_shadow_30: 4615640967821113411
+      Slime2_Attack_without_shadow_31: 8197924495178515188
+      Slime2_Attack_without_shadow_32: 1513508001596828651
+      Slime2_Attack_without_shadow_33: 2978453021248009416
+      Slime2_Attack_without_shadow_34: -5788192633447936989
+      Slime2_Attack_without_shadow_35: -2113507351588821152
+      Slime2_Attack_without_shadow_36: 976766905980087156
+      Slime2_Attack_without_shadow_37: -8795126036071418128
+      Slime2_Attack_without_shadow_38: -8912395760992912731
+      Slime2_Attack_without_shadow_39: -986977031752518574
+      Slime2_Attack_without_shadow_4: 7698391607049630212
+      Slime2_Attack_without_shadow_40: 5761491604924967550
+      Slime2_Attack_without_shadow_41: 66891915233687665
+      Slime2_Attack_without_shadow_42: 1909058246932571376
+      Slime2_Attack_without_shadow_43: 845589230501468346
       Slime2_Attack_without_shadow_44: -673876839815786874
       Slime2_Attack_without_shadow_45: 5496733651023667884
       Slime2_Attack_without_shadow_46: -6997481443328143053
-      Slime2_Attack_without_shadow_47: -7276825228426877964
-      Slime2_Attack_without_shadow_48: -7225077988063868712
       Slime2_Attack_without_shadow_49: -6184969946607619372
-      Slime2_Attack_without_shadow_5: -1142430188523958628
+      Slime2_Attack_without_shadow_5: 1743089491660820997
       Slime2_Attack_without_shadow_50: -7531924144182611898
       Slime2_Attack_without_shadow_51: 1532485517718262041
-      Slime2_Attack_without_shadow_52: -7347363242338060950
       Slime2_Attack_without_shadow_53: -767995022008834595
       Slime2_Attack_without_shadow_54: -3377351820294619764
       Slime2_Attack_without_shadow_55: -4329021821804830206
@@ -2824,29 +1470,18 @@ TextureImporter:
       Slime2_Attack_without_shadow_57: 4775266244230581866
       Slime2_Attack_without_shadow_58: 3747770735127355267
       Slime2_Attack_without_shadow_59: -5285275314439308781
-      Slime2_Attack_without_shadow_6: 7709279549302026722
-      Slime2_Attack_without_shadow_60: 1513508001596828651
-      Slime2_Attack_without_shadow_61: -1106125587861765920
-      Slime2_Attack_without_shadow_62: -882004628543599549
-      Slime2_Attack_without_shadow_63: -929257266658358511
-      Slime2_Attack_without_shadow_64: -1865134232885269087
-      Slime2_Attack_without_shadow_65: -5645317762793451829
+      Slime2_Attack_without_shadow_6: -8577285628273231932
       Slime2_Attack_without_shadow_66: 3968894396077560798
-      Slime2_Attack_without_shadow_67: 4615640967821113411
       Slime2_Attack_without_shadow_68: 2386914011465996896
       Slime2_Attack_without_shadow_69: 5719425185927294258
-      Slime2_Attack_without_shadow_7: -4388826163477882752
-      Slime2_Attack_without_shadow_70: 8197924495178515188
-      Slime2_Attack_without_shadow_71: -2359001507470089062
-      Slime2_Attack_without_shadow_72: 3868548120541543685
+      Slime2_Attack_without_shadow_7: -7655068122445564318
       Slime2_Attack_without_shadow_73: 7464139177756488852
       Slime2_Attack_without_shadow_74: -3780684144251146157
       Slime2_Attack_without_shadow_75: -9211040349144489569
       Slime2_Attack_without_shadow_76: 2280147773692697298
       Slime2_Attack_without_shadow_77: 2169513066706199643
       Slime2_Attack_without_shadow_78: 2421088235653119279
-      Slime2_Attack_without_shadow_79: 5761491604924967550
-      Slime2_Attack_without_shadow_8: -7401493870022589568
+      Slime2_Attack_without_shadow_8: 872363820362108011
       Slime2_Attack_without_shadow_80: -182768005056542982
       Slime2_Attack_without_shadow_81: 3063184935159399640
       Slime2_Attack_without_shadow_82: 7919965867521084114
@@ -2854,20 +1489,10 @@ TextureImporter:
       Slime2_Attack_without_shadow_84: -8542014485051312548
       Slime2_Attack_without_shadow_85: -5745544260382211619
       Slime2_Attack_without_shadow_86: 761253288484107488
-      Slime2_Attack_without_shadow_87: 845589230501468346
-      Slime2_Attack_without_shadow_88: 2978453021248009416
-      Slime2_Attack_without_shadow_89: 976766905980087156
-      Slime2_Attack_without_shadow_9: 7698391607049630212
-      Slime2_Attack_without_shadow_90: -8795126036071418128
-      Slime2_Attack_without_shadow_91: -8912395760992912731
-      Slime2_Attack_without_shadow_92: -986977031752518574
-      Slime2_Attack_without_shadow_93: 66891915233687665
+      Slime2_Attack_without_shadow_9: -2393915162364559413
       Slime2_Attack_without_shadow_94: 7594394476340454732
-      Slime2_Attack_without_shadow_95: 1909058246932571376
       Slime2_Attack_without_shadow_96: -3438332019368598074
       Slime2_Attack_without_shadow_97: -3087458162070404122
-      Slime2_Attack_without_shadow_98: -5788192633447936989
-      Slime2_Attack_without_shadow_99: -2113507351588821152
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
