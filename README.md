@@ -120,6 +120,8 @@ These editor tools, integrated into Unity, facilitate the configuration of the w
 
 ## Jocksand (jocksand)
 Jocksand initially worked on a movement script, which was discarded after about 3 hours in favor of a script by Mauricio Lacayo, which is the one that has remained in use to this day. I was in charge of programming the player's base, simply something that contained their health, level, and some abilities. I was also in charge of creating the weapon. Some of the things I did:
+
+### Main Scripts
 * Characters.cs
 * Attack.cs (later deleted because I didn't like how the damage was handled)
 * mainCharacter.cs
@@ -134,6 +136,17 @@ Jocksand initially worked on a movement script, which was discarded after about 
 * **Chests:** There's also a script for chests; it works, but it's not It's implemented in the pre-alpha. You can leave items stored there and ev
 * **Waves:** I created a script that would trigger enemy spawns when the player stepped on a specific area. Once the initial enemies were defeated, the number of enemies would gradually increase as the stage progressed. I believe Raul later modified this script for the final pre-alpha "waves" mode, scaling it up for a larger scope. Regardless, I built the foundational system, which I tested extensively in my own scene.
 * **Animator For Enemies:** `Animator For Enemies` is a script that was originally created by Raul, though it was left empty. Using his `Auto Animations` script as a foundation, I developed a system for enemy animations—covering death, attack, idle, taking damage, and movement. Not all of these animations have been implemented yet, but the ones for movement, attack, and death are ready. I’ve handled the animation setup for six enemies so far, and I’m currently working on three more. This was one of the most time-consuming tasks; each enemy could take anywhere from 30 to 40 minutes because Unity wasn't slicing the sprites correctly, forcing me to use the Sprite Editor to ensure they were cropped properly.
+* **LifeBar and XPBar Scripts:** I created a script for a health bar that fills up based on the character's current health; it relies on two images that I designed. I also created an XP bar for when the character levels up. Every individual enemy—regardless of type—grants a certain amount of XP to the player, ensuring a sense of progression.
+
+### Assets that i do
+* **Weapons:** Sword, two axes, shield (not implemented), bow (this took longer because I had to redo it—I was told it looked crooked—and I even added an animation for it, though I haven't implemented it yet; I will do so in a future version).
+* **The book of potions (grimoire):** I drew the book because it’s intended to be the place where you can craft potions; it’s not fully implemented yet, but for now, I’ve at least made it so you can view the recipes—I had to change the item system to build the inventory.
+* **Sprites of Bottles:** All potion sprites (empty flask, empty bottle, and the flasks and bottles for healing, speed, strength, and poisoning)
+* **Chest:** I created two sprites for two chests—one gold and one grayish—each with a closed version and an open version. They aren’t implemented in the pre-alpha yet, but that’s simply due to the timing of when we started working on the playable portion; the chests themselves have been fully functional for a while (including their underlying code, inventory storage, and so on).
+* **HealthBar / XPBar:** I created the XP and health bars in Lapse. Both have been implemented.
+* **Roof Tiles:** I created some blue roof tiles—which I even captured in a time-lapse—but since my friends didn't like them, I didn't even try to include them in the project.
+* **Barrel:** This was a sprite I made, but I later realized that we already had a barrel sprite among the free assets we’re using, so it ended up being discarded.
+* **Canteen:** I created a canteen sprite that wasn't used anyway; I don't think the sed script was even started.
 
 I also spent time creating prefabs based on the map tiles, so that Mauricio could build his procedural map—instantiating them or something along those lines. I created prefabs for trees, rocks, various objects, mushrooms, flowers, terrain features, and shrubs.
 
