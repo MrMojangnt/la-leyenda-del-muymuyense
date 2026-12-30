@@ -5,12 +5,13 @@
 This game is set in the Middle Ages, with the main character being a young man who must fight enemies. It's a 2D action RPG with survival mechanics, where the barrier of his world begins to break down and merge with strange realities, unleashing creatures like slimes, goblins, and others upon his once ordinary world.
 
 Currently, the project is in an early and incomplete stage, focused on validating core systems such as explanation, combat, map testing, and environmental mechanics. Future plans include expanding this universe with a structured story mode, greater narrative progression, and a memorable audiovisual conclusion.
-Team Members
-Raúl Castillo (AboutSquid)
-Mauricio Lacayo (MovingMouse09)
-William Hawkins (hawkins.william145)
-Jocksand Valladares (jocksand)
-Francisco Álvarez (Frank5ito)
+
+## Team Members
+* Raúl Castillo (AboutSquid) Github User: **AboutSquid**
+* Mauricio Lacayo (MovingMouse09) Github User: **lacayogallegosm-source**
+* William Hawkins (hawkins.william145) Github User: **xanderwilliam**
+* Jocksand Valladares (jocksand) Github User: **MrMojangnt**
+* Francisco Álvarez (Frank5ito) Github User: **Francisco Alvarez**
 
 ## How to Run the Game
 
@@ -29,14 +30,6 @@ Download the appropriate build for your operating system and extract its content
 2. Extract the compressed file.
 3. Locate the `Apple.app` application.
 4. Double-click the application to launch the game.
-
-
-
-
-
-
-
-
 
 ### Linux
 
@@ -57,16 +50,18 @@ chmod +x menu.x86_64
 - The game is currently in an early stage of development, so some features may be incomplete or contain bugs.
 
 ## Controls
-**Movement:** WASD or arrow keys
-* **Run:** Shift
-* **Crouch:** C
-* **Open/Close Large Map:** M
-* **Esc:** Close Map
-* **Open Inventory:** E
-* **Navigate Inventory:** I and P
-* **Open Quick Access:** Tab
+* **Movement:** `WASD` or arrow keys
+* **Run:** `Shift`
+* **Crouch:** `C`
+* **Open/Close Large Map:** `M`
+* **Close MiniMap:** `ESC`
+* **Open Inventory:** `E`
+* **Navigate Inventory:** `I` and `P`
+* **Open Quick Access:** `Tab`
+* **Rain (Only on Procedural Mode):** `L`
 
 ## Mauricio (MovingMouse09)
+I worked mainly on procedural world generation, exploration, atmospheric effects and character movement.
 ### Features
 * Infinite world divided into chunks that load and unload based on the player's position to prevent low FPS.
 
@@ -96,15 +91,32 @@ Preparation tool. From its context menu, "Create Infinite World," it generates t
 * **Automatic Borders**
 Draws grass borders over water and paths at runtime and blends neighboring biomes with scattered pixels. Creates its own tiles and tilemap, so nothing needs to be assigned. The radius field defines how far the borders are drawn around the player.
 
-* * **Collisions**
+* **Collisions**
 Adds collisions to objects based on their names. Trees only collide with their trunks, but you can pass behind the canopy. Rocks collide with their bases, and plateaus collide with their outlines. Bushes, mushrooms, flowers, and any floor decorations can be passed through.
 
 * **Movement**
 Controls the character: walk, run, crouch. Moves the 2D rigid body.
 
 * **Procedural Rain**
-
 Generates raindrops and splashes with particle systems, darkens the sky, and plays the sound if a clip is assigned. The intensity can be adjusted.
+
+* **Camera Tracking**
+The camera system features smooth tracking via CameraTracking2D, which uses SmoothDamp to follow the player (while idle).
+
+### Tools
+These editor tools, integrated into Unity, facilitate the configuration of the world and its prefabs.
+
+* **PrefabsSDeSprites** available via the "World" menu, allows for the conversion of individual PNG images—such as trees and stumps—into prefabs containing sprites.
+
+* **ConvertirSpritesATiles** (Convert Sprites to Tiles) enables the conversion of sprites into tile assets, while `VariarColorArboles` (Vary Tree Colors) allows for the application of color variations to trees, adding greater visual diversity to the environment.
+
+* **Ligthing System:** The lighting system includes the following components: LightingSystem2D, which manages the general lighting of the environment; EnvironmentLighting2D, which controls ambient lighting conditions; ShadowController2D, which handles object shadows; and FlickeringLight2D, which enables light-flickering effects to add greater realism and dynamism to the environment. LightingSystem2D, EnviromentLighting2D, ShadowController2D, FlickeringLight2D
+
+### Scripts that are not implemented
+* The stamina system (Resistencia , BarraResistencia) acts as a limiter for the character. Running consumes stamina per second, and it recovers faster when the player stays still and much faster when crouched. When it reaches zero, the player enters an exhausted state, moves slower, and can't run until they regain 30% of their stamina.
+* **Environment:** light, climate, and biomes
+* The biome system relies on BiomaDatos—an asset that stores the visual configuration for each biome, including color, saturation, contrast, vignette, bloom, fog, and ambient light. This asset must be placed on an object with a Collider2D component to determine how deep within a given zone the player is located. Meanwhile, EfectoBioma manages the gradual appearance and disappearance of particles, lightning, lights, and sounds specific to each zone. Finally, the Neutro asset defines the visual appearance of the environment when the player is outside of any defined biome (such as a forest, snowy area, etc.).
+* The camera system features smooth tracking via `SeguimientoCamara2D`, which uses `SmoothDamp` to follow the player. However, `ZoomCamara—a` system that allows for zooming the camera in or out using the mouse wheel or the + and - keys, complete with limits and smoothing—is yet to be implemented.
 
 ## Jocksand (jocksand)
 Jocksand initially worked on a movement script, which was discarded after about 3 hours in favor of a script by Mauricio Lacayo, which is the one that has remained in use to this day. I was in charge of programming the player's base, simply something that contained their health, level, and some abilities. I was also in charge of creating the weapon. Some of the things I did:
@@ -115,11 +127,15 @@ Jocksand initially worked on a movement script, which was discarded after about 
 * WeaponController.cs: I did everything related to weapons (weaponData, weapon sprites like a sword, two axes, and a bow). I made a projectile script so the arrow would have drop, and the longer you held the screen, the more powerful the shot.
 * Potions: I made a PotionController and PotionData. The potion could be drunk and had an effect on the player (healing, speed, strength, poison). I also drew each potion asset and the empty bottle. Later, because of the inventory system, it had to be excluded to fit properly, and the potions weren't fully implemented. But I have Devlogs and files are still in the repo.
 
-* Inventory: I made an inventory system, initially based on a vague idea like a Minecraft-style inventory. Later, my colleague Raul made an inventory asset of a bag-like shape, and I came up with the idea of ​​switching it with I and P. This is how it alternates; he did all the animation, I only created the logic. I had to make another scriptable object called ItemData to store any type of scriptable object that I planned to stack in the inventory. For now, there are only two working ones: WeaponData and PotionData.
+* **Inventory:** I made an inventory system, initially based on a vague idea like a Minecraft-style inventory. Later, my colleague Raul made an inventory asset of a bag-like shape, and I came up with the idea of ​​switching it with I and P. This is how it alternates; he did all the animation, I only created the logic. I had to make another scriptable object called ItemData to store any type of scriptable object that I planned to stack in the inventory. For now, there are only two working ones: WeaponData and PotionData.
 
-* Quick Access: I created a quick access menu (Raul drew the sprite; I did the logic). This allows you to equip armor (which isn't implemented, and there aren't any scripts for it yet). But you can equip it, and it validates that you can only equip one item that is allowed. You open it with Tab.
+* **Quick Access:** I created a quick access menu (Raul drew the sprite; I did the logic). This allows you to equip armor (which isn't implemented, and there aren't any scripts for it yet). But you can equip it, and it validates that you can only equip one item that is allowed. You open it with Tab.
 
-* Chests: There's also a script for chests; it works, but it's not It's implemented in the pre-alpha. You can leave items stored there and everything.
+* **Chests:** There's also a script for chests; it works, but it's not It's implemented in the pre-alpha. You can leave items stored there and ev
+* **Waves:** I created a script that would trigger enemy spawns when the player stepped on a specific area. Once the initial enemies were defeated, the number of enemies would gradually increase as the stage progressed. I believe Raul later modified this script for the final pre-alpha "waves" mode, scaling it up for a larger scope. Regardless, I built the foundational system, which I tested extensively in my own scene.
+* **Animator For Enemies:** `Animator For Enemies` is a script that was originally created by Raul, though it was left empty. Using his `Auto Animations` script as a foundation, I developed a system for enemy animations—covering death, attack, idle, taking damage, and movement. Not all of these animations have been implemented yet, but the ones for movement, attack, and death are ready. I’ve handled the animation setup for six enemies so far, and I’m currently working on three more. This was one of the most time-consuming tasks; each enemy could take anywhere from 30 to 40 minutes because Unity wasn't slicing the sprites correctly, forcing me to use the Sprite Editor to ensure they were cropped properly.
+
+I also spent time creating prefabs based on the map tiles, so that Mauricio could build his procedural map—instantiating them or something along those lines. I created prefabs for trees, rocks, various objects, mushrooms, flowers, terrain features, and shrubs.
 
 ## Raul (AboutSquid)
 
@@ -141,17 +157,17 @@ Since the project is still in an early stage of development, the natural disaste
 
 I also contributed significantly to building the map for the "Mauricio" scene (or the story mode, during playtesting)—adding more detail, shapes, layers, and environmental structure. For instance, I expanded and improved the town, shaped the river and lagoon, created forests with a greater depth of detail, and adjusted the overall size of the map.
 
-Architecture:
+### Architecture:
 
-*DirectorClima* (Weather Director) and *PerfilClima* (Weather Profile): These components orchestrate weather effects—managing transitions, wind direction/base intensity, timers, and global pauses. This prevents individual systems from independently determining the weather state; without this, environmental scripts could conflict with one another (for example, the wind system clashing with the hurricane system), which would degrade the gameplay experience and undermine the intended realistic feel.
+* *DirectorClima* (Weather Director) and *PerfilClima* (Weather Profile): These components orchestrate weather effects—managing transitions, wind direction/base intensity, timers, and global pauses. This prevents individual systems from independently determining the weather state; without this, environmental scripts could conflict with one another (for example, the wind system clashing with the hurricane system), which would degrade the gameplay experience and undermine the intended realistic feel.
 
-*CicloAtmosfera* (Atmospheric Cycle): This functions as a probability-based engine—effectively a "roulette" system. It includes mechanics such as penalties for repetition and defined incompatibilities between events, progressing through distinct phases: onset, peak, tapering off, and completion.
+* *CicloAtmosfera* (Atmospheric Cycle): This functions as a probability-based engine—effectively a "roulette" system. It includes mechanics such as penalties for repetition and defined incompatibilities between events, progressing through distinct phases: onset, peak, tapering off, and completion.
 
-*Medioambiente* (Environment): This system manages wind gusts, with parameters that allow for variation based on altitude or the presence of shelter. It also triggers camera shake during high-intensity wind events. The system is designed to be either manually triggered or to activate automatically; notably, it is restricted from running simultaneously with the *Sistemahuracan* (Hurricane System), as the latter includes its own independent wind-force logic. Hurricane System: This simulates a hurricane in distinct phases—approach, eyewall, eye, and departure. It includes violent gusts (which could eventually be used to topple structures), visual rings, and optional boundaries to ensure the event remains strictly within the map, thereby minimizing errors. Previously, without these boundaries, events could sometimes occur outside the map; this also allows for a better distribution of events across the map, preventing them from being confined to a single location.
+* *Medioambiente* (Environment): This system manages wind gusts, with parameters that allow for variation based on altitude or the presence of shelter. It also triggers camera shake during high-intensity wind events. The system is designed to be either manually triggered or to activate automatically; notably, it is restricted from running simultaneously with the *Sistemahuracan* (Hurricane System), as the latter includes its own independent wind-force logic. Hurricane System: This simulates a hurricane in distinct phases—approach, eyewall, eye, and departure. It includes violent gusts (which could eventually be used to topple structures), visual rings, and optional boundaries to ensure the event remains strictly within the map, thereby minimizing errors. Previously, without these boundaries, events could sometimes occur outside the map; this also allows for a better distribution of events across the map, preventing them from being confined to a single location.
 
-Fire, Earthquake, Thunderstorm, and Flood Systems: These are environmental threats, all managed by an "Environment Manager" (gestorEntorno). The Fire System handles fire and its spread; due to a lack of final visual assets, a simple placeholder has been implemented. This system is linked to the Thunderstorm System, as lightning strikes can trigger fires. The Earthquake System handles seismic events that can create fissures in the map; a basic visual demonstration has been created, as the final assets are not yet available. The Thunderstorm System manages storms, lightning, and related phenomena again, it is linked to the Fire System, and basic visuals have been created for the lightning. Finally, the Flood System handles flooding; floods can be triggered independently, or they may arise from heavy rainfall or other circumstances, such as a river overflowing its banks. HeightZone, ShelterZone, and TerrainSurface: These are modifiers for the space or environment (not yet implemented, as the current state of the map does not allow for their proper application). They are designed to adjust wind patterns based on altitude, create safe zones—such as inside houses or caves and ensure that interactions with the terrain vary depending on the specific type of surface.
+* Fire, Earthquake, Thunderstorm, and Flood Systems: These are environmental threats, all managed by an "Environment Manager" (gestorEntorno). The Fire System handles fire and its spread; due to a lack of final visual assets, a simple placeholder has been implemented. This system is linked to the Thunderstorm System, as lightning strikes can trigger fires. The Earthquake System handles seismic events that can create fissures in the map; a basic visual demonstration has been created, as the final assets are not yet available. The Thunderstorm System manages storms, lightning, and related phenomena again, it is linked to the Fire System, and basic visuals have been created for the lightning. Finally, the Flood System handles flooding; floods can be triggered independently, or they may arise from heavy rainfall or other circumstances, such as a river overflowing its banks. HeightZone, ShelterZone, and TerrainSurface: These are modifiers for the space or environment (not yet implemented, as the current state of the map does not allow for their proper application). They are designed to adjust wind patterns based on altitude, create safe zones—such as inside houses or caves and ensure that interactions with the terrain vary depending on the specific type of surface.
 
-EnvironmentVisualMarker: Useful and necessary for displaying temporary visual elements associated with other events.
+* EnvironmentVisualMarker: Useful and necessary for displaying temporary visual elements associated with other events.
 
 ## Francisco (Frank5ito)
 For this deliverable, I was primarily responsible for developing the main menu and implementing its visual and interactive features. My work included setting up the Menu scene within the MenuJuego folder, programming the scripts located in the Menu folder, and developing the initial player temperature system.
@@ -171,7 +187,9 @@ The main scripts I developed were:
 
 * **Francisco:** I used ChatGPT to assist with the implementation of the parallax effect in ParallaxMenu.cs, to better understand certain Unity functions
 
-
-
+## Credits and Licenses
+- **Free Slime Mobs Pixel Art Top-Down Sprite Pack** — [CraftPix.net](https://craftpix.net/freebies/free-slime-mobs-pixel-art-top-down-sprite-pack/) 
+- **Free Predator Plant Mobs Pixel Art Pack** — [CraftPix.net](https://craftpix.net/freebies/free-predator-plant-mobs-pixel-art-pack/) 
+- **Free Top-Down Orc Game Character Pixel Art** — [CraftPix.net](https://craftpix.net/freebies/free-top-down-orc-game-character-pixel-art/) 
 
 This document was translated from Spanish to English using Google Translate.
