@@ -62,7 +62,7 @@ public class AnimatorForEnemies : MonoBehaviour
                 //Mueve izquierda
                 ultimaDireccion = 1;
                 ApagarTodos();
-                AnimacionesMovimiento[1].Disparador = true;
+                    AnimacionesMovimiento[1].Disparador = true;
             }
 
             if (diferencia.y > umbral)

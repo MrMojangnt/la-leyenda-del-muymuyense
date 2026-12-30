@@ -99,6 +99,7 @@ public class mainCharacter : Characters
         {
             case _tipoAlcance.puno:
                 AtacarConPuno();
+                animaciones.PlayAttack();
                 break;
             case _tipoAlcance.CuerpoACuerpo:
                 weaponInUse.AtacarCuerpoACuerpo();
@@ -246,7 +247,6 @@ public class mainCharacter : Characters
 
         if (CanAttack(targetCollider) && ConsultarCooldown())
         {
-            animaciones.PlayAttack();
             target.RecibirDano(this, damageType.PlayertoEnemy, enemigo: target);
         }
     }

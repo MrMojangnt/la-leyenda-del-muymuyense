@@ -100,9 +100,16 @@ public class Animaciones : MonoBehaviour
             running = Input.GetKey(KeyCode.LeftShift);
         }
 
-        if (playingAction || isDead)
+        if (playingAction)
         {
             UpdateDirection();
+            UpdateAnimation();
+            return;
+        }
+
+        if (isDead)
+        {
+            UpdateAnimation();
             return;
         }
 
