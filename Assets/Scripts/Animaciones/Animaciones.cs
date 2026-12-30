@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 
 public class Animaciones : MonoBehaviour
@@ -207,9 +208,19 @@ public class Animaciones : MonoBehaviour
 
         if (animation == null || animation.Length == 0)
             return null;
+        int row;
 
-        int row = Mathf.Clamp(currentRow, 0, animation.Length - 1);
-        return animation[row];
+        if (currentAnimation != "attack")
+        {
+            row = Mathf.Clamp(currentRow, 0, animation.Length -1);
+            return animation[row];
+        }
+        else
+        {
+            row = Mathf.Clamp(CambiarDireccionParaAnimacionAtaque(), 0, animation.Length - 1);
+            return animation[row];
+        }
+
     }
     private float GetFPS()
     {
@@ -293,5 +304,34 @@ public class Animaciones : MonoBehaviour
             total = Mathf.Max(1, total - 8);
         return total;
     }
-}
 
+    private int CambiarDireccionParaAnimacionAtaque() //para que cambie segun a donde apunta
+    {
+        var mousePosWorld = mainCharacter.GetPointerInput();
+        var dir = mousePosWorld - (Vector2)transform.position;
+        
+        Debug.Log($"Mouse Pos.x : {dir.x}; Mouse Pos y: {dir.y}");
+        int rowsito;//mejor nombre no habia
+        if (Mathf.Abs(dir.x) > Mathf.Abs(dir.y))
+        {
+            rowsito = dir.x < 0f  ? filaIzquierda : filaDerecha;//no re
+        }
+        else if (dir.y > 0.01f)
+        {
+            rowsito = filaArriba;
+        }
+        else if (dir.y < -0.01f)
+        {
+            rowsito = filaAbajo;
+        }
+        else
+        {
+            UpdateDirection();
+            rowsito = currentRow;//es practicamente imposible que llegue aqui
+        }
+
+        spriteRenderer.flipX = false;
+
+        return rowsito;
+    }
+}

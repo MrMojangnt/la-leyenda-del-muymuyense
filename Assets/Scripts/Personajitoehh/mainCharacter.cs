@@ -174,7 +174,7 @@ public class mainCharacter : Characters
         maxXP = numBase + (nivel - 1) * incremento;
     }
 
-    public Vector2 GetPointerInput()
+    public  static  Vector2 GetPointerInput()
     {
         if (Mouse.current == null) return Vector2.zero;
         Vector3 mousePos = Mouse.current.position.ReadValue();
