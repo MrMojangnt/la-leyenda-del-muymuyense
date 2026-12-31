@@ -111,7 +111,7 @@ public class AnimatorForEnemies : MonoBehaviour
             }
             return;
         }
-
+        if (ultimaDireccion <0 || ultimaDireccion >= AnimacionesIdle.Length) return;
         if (AnimacionesIdle[ultimaDireccion] != null && AnimacionesIdle[ultimaDireccion].Disparador == true) return;
 
         ApagarTodos();
@@ -138,6 +138,8 @@ public class AnimatorForEnemies : MonoBehaviour
     public void ActivarDeath()
     {
         isDead = true;
+        tiempoAtaqueRestante = 0f;
+        tiempoHurtRestante = 0f;
         ApagarTodos();
         ActivarArrayAnimado(AnimacionesDeath);
     }
@@ -145,6 +147,7 @@ public class AnimatorForEnemies : MonoBehaviour
     private void ActivarArrayAnimado(AnimatorForObject[] animatorArray)
     {
         if (animatorArray == null || animatorArray.Length == 0) return;
+        if (ultimaDireccion < 0 || ultimaDireccion >= animatorArray.Length) return;
 
         if (animatorArray[ultimaDireccion] != null)
         {

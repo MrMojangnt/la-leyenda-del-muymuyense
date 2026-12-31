@@ -5,9 +5,7 @@ using System;
 public class WeaponController : MonoBehaviour
 {
     [Header("Character")]
-    [SerializeField] protected Characters portadorArma;
-    private mainCharacter portadorJugador;
-    private Enemies portadorEnemigo;
+    [SerializeField] private mainCharacter portadorArma;
 
     public GameObject proyectilPrefabActual;
     public Transform firePoint;
@@ -34,21 +32,11 @@ public class WeaponController : MonoBehaviour
 
     void Start()
     {
-        if (portadorArma is mainCharacter player)
-        {
-            portadorJugador = player;
-        }
-        else if (portadorArma is Enemies enemigo)
-        {
-            portadorEnemigo = enemigo;
-        }
-
         if (portadorArma == null)
         {
             var jugadorObject = GameObject.FindGameObjectWithTag("Player");
 
-            portadorArma = jugadorObject.GetComponent<Characters>();
-            portadorJugador = jugadorObject.GetComponent<mainCharacter>();
+            portadorArma = jugadorObject.GetComponent<mainCharacter>();
         }
 
         SetearArma();
@@ -123,27 +111,31 @@ public class WeaponController : MonoBehaviour
     //funciones para atacar
     public void AtacarCuerpoACuerpo()
     {
-        if (portadorJugador == null) return;
+        if (portadorArma == null) return;
 
-        var targetCollider = portadorJugador.BuscarCollider();
+        var targetCollider = portadorArma.BuscarCollider();
         if (targetCollider == null) return;
         var target = targetCollider.GetComponentInParent<Enemies>();
         if (target == null) return;
 
-        if (portadorJugador.CanAttack(targetCollider) && portadorJugador.ConsultarCooldown())
+        if (portadorArma.ConsultarCooldown())
         {
-            portadorJugador.ActivarAtaqueAnimacion();
-            target.RecibirDano(portadorJugador, damageType.PlayertoEnemy, enemigo: target);
+            portadorArma.ActivarAtaqueAnimacion();
+
+            if (portadorArma.CanAttack(targetCollider))
+            {
+                target.RecibirDano(portadorArma, damageType.PlayertoEnemy, enemigo : target);
+            }
         }
     }
 
     public void AtacarADistancia()
     {
-        if (portadorJugador == null) return;
+        if (portadorArma == null) return;
         if (proyectilPrefabActual == null) return;
         if (weapon == null) return;
 
-        if (!portadorJugador.ConsultarCooldown()) return;
+        if (!portadorArma.ConsultarCooldown()) return;
 
         float potencia = SacarPotencia();
         /*
@@ -166,15 +158,15 @@ public class WeaponController : MonoBehaviour
         if (instancia.TryGetComponent<Proyectil>(out Proyectil proyectil))
         {
             int danoArma = damageActual + Convert.ToInt32(potencia * 2f);
-            proyectil.Configurar(portadorJugador, direccion, potencia, danoAdicional: danoArma);
+            proyectil.Configurar(portadorArma, direccion, potencia, danoAdicional: danoArma);
         }
     }
 
     public float SacarPotencia()
     {
-        if (portadorJugador == null) return 0f;
+        if (portadorArma == null) return 0f;
         float potencia = 0f;
-        var j = portadorJugador; //solo para no escribir tanto xddd
+        var j = portadorArma; //solo para no escribir tanto xddd
 
         if (j.IsPressing == true)
         {

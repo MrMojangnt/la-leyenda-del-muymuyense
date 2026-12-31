@@ -18717,6 +18717,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Orco_1_prefab
       objectReference: {fileID: 0}
+    - target: {fileID: 8050960033510391773, guid: ee0e585774ff9ece8a076a39aec64482, type: 3}
+      propertyPath: m_TagString
+      value: Enemy
+      objectReference: {fileID: 0}
     - target: {fileID: 8814857521211041183, guid: ee0e585774ff9ece8a076a39aec64482, type: 3}
       propertyPath: AnimacionesIdle.Array.size
       value: 4

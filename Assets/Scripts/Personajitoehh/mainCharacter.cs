@@ -255,10 +255,14 @@ public class mainCharacter : Characters
         var target = targetCollider.GetComponentInParent<Enemies>();
         if (target == null) return;
 
-        if (CanAttack(targetCollider) && ConsultarCooldown())
+        if (ConsultarCooldown())
         {
             ActivarAtaqueAnimacion();
-            target.RecibirDano(this, damageType.PlayertoEnemy, enemigo: target);
+
+            if (CanAttack(targetCollider))
+            {
+                target.RecibirDano(this, damageType.PlayertoEnemy, enemigo: target);
+            }
         }
     }
 

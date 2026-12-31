@@ -80,15 +80,7 @@ public class Characters : MonoBehaviour
 
                 if (enemigo == null || jugador == null) return;
 
-                if (enemigo.weaponInUse != null)
-                {
-                    dano_float = enemigo.weaponInUse.Usar(dano_float);
-                    dano_float -= jugador._defense * 0.05f;
-                }
-                else
-                {
-                    dano_float = enemigo._strenght - (jugador._defense * 0.05f);
-                }
+                dano_float = enemigo._strenght - (jugador._defense * 0.05f);
 
                 if (dano_float <= 0) dano_float = 5f;
 
@@ -144,7 +136,6 @@ public class Characters : MonoBehaviour
                     if (en.animatorController != null)
                     {
                         en.animatorController.ActivarHurt();
-
                     }
                     return;
                 }
@@ -165,9 +156,4 @@ public class Characters : MonoBehaviour
         ValidarDanio(cantidad, this);
     }
 
-    void OnDrawGizmos()
-    {
-        Gizmos.color = Color.yellow;
-        Gizmos.DrawWireSphere(transform.position, 2);
-    }
 }
