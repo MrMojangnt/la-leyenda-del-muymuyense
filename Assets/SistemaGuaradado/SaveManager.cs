@@ -46,7 +46,21 @@ public class SaveManager : MonoBehaviour
             string json;
             if (!string.IsNullOrEmpty(s.SaveId) && map.TryGetValue(s.SaveId, out json)) s.Restore(json);
         }
+
+        if (d.hasPlayerPos && player != null)
+        {
+            if (player.TryGetComponent(out Rigidbody2D rb))
+            {
+                rb.position = new Vector2(d.playerX, d.playerY);
+                rb.linearVelocity = Vector2.zero;
+            }
+            else
+            {
+                player.position = new Vector2(d.playerX, d.playerY);
+            }
+        }
     }
+    
     [ContextMenu("Guardar ahora")]
     public void Guardar()
     {
@@ -71,7 +85,7 @@ public class SaveManager : MonoBehaviour
             if (string.IsNullOrEmpty(s.SaveId)) continue;
             if (!ids.Add(s.SaveId))
             {
-                Debug.LogWarning("SaveManager: ID repetido en '" +  s.name + "' Usa Regenerar Save Id en ese componente.");
+                Debug.LogWarning("SaveManager: ID repetido en '" + s.name + "' Usa Regenerar Save Id en ese componente.");
                 continue;
             }
             d.entries.Add(new SaveEntry { id = s.SaveId, json = s.Capture() });
@@ -97,6 +111,6 @@ public class SaveManager : MonoBehaviour
 
     void OnApplicationQuit()
     {
-         Guardar();
+        Guardar();
     }
 }

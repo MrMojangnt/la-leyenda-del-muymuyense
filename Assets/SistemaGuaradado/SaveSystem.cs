@@ -103,6 +103,7 @@ public static class SaveSystem
         Slot = slot;
         Current = new SaveData { seed = seed != 0 ? seed : Random.Range(1, int.MaxValue) };
         WorldChanges.Clear();
+        GameFlags.Clear();
         Save(Current);
         return Current;
     }
@@ -124,6 +125,12 @@ public static class SaveSystem
         }
     }
 }
+
+    public static class InventoryChanges
+    {
+        
+    }
+
     public static class WorldChanges
     {
         static readonly HashSet<Vector2Int> removed = new HashSet<Vector2Int>();
