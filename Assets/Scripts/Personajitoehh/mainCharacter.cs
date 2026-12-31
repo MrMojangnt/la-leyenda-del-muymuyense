@@ -93,17 +93,26 @@ public class mainCharacter : Characters
         }
     }
 
+    //solo para las animaciones
+    public void ActivarAtaqueAnimacion()
+    {
+        animaciones.PlayAttack();
+    }
+
+    public void ActivarHurtAnimacion()
+    {
+        animaciones.PlayHurt();
+    }
+
     private void InvocarAtaquesCuerpoACuerpo()
     {
         switch (tipoAlcance999)
         {
             case _tipoAlcance.puno:
                 AtacarConPuno();
-                animaciones.PlayAttack();
                 break;
             case _tipoAlcance.CuerpoACuerpo:
                 weaponInUse.AtacarCuerpoACuerpo();
-                animaciones.PlayAttack();
                 break;
             case _tipoAlcance.ADistancia:
                 IsPressing = true;
@@ -140,6 +149,7 @@ public class mainCharacter : Characters
             _strenght = 0;
             _bucks = 0;
 
+            animaciones.PlayDeath();
             gameObject.SetActive(false);
 
         }
@@ -174,7 +184,7 @@ public class mainCharacter : Characters
         maxXP = numBase + (nivel - 1) * incremento;
     }
 
-    public  static  Vector2 GetPointerInput()
+    public static Vector2 GetPointerInput()
     {
         if (Mouse.current == null) return Vector2.zero;
         Vector3 mousePos = Mouse.current.position.ReadValue();
@@ -247,6 +257,7 @@ public class mainCharacter : Characters
 
         if (CanAttack(targetCollider) && ConsultarCooldown())
         {
+            ActivarAtaqueAnimacion();
             target.RecibirDano(this, damageType.PlayertoEnemy, enemigo: target);
         }
     }
