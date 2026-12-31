@@ -93,7 +93,7 @@ public class SistemaGeneralDeAtaques : MonoBehaviour
                     RNDProbabilidades = Random.Range(0, 40);
                     ActivarAtaqueSpecial = RNDProbabilidades > 40 / 1.3f;
                     Debug.Log(ActivarAtaqueSpecial.ToString());
-                    if (ActivarAtaqueSpecial == false)
+                    if (ActivarAtaqueSpecial == true)
                     {
                         AtaqueTotal = Mathf.RoundToInt(ataqueInicial * 1.5f); //mientras raul no lo haya resuelto
                     }
