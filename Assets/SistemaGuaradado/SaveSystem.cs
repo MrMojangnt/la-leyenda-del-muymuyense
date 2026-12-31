@@ -129,7 +129,7 @@ public static class SaveSystem
     public static class InventoryChanges
     {
         
-    }
+    }   
 
     public static class WorldChanges
     {
