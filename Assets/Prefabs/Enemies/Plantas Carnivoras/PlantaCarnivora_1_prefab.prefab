@@ -271,9 +271,9 @@ MonoBehaviour:
   - {fileID: 8564450329198192473, guid: dcf5085397cbf3bc8b1ba28b5b4b232c, type: 3}
   - {fileID: -3868674286413289955, guid: dcf5085397cbf3bc8b1ba28b5b4b232c, type: 3}
   - {fileID: 7696018031309269966, guid: dcf5085397cbf3bc8b1ba28b5b4b232c, type: 3}
-  TiempoPorsegundo: 3
-  SeRepite: 1
-  TiempoEnELQueTerminaraTimerSR: 0
+  TiempoPorsegundo: 10
+  SeRepite: 0
+  TiempoEnELQueTerminaraTimerSR: 0.1
   TieneDisparador: 1
   Disparador: 0
   spriteRenderer: {fileID: 0}
@@ -298,9 +298,9 @@ MonoBehaviour:
   - {fileID: 7502879605318944717, guid: dcf5085397cbf3bc8b1ba28b5b4b232c, type: 3}
   - {fileID: 6097312293860866028, guid: dcf5085397cbf3bc8b1ba28b5b4b232c, type: 3}
   - {fileID: -2917227879225359974, guid: dcf5085397cbf3bc8b1ba28b5b4b232c, type: 3}
-  TiempoPorsegundo: 3
-  SeRepite: 1
-  TiempoEnELQueTerminaraTimerSR: 0
+  TiempoPorsegundo: 10
+  SeRepite: 0
+  TiempoEnELQueTerminaraTimerSR: 0.1
   TieneDisparador: 1
   Disparador: 0
   spriteRenderer: {fileID: 0}
@@ -325,9 +325,9 @@ MonoBehaviour:
   - {fileID: 2014137411532850267, guid: dcf5085397cbf3bc8b1ba28b5b4b232c, type: 3}
   - {fileID: -925779677974203817, guid: dcf5085397cbf3bc8b1ba28b5b4b232c, type: 3}
   - {fileID: -6056744086203688249, guid: dcf5085397cbf3bc8b1ba28b5b4b232c, type: 3}
-  TiempoPorsegundo: 3
-  SeRepite: 1
-  TiempoEnELQueTerminaraTimerSR: 3
+  TiempoPorsegundo: 10
+  SeRepite: 0
+  TiempoEnELQueTerminaraTimerSR: 0.1
   TieneDisparador: 1
   Disparador: 0
   spriteRenderer: {fileID: 0}
@@ -352,9 +352,9 @@ MonoBehaviour:
   - {fileID: -1141649222020402010, guid: dcf5085397cbf3bc8b1ba28b5b4b232c, type: 3}
   - {fileID: -385731902760281477, guid: dcf5085397cbf3bc8b1ba28b5b4b232c, type: 3}
   - {fileID: -1748947719309271988, guid: dcf5085397cbf3bc8b1ba28b5b4b232c, type: 3}
-  TiempoPorsegundo: 3
-  SeRepite: 1
-  TiempoEnELQueTerminaraTimerSR: 3
+  TiempoPorsegundo: 10
+  SeRepite: 0
+  TiempoEnELQueTerminaraTimerSR: 0.1
   TieneDisparador: 1
   Disparador: 0
   spriteRenderer: {fileID: 0}
@@ -1072,10 +1072,10 @@ MonoBehaviour:
   - {fileID: 4514244039365764990}
   - {fileID: 6422311861441890089}
   AnimacionesHurt:
-  - {fileID: 7953009065561537274}
-  - {fileID: 7556334981710373295}
-  - {fileID: 7813242573229512612}
-  - {fileID: 6514037236462791072}
+  - {fileID: 7340522792539417545}
+  - {fileID: 6515631556254197981}
+  - {fileID: 2171567927693505448}
+  - {fileID: 7852397674282238678}
   AnimacionesDeath:
   - {fileID: 7953009065561537274}
   - {fileID: 7556334981710373295}
@@ -1087,6 +1087,7 @@ MonoBehaviour:
   - {fileID: 2138394245021301160}
   - {fileID: 887569394220500347}
   duracionAtaque: 0.4
+  duracionHurt: 0.4
   Idle: {fileID: 8225213708367438602, guid: 905eb75fba35193c09d9bde22631b197, type: 3}
 --- !u!1 &7077474957156618007
 GameObject:
@@ -1292,7 +1293,7 @@ MonoBehaviour:
   - {fileID: 5926497523298342249, guid: 5eee03b92678d894f8fa4cb0df70ca2e, type: 3}
   - {fileID: 819584629918813324, guid: 5eee03b92678d894f8fa4cb0df70ca2e, type: 3}
   TiempoPorsegundo: 15
-  SeRepite: 1
+  SeRepite: 0
   TiempoEnELQueTerminaraTimerSR: 0.1
   TieneDisparador: 1
   Disparador: 0
@@ -1321,7 +1322,7 @@ MonoBehaviour:
   - {fileID: 9074834945470046059, guid: 5eee03b92678d894f8fa4cb0df70ca2e, type: 3}
   - {fileID: 3412836677409638255, guid: 5eee03b92678d894f8fa4cb0df70ca2e, type: 3}
   TiempoPorsegundo: 15
-  SeRepite: 1
+  SeRepite: 0
   TiempoEnELQueTerminaraTimerSR: 0.1
   TieneDisparador: 1
   Disparador: 0
@@ -1350,7 +1351,7 @@ MonoBehaviour:
   - {fileID: -7337117033428894433, guid: 5eee03b92678d894f8fa4cb0df70ca2e, type: 3}
   - {fileID: 6788982412822336062, guid: 5eee03b92678d894f8fa4cb0df70ca2e, type: 3}
   TiempoPorsegundo: 15
-  SeRepite: 1
+  SeRepite: 0
   TiempoEnELQueTerminaraTimerSR: 0.1
   TieneDisparador: 1
   Disparador: 0
@@ -1379,7 +1380,7 @@ MonoBehaviour:
   - {fileID: -6849522651887089592, guid: 5eee03b92678d894f8fa4cb0df70ca2e, type: 3}
   - {fileID: 6073530079325338735, guid: 5eee03b92678d894f8fa4cb0df70ca2e, type: 3}
   TiempoPorsegundo: 15
-  SeRepite: 1
+  SeRepite: 0
   TiempoEnELQueTerminaraTimerSR: 0.1
   TieneDisparador: 1
   Disparador: 0

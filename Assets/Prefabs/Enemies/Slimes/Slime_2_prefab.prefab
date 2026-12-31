@@ -308,9 +308,9 @@ MonoBehaviour:
   - {fileID: 7674767849736462687, guid: 2281630fb2abce0ef9d55e2a7971ed29, type: 3}
   - {fileID: 6718791714051320755, guid: 2281630fb2abce0ef9d55e2a7971ed29, type: 3}
   - {fileID: -7281617534877103344, guid: 2281630fb2abce0ef9d55e2a7971ed29, type: 3}
-  TiempoPorsegundo: 8
-  SeRepite: 1
-  TiempoEnELQueTerminaraTimerSR: 0
+  TiempoPorsegundo: 10
+  SeRepite: 0
+  TiempoEnELQueTerminaraTimerSR: 0.1
   TieneDisparador: 1
   Disparador: 0
   spriteRenderer: {fileID: 0}
@@ -335,9 +335,9 @@ MonoBehaviour:
   - {fileID: -2436969377294522347, guid: 2281630fb2abce0ef9d55e2a7971ed29, type: 3}
   - {fileID: 5427958102321815869, guid: 2281630fb2abce0ef9d55e2a7971ed29, type: 3}
   - {fileID: 183133454237263519, guid: 2281630fb2abce0ef9d55e2a7971ed29, type: 3}
-  TiempoPorsegundo: 8
-  SeRepite: 1
-  TiempoEnELQueTerminaraTimerSR: 0
+  TiempoPorsegundo: 10
+  SeRepite: 0
+  TiempoEnELQueTerminaraTimerSR: 0.1
   TieneDisparador: 1
   Disparador: 0
   spriteRenderer: {fileID: 0}
@@ -362,9 +362,9 @@ MonoBehaviour:
   - {fileID: 3033558093194997827, guid: 2281630fb2abce0ef9d55e2a7971ed29, type: 3}
   - {fileID: 415084859749357182, guid: 2281630fb2abce0ef9d55e2a7971ed29, type: 3}
   - {fileID: -7974974612169263191, guid: 2281630fb2abce0ef9d55e2a7971ed29, type: 3}
-  TiempoPorsegundo: 8
-  SeRepite: 1
-  TiempoEnELQueTerminaraTimerSR: 3
+  TiempoPorsegundo: 10
+  SeRepite: 0
+  TiempoEnELQueTerminaraTimerSR: 0.1
   TieneDisparador: 1
   Disparador: 0
   spriteRenderer: {fileID: 0}
@@ -389,9 +389,9 @@ MonoBehaviour:
   - {fileID: 6537240493118019631, guid: 2281630fb2abce0ef9d55e2a7971ed29, type: 3}
   - {fileID: -6152143680735389811, guid: 2281630fb2abce0ef9d55e2a7971ed29, type: 3}
   - {fileID: 621978875265772221, guid: 2281630fb2abce0ef9d55e2a7971ed29, type: 3}
-  TiempoPorsegundo: 8
-  SeRepite: 1
-  TiempoEnELQueTerminaraTimerSR: 3
+  TiempoPorsegundo: 10
+  SeRepite: 0
+  TiempoEnELQueTerminaraTimerSR: 0.1
   TieneDisparador: 1
   Disparador: 0
   spriteRenderer: {fileID: 0}
@@ -839,6 +839,7 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 0}
   duracionAtaque: 0.4
+  duracionHurt: 0.4
   Idle: {fileID: 5114346034667576444, guid: 6eaf962d26f31d752ad945fd0fb445db, type: 3}
 --- !u!1 &5938674077260013207
 GameObject:

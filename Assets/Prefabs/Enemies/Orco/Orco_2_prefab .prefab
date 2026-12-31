@@ -508,6 +508,7 @@ MonoBehaviour:
   - {fileID: 2728140936072035142}
   - {fileID: 4201423657149013441}
   duracionAtaque: 0.4
+  duracionHurt: 0.4
   Idle: {fileID: -3851366779432589531, guid: ca5ef32b12e02e93f974f70993d4bbba, type: 3}
 --- !u!1 &2034565520472964613
 GameObject:
@@ -711,9 +712,9 @@ MonoBehaviour:
   - {fileID: -7053111413618207085, guid: 557335c0163ad46e8bab5e48e8793472, type: 3}
   - {fileID: 1440964648183559750, guid: 557335c0163ad46e8bab5e48e8793472, type: 3}
   - {fileID: 3477907209025710173, guid: 557335c0163ad46e8bab5e48e8793472, type: 3}
-  TiempoPorsegundo: 3
-  SeRepite: 1
-  TiempoEnELQueTerminaraTimerSR: 0
+  TiempoPorsegundo: 10
+  SeRepite: 0
+  TiempoEnELQueTerminaraTimerSR: 0.1
   TieneDisparador: 1
   Disparador: 0
   spriteRenderer: {fileID: 0}
@@ -739,9 +740,9 @@ MonoBehaviour:
   - {fileID: -2360447357196406910, guid: 557335c0163ad46e8bab5e48e8793472, type: 3}
   - {fileID: -3120706447308706601, guid: 557335c0163ad46e8bab5e48e8793472, type: 3}
   - {fileID: -6137333049468483476, guid: 557335c0163ad46e8bab5e48e8793472, type: 3}
-  TiempoPorsegundo: 3
-  SeRepite: 1
-  TiempoEnELQueTerminaraTimerSR: 0
+  TiempoPorsegundo: 10
+  SeRepite: 0
+  TiempoEnELQueTerminaraTimerSR: 0.1
   TieneDisparador: 1
   Disparador: 0
   spriteRenderer: {fileID: 0}
@@ -767,9 +768,9 @@ MonoBehaviour:
   - {fileID: -112708291429219227, guid: 557335c0163ad46e8bab5e48e8793472, type: 3}
   - {fileID: 1986082016295066203, guid: 557335c0163ad46e8bab5e48e8793472, type: 3}
   - {fileID: 3804566970942132376, guid: 557335c0163ad46e8bab5e48e8793472, type: 3}
-  TiempoPorsegundo: 3
-  SeRepite: 1
-  TiempoEnELQueTerminaraTimerSR: 3
+  TiempoPorsegundo: 10
+  SeRepite: 0
+  TiempoEnELQueTerminaraTimerSR: 0.1
   TieneDisparador: 1
   Disparador: 0
   spriteRenderer: {fileID: 0}
@@ -795,9 +796,9 @@ MonoBehaviour:
   - {fileID: 8233703780310722686, guid: 557335c0163ad46e8bab5e48e8793472, type: 3}
   - {fileID: -4577050293479056909, guid: 557335c0163ad46e8bab5e48e8793472, type: 3}
   - {fileID: 3582956431294419042, guid: 557335c0163ad46e8bab5e48e8793472, type: 3}
-  TiempoPorsegundo: 3
-  SeRepite: 1
-  TiempoEnELQueTerminaraTimerSR: 3
+  TiempoPorsegundo: 10
+  SeRepite: 0
+  TiempoEnELQueTerminaraTimerSR: 0.1
   TieneDisparador: 1
   Disparador: 0
   spriteRenderer: {fileID: 0}
