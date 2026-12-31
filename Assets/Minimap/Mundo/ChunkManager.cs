@@ -25,6 +25,9 @@ public class ChunkManager : MonoBehaviour
     [Tooltip("Los 4 del bloque 2x2: arriba-izq, arriba-der, abajo-izq, abajo-der")]
     public TileBase[] innerCorners = new TileBase[4];
 
+    [Header("Plantas de orilla")]
+    public TileBase[]  shorePlants;
+
     [Header("Riscos")]
     public TileBase[] cliffTop = new TileBase[9];
     public TileBase[] cliffFace = new TileBase[6];
@@ -77,6 +80,7 @@ public class ChunkManager : MonoBehaviour
     void Start()
     { 
         Debug.Log ($"ChunkManager en {name} | shoreMap: {shoreMap != null} | pathEdgeMap: {pathEdgeMap != null} " +
+                   $"| shoreTiles: {System.Array.FindAll(shoreTiles, t => t != null).Length}/8 " +
                    $"| pathSides: {System.Array.FindAll(pathSides, t => t != null).Length}/8 " +
                    $"| pathCornes: {System.Array.FindAll(pathCorners, t => t != null).Length}/4");
         if (target == null) return;
@@ -165,8 +169,8 @@ public class ChunkManager : MonoBehaviour
         groundMap.SetTilesBlock(b, empty);
         waterMap.SetTilesBlock(b, empty);
         pathMap.SetTilesBlock(b, empty);
-        cliff1Map.SetTilesBlock(b, empty);
-        cliff2Map.SetTilesBlock(b, empty);
+        if (cliff1Map != null) cliff1Map.SetTilesBlock(b, empty);
+        if (cliff2Map != null) cliff2Map.SetTilesBlock(b, empty);
         decoMap.SetTilesBlock(b, empty);
 
         foreach (var sp in ch.objs)
@@ -211,6 +215,11 @@ public class ChunkManager : MonoBehaviour
                 if (cell.path && cell.biome != Bioma.Nieve) p[i] = settings.pathTile;
                 d[i] = PickDeco(wx, wy, cell);
                 if (d[i] != null && NearWater(wx, wy, 1, 1, 1)) d[i] = null;
+
+                if (!cell.path && !cell.inVillage && cell.biome != Bioma.Nieve
+                    && Has(shorePlants) && gen.H(wx, wy, 910) < 0.3f
+                    && NearWater(wx, wy, 1, 1, 1))
+                    d[i] = RandTile(shorePlants, wx, wy);
             }
         }
         var b = new BoundsInt(x0, y0, 0, n, n, 1);
@@ -312,7 +321,7 @@ public class ChunkManager : MonoBehaviour
                 {
                     if (cluster > 0.6f && r < 0.18f)
                     {
-                        TileBase f = RandTile(settings.flowers, x, y);
+                        TileBase f = VegetationDistribution.Species(gen, settings.flowers, x, y);
                         if (f != null) return f;
                     }
                     if (r > 0.992f)
@@ -329,6 +338,7 @@ public class ChunkManager : MonoBehaviour
     TileBase Cover(int x, int y, float density)
     {
         if (!Has(settings.groundDetail)) return null;
+        density *= VegetationDistribution.Density(gen, x, y);
         if (gen.H(x, y, 51) >= density) return null;
         return RandTile(settings.groundDetail, x, y);
     }
@@ -378,7 +388,8 @@ public class ChunkManager : MonoBehaviour
                       list = settings.broadleafTrees;
                       break;
                 }
-                if (gen.H(bx, by, 102) > chance) continue;
+                float densidad = VegetationDistribution.Density(gen, cx, cy);
+                if (gen.H(bx, by, 102) > chance * densidad) continue;
 
                 if (!Has(list)) list = Has(settings.broadleafTrees) ? settings.broadleafTrees : settings.pineTrees;
                 if (!Has(list)) continue;
@@ -431,9 +442,12 @@ public class ChunkManager : MonoBehaviour
 
                 var cell = cells[cx - x0, cy - y0];
                 if (cell.water || cell.path || cell.inVillage || cell.level >= 1) continue;
+                if (InMeseta(cx, cy, 1))  continue;
                 if (occ.Contains(new Vector2Int(cx, cy))) continue;
 
                 float r = gen.H(bx, by, 402);
+                if (!cell.nearPath)
+                    r /= Mathf.Max(0.01f, VegetationDistribution.Density(gen, cx, cy));
                 GameObject[] list = null;
 
                 if (cell.nearPath)
@@ -477,6 +491,7 @@ public class ChunkManager : MonoBehaviour
 
                 var cell = cells[cx - x0, cy - y0];
                 if (cell.water || cell.path || cell.inVillage)  continue;
+                if (InMeseta(cx, cy, 1)) continue;
 
                 float chance;
                 GameObject[] list;
@@ -715,7 +730,7 @@ public class ChunkManager : MonoBehaviour
                 }
                 if (!up && !left && G(-1, 1)) Poner(pathCorners[0]);
                 if (!up && !right && G(1, 1)) Poner(pathCorners[1]);
-                if (!down && !left && G(-1, 1)) Poner(pathCorners[2]);
+                if (!down && !left && G(-1, -1)) Poner(pathCorners[2]);
                 if (!down && !right && G(1, -1)) Poner(pathCorners[3]);
             }
         }
@@ -825,7 +840,7 @@ public class ChunkManager : MonoBehaviour
             for (int y = -1; y <= size.y; y++)
             {
                 var c = gen.Sample(pos.x + x, pos.y + y);
-                if (c.water || c.path || c.inVillage || CercaDeNieve(pos.x + x, pos.y + y)) return false;
+                if (c.water || c.level != 0 || c.path || c.inVillage || CercaDeNieve(pos.x + x, pos.y + y)) return false;
             }
         }
         return true;
@@ -871,6 +886,7 @@ public class ChunkManager : MonoBehaviour
         queue.Clear();
         Init();
         mesetas.Clear();
+        cacheNieve.Clear();
         lastChunk = new Vector2Int(int.MinValue, int.MinValue);
     }
 }

@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using Unity.VisualScripting;
+using UnityEditor.ShaderGraph.Internal;
 using UnityEngine;
 
 public enum Bioma
@@ -31,6 +33,8 @@ public class WorldGen
     readonly WorldSettings s;
     readonly Vector2 oE, oM, oWx, oWy, oR, oT, oC, oP, oTm, oG, oTi, oD;
     readonly Dictionary<Vector2Int, Village> villages = new Dictionary<Vector2Int, Village>();
+    readonly Dictionary<Vector2Int, bool> waterCache = new Dictionary<Vector2Int, bool>();
+    const int MaxWaterCache = 200000;
 
     public WorldGen(WorldSettings settings)
     {
@@ -72,12 +76,52 @@ public class WorldGen
     static float Stretch(float v) => Mathf.Clamp01((v - 0.5f) * 2.2f + 0.5f);
     public float Grove(int x, int y) => Stretch(Fbm(x, y, s.groveScale, oG, 2));
     public float Tone(int x, int y) => Stretch(Fbm(x, y, s.tintScale, oTi, 2));
-    public float Dirt(int x, int y) => Stretch(Fbm(x, y, 0.05f, oD, 3)); 
+    public float Dirt(int x, int y) => Stretch(Fbm(x, y, 0.05f, oD, 3));
+
+    void Warp(int x, int y, out float wx, out float wy)
+    {
+        wx = x + (Mathf.PerlinNoise(x * s.warpScale + oWx.x, y * s.warpScale + oWx. y) - 0.5f) * 2f * s.warpStrength;
+        wy = y + (Mathf.PerlinNoise(x * s.warpScale + oWy.x, y * s.warpScale + oWy.y) - 0.5f) * 2f * s.warpStrength; 
+    } 
+
+    bool RawWater(int x, int y)
+    {
+        var key = new Vector2Int(x, y);
+        if (waterCache.TryGetValue(key, out bool water)) return water;
+
+        Warp(x, y, out float wx, out float wy);
+        float elevation = Contrast(Fbm(wx, wy, s.elevationScale, oE, 4));
+        water = elevation < s.waterLevel;
+
+        if (!water && elevation < s.plateau1)
+        {
+            float moisture = Contrast(Fbm(x, y, s.moistureScale, oM, 3));
+            float rn = Fbm(wx, wy, s.riverScale, oR, 2);
+            water = Mathf.Abs(rn - 0.5f) < s.riverWidth * (0.5f + moisture);
+        }
+        if (waterCache.Count >= MaxWaterCache) waterCache.Clear();
+        waterCache[key] = water;
+        return water;
+    }
+    bool IsWater(int x, int y)
+    {
+        if (!RawWater(x, y)) return false;
+        for (int ox = -1; ox <= 0; ox++)
+        {
+            for (int oy = -1; oy <= 0; oy++)
+            {
+                if (RawWater(x + ox, y + oy) && RawWater(x + ox + 1, y + oy) &&
+                    RawWater(x + ox, y + oy + 1) && RawWater(x + ox + 1, y + oy + 1))
+                    return true;
+            }
+        }
+        return false;
+    }
+
 
     public Cell SampleTerrain(int x, int y)
     {
-        float wx = x + (Mathf.PerlinNoise(x * s.warpScale + oWx.x, y * s.warpScale + oWx.y) - 0.5f) * 2f * s.warpStrength;
-        float wy = y + (Mathf.PerlinNoise(x * s.warpScale + oWy.x, y * s.warpScale + oWy.y) - 0.5f) * 2f * s.warpStrength;
+        Warp(x, y, out float wx, out float wy);
 
         var c = new Cell();
         c.elevation = Contrast(Fbm(wx, wy, s.elevationScale, oE, 4));
@@ -89,17 +133,11 @@ public class WorldGen
             (1f - c.elevation) * s.coolingByElevation +
             s.temperatureOffset);
 
-        c.water = c.elevation < s.waterLevel;
+        c.water = IsWater(x, y);
         c.level = c.water ? 0 : (c.elevation < s.plateau1 ? 0 : (c.elevation < s.plateau2 ? 1 : 2));
 
         if (!c.water && c.level == 0)
         {
-            float rn = Fbm(wx, wy, s.riverScale, oR, 2);
-            if (Mathf.Abs(rn - 0.5f) < s.riverWidth * (0.5f + c.moisture))
-            {
-                c.water = true;
-            }
-            else
             {
                 float tr = Fbm(wx, wy, s.trailScale, oT, 2);
                 float dtr = Mathf.Abs(tr - 0.5f);
@@ -114,6 +152,11 @@ public class WorldGen
 
         c.frozen = c.water && c.temperature < s.snowTemperature;
         c.biome = Classify(c);
+        if (c.biome == Bioma.Nieve && !s.trailsInSnow)
+        {
+            c.path = false;
+            c.nearPath = false;
+        }
         return c;
     }
 

@@ -74,8 +74,10 @@ MonoBehaviour:
   sandTiles:
   - {fileID: 11400000, guid: a31f43fd87b7a881dbe13e2e8adcf0fa, type: 2}
   mountainGroundTiles: []
-  forestFloorTiles: []
-  dirtTiles: []
+  forestFloorTiles:
+  - {fileID: 11400000, guid: 1ac4de4394c000d4b80a9bcf090b7953, type: 2}
+  dirtTiles:
+  - {fileID: 11400000, guid: cda68b11f918c524e8d0a11f74103d37, type: 2}
   waterTile: {fileID: 11400000, guid: 6b1d1d7686ea44a4ca47c3e8f050112b, type: 2}
   iceTile: {fileID: 0}
   pathTile: {fileID: 11400000, guid: cda68b11f918c524e8d0a11f74103d37, type: 2}
@@ -120,13 +122,19 @@ MonoBehaviour:
   - {fileID: 8030193891966146899, guid: 564ff13bf6081864495e79bd78f4afe1, type: 3}
   - {fileID: 6727811845224607440, guid: 1be46afdc67afd048a16a0da817365cf, type: 3}
   snowPineTrees:
-  - {fileID: 8756262217998268463, guid: 3e5bb88d1ce3246479538a5cbad96f67, type: 3}
-  - {fileID: 6297572316575140373, guid: 84e795d67519d58878d33514a4faf8a8, type: 3}
-  - {fileID: 2043264316978007312, guid: efa02d4b1428c93478c0d04ae0f14277, type: 3}
-  - {fileID: 3156377299527960638, guid: 4928a9701300e484e9216b0e057730f4, type: 3}
-  - {fileID: 3893627781502706733, guid: 95eddf11b1ed71d4293b3e4959b20130, type: 3}
-  - {fileID: 3382600434144444636, guid: cd1c22a8ab8ed824d87a7cb3d5044411, type: 3}
-  beachTrees: []
+  - {fileID: 0}
+  - {fileID: 9097084749301777344, guid: f59714ef0ec5c3542a045b183b785a5c, type: 3}
+  - {fileID: 2678093618390734802, guid: abc7340d254435347872a1d7f9529fd9, type: 3}
+  - {fileID: 3891465226339111874, guid: 91bc6975d07c8c3458519c7fd224e24d, type: 3}
+  - {fileID: 8950089941810985912, guid: be7ac65e0ab068e4cb3f1fa0867dbe21, type: 3}
+  - {fileID: 7204508076564285845, guid: e0932e1db574a594180304e88c42c5b0, type: 3}
+  beachTrees:
+  - {fileID: 7514255622037925728, guid: 06db9107cf9d5fc4abb616682c96969e, type: 3}
+  - {fileID: 892189660457558661, guid: 6e0ec7872ecd90247a8492931048d8cd, type: 3}
+  - {fileID: 8489944967099521916, guid: ffc130e918b878345a9ee5fbcb350141, type: 3}
+  - {fileID: 1501224096704455729, guid: aee1945e95270fa4ea92f361c0689326, type: 3}
+  - {fileID: 4403949700163537074, guid: 253dd173ec09be244ab2ee12851cb0cb, type: 3}
+  - {fileID: 3928957022884956357, guid: 6da406191848bed468b6e3a9f6ef815c, type: 3}
   bigRocks:
   - {fileID: 8939798245707999493, guid: ebbb4f01f1371fb42ab8c1f6d9c97d98, type: 3}
   - {fileID: 6897070768698869248, guid: 6d0e94b375b6c1f4eaafab551591b9fc, type: 3}

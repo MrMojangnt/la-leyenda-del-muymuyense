@@ -16,7 +16,7 @@ public class WorldSettings : ScriptableObject
 
     [Header("Relieve")]
     public float elevationScale = 0.008f;
-    public float moistureScale = 0.012f;
+    public float moistureScale = 0.02f;
     public float warpScale = 0.02f;
     public float warpStrength = 14f;
     public float contrast = 1.7f;
@@ -37,17 +37,17 @@ public class WorldSettings : ScriptableObject
 
     [Header("Rios y senderos")]
     public float riverScale = 0.010f;
-    [Range(0f, 0.1f)] public float riverWidth = 0.012f;
+    [Range(0f, 0.1f)] public float riverWidth = 0.022f;
     public float trailScale = 0.014f;
-    [Range(0f, 0.1f)] public float trailWidth = 0.010f;
+    [Range(0f, 0.1f)] public float trailWidth = 0.2f;
 
     [Header("Vegetacion")]
     [Range(0f, 1f)] public float forestMoisture = 0.52f;
     [Tooltip("Tamano del bloque de colocacion de arboles. 2 = denso, 3 = mas aireado")]
-    public int treeBlock = 5;
+    public int treeBlock = 3;
     [Tooltip("Cuando se mueve cada arbol dentro de su bloque. Menos = mas separados y ordenados")]
     [Range(0, 8)] public int treeJitter = 2;
-    [Range(0f, 1f)] public float forestTreeChance = 0.75f;
+    [Range(0f, 1f)] public float forestTreeChance = 0.85f;
     [Range(0f, 1f)] public float meadowTreeChance = 0.04f;
     [Range(0f, 1f)] public float mountainTreeChance = 0.30f;
     [Range(0f, 1f)] public float snowTreeChance = 0.18f;
@@ -79,7 +79,7 @@ public class WorldSettings : ScriptableObject
     public float tintScale = 0.04f;
 
     [Header ("Sotobosque")]
-    public int understoryBlock = 3;
+    public int understoryBlock = 2;
     [Range(0f, 1f)] public float bushChance = 0.45f;
     [Range(0f, 0.2f)] public float logChance = 0.02f;
     [Range(0f, 0.2f)] public float stumpChance = 0.02f;
@@ -127,7 +127,7 @@ public class WorldSettings : ScriptableObject
     [Tooltip("Sprites pequenos y transparentes que rellenan el suelo: hojas, matas, hierba. Es lo que evita las zonas vacias")]
     public TileBase[] groundDetail;
     [Tooltip("Cantidad de detalle. 0.4 = medio, 0.7 = muy cargado")]
-    [Range(0f, 1f)] public float groundDetailDensity = 0.40f;
+    [Range(0f, 1f)] public float groundDetailDensity = 0.6f;
 
     [Header("Prefabs de arboles (pivote en la base del sprite)")]
     public GameObject[] broadleafTrees;
