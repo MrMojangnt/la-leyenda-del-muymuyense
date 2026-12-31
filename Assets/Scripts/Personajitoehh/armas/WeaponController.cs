@@ -132,6 +132,7 @@ public class WeaponController : MonoBehaviour
 
         if (portadorJugador.CanAttack(targetCollider) && portadorJugador.ConsultarCooldown())
         {
+            portadorJugador.ActivarAtaqueAnimacion();
             target.RecibirDano(portadorJugador, damageType.PlayertoEnemy, enemigo: target);
         }
     }

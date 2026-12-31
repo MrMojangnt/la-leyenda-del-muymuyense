@@ -131,9 +131,9 @@ public class Characters : MonoBehaviour
                     Morir(pj);
                     return;
                 }
-                //la idea es replicar este switch y utilizar los scripts de animaciones y aplicar hurt y death ( pero esta va denntro de characters), cuidado con el update de jugador
-                case Characters when victima is Enemies en:
-                if(damage <= en._currentHP)
+            //la idea es replicar este switch y utilizar los scripts de animaciones y aplicar hurt y death ( pero esta va denntro de characters), cuidado con el update de jugador
+            case Characters when victima is Enemies en:
+                if (damage <= en._currentHP)
                 {
                     en._currentHP -= damage;
                     if (en._currentHP <= 0)
@@ -141,7 +141,11 @@ public class Characters : MonoBehaviour
                         Morir(en);
                         return;
                     }
-                    en.animatorController.ActivarDeath();
+                    if (en.animatorController != null)
+                    {
+                        en.animatorController.ActivarHurt();
+
+                    }
                     return;
                 }
                 else

@@ -14,6 +14,9 @@ public class AnimatorForEnemies : MonoBehaviour
     private float tiempoAtaqueRestante = 0;
     public float duracionAtaque = 0.4f;
 
+    private float tiempoHurtRestante = 0f;
+    public float duracionHurt = 0.4f;
+
     private bool isDead;
     private int ultimaDireccion = 3;
 
@@ -35,12 +38,7 @@ public class AnimatorForEnemies : MonoBehaviour
     {
         if (isDead == true) return;
 
-        if (tiempoAtaqueRestante > 0f)
-        {
-            tiempoAtaqueRestante -= Time.deltaTime;
-            PosicionAnterior = transform.position;
-            return;
-        }
+        if (VerificarAnimacionConTemporizador()) return;
 
         if (transform.position == PosicionAnterior)
         {
@@ -82,9 +80,23 @@ public class AnimatorForEnemies : MonoBehaviour
             PosicionAnterior = transform.position;
         }
     }
-    void Update()
+    private bool VerificarAnimacionConTemporizador()
     {
+        if (tiempoAtaqueRestante > 0f)
+        {
+            tiempoAtaqueRestante -= Time.deltaTime;
+            PosicionAnterior = transform.position;
+            return true; //si se retorna true el update va a terminar
+        }
 
+        if (tiempoHurtRestante > 0f)
+        {
+            tiempoHurtRestante -= Time.deltaTime;
+            PosicionAnterior = transform.position;
+            return true;
+        }
+
+        return false;
     }
 
     private void ActivarIdle()
@@ -118,6 +130,7 @@ public class AnimatorForEnemies : MonoBehaviour
     public void ActivarHurt()
     {
         if (isDead) return;
+        tiempoHurtRestante = duracionHurt;
         ApagarTodos();
         ActivarArrayAnimado(AnimacionesHurt);
     }

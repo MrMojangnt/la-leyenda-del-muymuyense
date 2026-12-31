@@ -2624,6 +2624,10 @@ PrefabInstance:
       propertyPath: m_UiScaleMode
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 9145628901239629026, guid: b7ecb1116d375c2c89f05b362f442788, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -11.05603
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
