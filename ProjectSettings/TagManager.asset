@@ -15,6 +15,7 @@ TagManager:
   - HealthBar
   - Grimorio
   - Inventario
+  - Pausa
   layers:
   - Default
   - TransparentFX

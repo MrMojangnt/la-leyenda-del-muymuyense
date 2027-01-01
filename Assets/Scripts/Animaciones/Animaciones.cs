@@ -93,7 +93,7 @@ public class Animaciones : MonoBehaviour
     }
     private void Update()
     {
-        if (spriteRenderer == null) return;
+        if (spriteRenderer == null || UIState.PausaAbierta) return;
 
         if (leerTecladoDirecto && !isDead)
         {

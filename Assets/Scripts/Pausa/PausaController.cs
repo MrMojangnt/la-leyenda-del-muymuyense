@@ -3,6 +3,7 @@ using UnityEngine.InputSystem;
 
 public class PausaController : MonoBehaviour
 {
+    [SerializeField] private TransicionEscena transicionScript;
     [SerializeField] private GameObject pausaObject;
     [SerializeField] private PausaComponents pausaComponents;
 
@@ -13,18 +14,18 @@ public class PausaController : MonoBehaviour
             pausaObject = GameObject.FindGameObjectWithTag("Pausa");
         }
 
-        if (pausaObject != null)
+        if (pausaObject == null)
         {
-            if (pausaComponents == null)
-            {
-                pausaComponents = pausaObject.GetComponent<PausaComponents>();
-            }
+            Debug.LogWarning("No hay objeto de pausa");
+            return;
         }
 
-        if (pausaObject != null)
+        if (pausaComponents == null)
         {
-            pausaObject.SetActive(false);
+            pausaComponents = pausaObject.GetComponent<PausaComponents>();
         }
+
+        pausaObject.SetActive(false);
     }
 
     private void Update()
@@ -47,6 +48,7 @@ public class PausaController : MonoBehaviour
     {
         UIState.PausaAbierta = true;
         pausaObject.SetActive(true);
+        SetearBotones();
         Time.timeScale = 0f;
     }
 
@@ -55,5 +57,22 @@ public class PausaController : MonoBehaviour
         UIState.PausaAbierta = false;
         pausaObject.SetActive(false);
         Time.timeScale = 1f;
+    }
+
+    private void SalirAlMenu()
+    {
+        UIState.PausaAbierta = false;
+        pausaObject.SetActive(false);
+        Time.timeScale = 1f;
+        transicionScript.CargarEscena("Menu");
+    }
+
+    private void SetearBotones()
+    {
+        pausaComponents.botonResume.onClick.RemoveAllListeners();
+        pausaComponents.botonSalir.onClick.RemoveAllListeners();
+
+        pausaComponents.botonResume.onClick.AddListener(DesactivarPausa);
+        pausaComponents.botonSalir.onClick.AddListener(SalirAlMenu);
     }
 }

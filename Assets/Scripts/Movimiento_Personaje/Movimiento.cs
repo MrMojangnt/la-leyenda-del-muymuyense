@@ -68,6 +68,7 @@ public class Movimiento : mainCharacter
 
     void LateUpdate()
     {
+        if (UIState.PausaAbierta) return;
         LeerEntrada();
         float altura = ActualizarSalto();
         ActualizarVisual(altura);
@@ -81,7 +82,7 @@ public class Movimiento : mainCharacter
     }
     private void FixedUpdate()
     {
-        if (rb  == null) return;
+        if (rb  == null || UIState.PausaAbierta) return;
         
         if (Time.timeScale <= 0f)
         {
@@ -104,7 +105,7 @@ public class Movimiento : mainCharacter
     private void LeerEntrada()
     {
         var teclado = Keyboard.current;
-        if (teclado == null)
+        if (teclado == null || UIState.PausaAbierta)
         {
             direccion = Vector2.zero;
             corriendo = false;
