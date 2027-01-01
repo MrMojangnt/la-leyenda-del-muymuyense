@@ -66,93 +66,77 @@ public class SistemaGeneralDeAtaques : MonoBehaviour
         {
             Atacando = false;
             TocadoParaAtacar = false;
+            CouldBe = false;
             timering = 0f;
             AtaqueTotal = ataqueInicial;
             return;
         }
-        if (TocadoParaAtacar == true)
+
+        if (!Atacando) return;
+
+        CouldBe = true;
+        timering -= Time.deltaTime;
+
+        if (timering <= 0f)
         {
-            timering += Time.deltaTime;
-            if (timering >= 0.4)
-            {
-                Atacando = true;
-                timering = 0;
-                TocadoParaAtacar = false;
-            }
+            Atacar();
+            timering = cooldownAtaque;
         }
+    }
 
-        if (Atacando)
+    private void Atacar()
+    {
+        AtaqueTotal = ataqueInicial;
+        if (TieneAtaqueEspecial == true)
         {
-            timering += Time.deltaTime;
-            CouldBe = true;
-            if (timering >= cooldownAtaque)
+            RNDProbabilidades = Random.Range(0, 40);
+            ActivarAtaqueSpecial = RNDProbabilidades > 40 / 1.3f;
+            Debug.Log(ActivarAtaqueSpecial.ToString());
+            if (ActivarAtaqueSpecial == true)
             {
-                AtaqueTotal = ataqueInicial;
-                if (TieneAtaqueEspecial == true)
-                {
-                    RNDProbabilidades = Random.Range(0, 40);
-                    ActivarAtaqueSpecial = RNDProbabilidades > 40 / 1.3f;
-                    Debug.Log(ActivarAtaqueSpecial.ToString());
-                    if (ActivarAtaqueSpecial == true)
-                    {
-                        AtaqueTotal = Mathf.RoundToInt(ataqueInicial * 1.5f); //mientras raul no lo haya resuelto
-                    }
-
-                }
-
-
-                RNDProbabilidades = Random.Range(0, MaxProbabilidadesCR);
-                if (RNDProbabilidades >= MaxProbabilidadesCR / 1.2f)
-                {
-                    AtaqueTotal += critico;
-                }
-                RNDProbabilidades = Random.Range(0, MaxProbabilidadesMID);
-                if (RNDProbabilidades >= MaxProbabilidadesMID / 1.7f)
-                {
-                    AtaqueTotal += mid;
-                }
-
-                if (Data.enemigoScript != null && Data.enemigoScript.animatorController != null)
-                {
-                    Data.enemigoScript.animatorController.ActivarAtaque();
-                }
-
-
-                Jugador.RecibirDano(Jugador, damageType.Enemy, AtaqueTotal, Data.enemigoScript);
-                Debug.Log($"El enemigo {gameObject.name} a quitado " + AtaqueTotal + $" de vida a {Jugador}: " + RNDProbabilidades);
-
-                timering = 0f;
-                CouldBe = false;
-                Atacando = false;
-                TocadoParaAtacar = true;
-                AtaqueTotal = ataqueInicial;
+                AtaqueTotal = Mathf.RoundToInt(ataqueInicial * 1.5f); //mientras raul no lo haya resuelto
             }
 
         }
-        else if (Atacando == false && TocadoParaAtacar == false)
+
+
+        RNDProbabilidades = Random.Range(0, MaxProbabilidadesCR);
+        if (RNDProbabilidades >= MaxProbabilidadesCR / 1.2f)
         {
-            AtaqueTotal = ataqueInicial;
-            CouldBe = false;
-            timering = 0;
+            AtaqueTotal += critico;
         }
+        RNDProbabilidades = Random.Range(0, MaxProbabilidadesMID);
+        if (RNDProbabilidades >= MaxProbabilidadesMID / 1.7f)
+        {
+            AtaqueTotal += mid;
+        }
+
+        if (Data.enemigoScript != null && Data.enemigoScript.animatorController != null)
+        {
+            Data.enemigoScript.animatorController.ActivarAtaque();
+        }
+
+
+        Jugador.RecibirDano(Jugador, damageType.Enemy, AtaqueTotal, Data.enemigoScript);
+        Debug.Log($"El enemigo {gameObject.name} a quitado " + AtaqueTotal + $" de vida a {Jugador}: " + RNDProbabilidades);
+
+        timering = cooldownAtaque;
+        CouldBe = false;
+        AtaqueTotal = ataqueInicial;
+
     }
 
     void OnCollisionEnter2D(Collision2D collision)
     {
-        /*ContactPoint2D[] colisiones = collision.contacts;
-        
-        foreach (ContactPoint2D i in colisiones)
-        {
-            if (i.collider.gameObject.CompareTag("Player"))
-            {
-                Jugador = i.collider.gameObject.GetComponent<Movimiento>();
-                TocadoParaAtacar = true;
-            }
-        }*/
         if (collision.gameObject.TryGetComponent(out Movimiento pj))
         {
             Jugador = pj;
-            TocadoParaAtacar = true;
+            TocadoParaAtacar = false;
+            Atacando = true;
+            CouldBe = true; 
+
+            Atacar();
+            timering = cooldownAtaque;
         }
 
     }
@@ -163,6 +147,9 @@ public class SistemaGeneralDeAtaques : MonoBehaviour
             Jugador = null;
             Atacando = false;
             TocadoParaAtacar = false;
+            CouldBe = false;
+            timering = 0f;
+            AtaqueTotal = ataqueInicial;
         }
 
     }

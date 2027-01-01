@@ -62,9 +62,9 @@ public class PausaController : MonoBehaviour
     private void SalirAlMenu()
     {
         UIState.PausaAbierta = false;
+        transicionScript.CargarEscena("Menu");
         pausaObject.SetActive(false);
         Time.timeScale = 1f;
-        transicionScript.CargarEscena("Menu");
     }
 
     private void SetearBotones()
