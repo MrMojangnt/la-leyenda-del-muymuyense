@@ -19,4 +19,4 @@ MonoBehaviour:
   defense: 10
   maxHP: 120
   xp_otorged: 10
-  cooldownAtaque: 10
+  cooldownAtaque: 1.3

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 public class mainCharacter : Characters
@@ -66,6 +67,8 @@ public class mainCharacter : Characters
             TimeCooldown -= Time.deltaTime;
             if (TimeCooldown < 0) TimeCooldown = 0;
         }
+
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
 
         if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame == true)
         {

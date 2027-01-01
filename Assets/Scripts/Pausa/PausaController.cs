@@ -25,6 +25,11 @@ public class PausaController : MonoBehaviour
             pausaComponents = pausaObject.GetComponent<PausaComponents>();
         }
 
+        if (transicionScript == null)
+        {
+            Debug.LogError($"El componente 'TransicionEscena' no está asignado en {name}");
+        }
+
         pausaObject.SetActive(false);
     }
 
