@@ -15,6 +15,7 @@ public class SaveManager : MonoBehaviour
     IEnumerator Start()
     {
         yield return null;
+        SaveSystem.Begin(defaultSeed: 12345, randomSeedOnNewGame: true);
         RestoreAll();
     }
     void Update()

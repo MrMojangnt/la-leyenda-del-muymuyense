@@ -12,7 +12,10 @@ public class SaveEntry
 [System.Serializable]
 public class SaveData
 {
-    public int version = 2;
+    public int version = 2;    public static class InventoryChanges
+    {
+        
+    }   
     public int seed;
     public bool hasPlayerPos;
     public float playerX, playerY;
@@ -125,11 +128,6 @@ public static class SaveSystem
         }
     }
 }
-
-    public static class InventoryChanges
-    {
-        
-    }   
 
     public static class WorldChanges
     {

@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Security.Cryptography;
-using Unity.VisualScripting;
 using UnityEngine;
 
 public class SaveInventory : SaveableBehaviour
@@ -36,6 +34,21 @@ public class SaveInventory : SaveableBehaviour
     private void BuscarInventarios(string tipoInv)
     {
         var player = GameObject.FindGameObjectWithTag("Player");
+        if (player == null)
+        {
+            var playerObj = FindAnyObjectByType<mainCharacter>(FindObjectsInactive.Include);
+            if (playerObj != null)
+            {
+                player = playerObj.gameObject;
+            }
+        }
+
+        if (player == null)
+        {
+            Debug.LogError("No hay objeto del player lol");
+            return;
+        }
+
         if (tipoInv == "quick")
         {
             accesoRapido = player.GetComponentInChildren<AccesoRapido>();
@@ -114,6 +127,16 @@ public class SaveInventory : SaveableBehaviour
     {
         if (string.IsNullOrEmpty(json) || catalog == null) return;
 
+        if (inventario == null)
+        {
+            BuscarInventarios("inv");
+        }
+
+        if (accesoRapido == null)
+        {
+            BuscarInventarios("quick");
+        }
+
         var Payload = JsonUtility.FromJson<Payload>(json);
 
         if (inventario != null)
@@ -134,6 +157,10 @@ public class SaveInventory : SaveableBehaviour
                 }
             }
 
+            inventario.indiceItemSelected = Mathf.Clamp(
+                Payload.indiceItemSelected, 0, Mathf.Max(0, inventario.slots.Count - 1)
+            );
+
             if (inventario.InventarioAbierto)
             {
                 inventario.SetearInventario();
@@ -142,33 +169,38 @@ public class SaveInventory : SaveableBehaviour
 
         if (accesoRapido != null && accesoRapido.slotsAccesoRapido != null && Payload.quickSlots != null)
         {
-            for (int i = 0; i < AccesoRapido.TotalSlots; i++)
+            foreach (var slot in accesoRapido.slotsAccesoRapido)
             {
-                var target = accesoRapido.slotsAccesoRapido[i];
-                var saved = Payload.quickSlots[i];
-
-                if (target == null) continue;
-                if (saved.tipoSlot != target.tipoSlot) continue;
-
-                var item = catalog.Get(saved.itemID);
-
-                if (item != null && saved.cantidadItem > 0)
+                if (slot == null) continue;
+                slot.item = null;
+                slot.cantidadItem = 0;
+            }
+            if (Payload.quickSlots != null)
+            {
+                foreach (var i in Payload.quickSlots)
                 {
-                    target.item = item;
-                    target.cantidadItem = 1;
-                }
-                else
-                {
-                    target.item = null;
-                    target.cantidadItem = 0;
+                    var item = catalog.Get(i.itemID);
+                    if (item == null || i.cantidadItem <= 0) continue;
+
+                    for (int j = 0; j < accesoRapido.slotsAccesoRapido.Length; j++)
+                    {
+                        var target = accesoRapido.slotsAccesoRapido[j];
+                        if (target == null) continue;
+                        if (target.tipoSlot != i.tipoSlot) continue;
+                        if (target.item != null) continue;
+
+                        target.item = item;
+                        target.cantidadItem = 1;
+                        break;
+                    }
                 }
             }
-        }
 
-        accesoRapido.SendMessage("SetearSlots", SendMessageOptions.DontRequireReceiver);
-        if (accesoRapido.jugador != null)
-        {
-            accesoRapido.jugador.VerificarArma();
+            accesoRapido.SendMessage("SetearSlots", SendMessageOptions.DontRequireReceiver);
+            if (accesoRapido.jugador != null)
+            {
+                accesoRapido.jugador.VerificarArma();
+            }
         }
     }
 }
