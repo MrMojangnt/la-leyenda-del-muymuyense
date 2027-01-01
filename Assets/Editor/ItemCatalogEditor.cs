@@ -23,7 +23,7 @@ public class ItemCatalogEditor : Editor
             {
                 string path = AssetDatabase.GUIDToAssetPath(i);
                 ItemData itemAsset = AssetDatabase.LoadAssetAtPath<ItemData>(path);
-                if (itemAsset = null) continue;
+                if (itemAsset == null) continue;
 
                 catalog.itemsOnInventory.Add(itemAsset);
 
@@ -33,13 +33,14 @@ public class ItemCatalogEditor : Editor
                 }
                 else if (!idsGuardados.Add(itemAsset.itemID))
                 {
-                    Debug.LogWarning($"iteID duplicado '{itemAsset.itemID}' en {itemAsset.name}", itemAsset);
+                    Debug.LogWarning($"itemID duplicado '{itemAsset.itemID}' en {itemAsset.name}", itemAsset);
                 }
 
-                catalog.InvalidateCache();
-                EditorUtility.SetDirty(catalog);
-                AssetDatabase.SaveAssets();
             }
+
+            catalog.InvalidateCache();
+            EditorUtility.SetDirty(catalog);
+            AssetDatabase.SaveAssets();
         }
     }
 }
