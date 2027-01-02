@@ -109,6 +109,7 @@ public class Cofre : MonoBehaviour
         {
             jugadorScript._speed = 0f;
         }
+        UIState.UIsAbiertas++;
 
         canvasCofreUI.enabled = true;
         CofreAbierto = true;
@@ -130,6 +131,7 @@ public class Cofre : MonoBehaviour
         }
 
         jugadorScript._speed = originalSpeed;
+        UIState.UIsAbiertas--;
     }
 
     private void SetearBotones()

@@ -69,7 +69,8 @@ public class Inventario : MonoBehaviour
             return;
         }
 
-        if (teclado.escapeKey.wasPressedThisFrame && InventarioAbierto == true)
+        if (teclado.escapeKey.wasPressedThisFrame || teclado.eKey.wasPressedThisFrame
+        && InventarioAbierto == true)
         {
             CerrarInventario(player);
         }
@@ -94,6 +95,7 @@ public class Inventario : MonoBehaviour
         if (InventarioAbierto == true) return;
         if (PanelBolsaInventario == null) return;
         if (cambiandoItem == true) return;
+        UIState.UIsAbiertas++;
 
         InventarioAbierto = true;
         originalSpeed = jugador._speed;
@@ -105,11 +107,12 @@ public class Inventario : MonoBehaviour
     public void CerrarInventario(mainCharacter jugador)
     {
         if (jugador == null) return;
-        if(InventarioAbierto == false) return;
+        if (InventarioAbierto == false) return;
         if (PanelBolsaInventario == null) return;
         if (cambiandoItem == true) return;
 
         StartCoroutine(CerrarInventarioAnimado());
+        UIState.UIsAbiertas--;
     }
 
     private IEnumerator AbrirInventarioAnimado()
@@ -211,7 +214,7 @@ public class Inventario : MonoBehaviour
             return;
         }
 
-        int nuevoIndice = indiceItemSelected +1;
+        int nuevoIndice = indiceItemSelected + 1;
         if (nuevoIndice >= slots.Count)
         {
             nuevoIndice = 0;
@@ -449,10 +452,10 @@ public class Inventario : MonoBehaviour
 
             return;
         }
-        
+
         if (PanelBolsaInventario != null && spritesBolsaInventario != null && spritesBolsaInventario.Length > 0)
         {
-            PanelBolsaInventario.sprite = spritesBolsaInventario[spritesBolsaInventario.Length -1];
+            PanelBolsaInventario.sprite = spritesBolsaInventario[spritesBolsaInventario.Length - 1];
         }
 
         if (iconoItem != null)

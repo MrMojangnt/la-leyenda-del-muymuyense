@@ -38,9 +38,11 @@ public class PausaController : MonoBehaviour
         var teclado = Keyboard.current;
         if (teclado == null || pausaObject == null || pausaComponents == null) return;
 
+        if (UIState.HayAlgoAbierto) return;
+
         if (teclado.escapeKey.wasPressedThisFrame)
         {
-            if (UIState.HayAlgoAbierto) return;
+            if (UIState.HayAlgoAbierto) return; //doble validacion
 
             if (!UIState.PausaAbierta)
                 ActivarPausa();

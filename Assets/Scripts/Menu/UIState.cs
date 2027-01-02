@@ -14,7 +14,8 @@ public static class UIState
         Dialog
     }
 
-    public static bool HayAlgoAbierto;
+    public static bool HayAlgoAbierto => UIsAbiertas > 0;
+    public static int UIsAbiertas;
     public static bool PausaAbierta;
 
 }
